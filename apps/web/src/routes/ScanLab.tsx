@@ -12,6 +12,7 @@ import {
   solvedState,
   type CubeState,
   type Face,
+  type StickerColor,
 } from "@solvepath/cube-core";
 import {
   faceMaps,
@@ -259,9 +260,14 @@ export function ScanLab() {
     };
     const lit = frame.aligned || frame.state === "countdown" || frame.state === "capturing";
     if (frame.kind === "corners") {
-      const letter = frame.askColor ? t(`scan.colorLetter.${frame.askColor}`) : null;
-      const wanted = frame.wantColors?.map((c) => t(`scan.colorLetter.${c}`)) ?? null;
-      drawCornerGuide(ctx, frame, letter, wanted, lit, mirrorPreview, tokens);
+      // Center squares in the cube's usual colors, each with its color's letter.
+      const mark = (c: StickerColor): CenterMark => ({
+        color: DEFAULT_PROFILE.displayColors[c],
+        letter: t(`scan.colorLetter.${c}`),
+      });
+      const ask = frame.askColor ? mark(frame.askColor) : null;
+      const wanted = frame.wantColors?.map(mark) ?? null;
+      drawCornerGuide(ctx, frame, ask, wanted, lit, mirrorPreview, tokens);
       return;
     }
     // The target: where to put the cube. A dark line under a light one shows on any background.
@@ -669,27 +675,38 @@ function strokeTwice(ctx: CanvasRenderingContext2D, top: string) {
   ctx.stroke();
 }
 
-/** A bold black letter on a light patch, in a center sticker (readable in a mirrored preview too). */
-function centerLetter(
+/** A center square to show: its color (as #rrggbb) and letter. */
+interface CenterMark {
+  color: string;
+  letter: string;
+}
+
+/**
+ * Fills a center square (given by its 4 corners, any perspective) with a
+ * color, and writes a bold black letter in the middle. `size` is the letter
+ * height, the same for every square. Readable in a mirrored preview too.
+ */
+function centerMark(
   ctx: CanvasRenderingContext2D,
-  x: number,
-  y: number,
-  cell: number,
-  letter: string,
+  corners: readonly Point[],
+  middle: Point,
+  size: number,
+  mark: CenterMark,
   mirrored: boolean,
 ) {
-  ctx.save();
-  ctx.translate(x, y);
-  if (mirrored) ctx.scale(-1, 1);
-  ctx.fillStyle = "rgba(255,255,255,0.8)";
   ctx.beginPath();
-  ctx.arc(0, 0, cell * 0.36, 0, 2 * Math.PI);
+  corners.forEach((p, i) => (i === 0 ? ctx.moveTo(p.x, p.y) : ctx.lineTo(p.x, p.y)));
+  ctx.closePath();
+  ctx.fillStyle = mark.color;
   ctx.fill();
+  ctx.save();
+  ctx.translate(middle.x, middle.y);
+  if (mirrored) ctx.scale(-1, 1);
   ctx.fillStyle = "#000";
-  ctx.font = `bold ${Math.round(cell * 0.5)}px sans-serif`;
+  ctx.font = `bold ${Math.round(size)}px sans-serif`;
   ctx.textAlign = "center";
   ctx.textBaseline = "middle";
-  ctx.fillText(letter, 0, cell * 0.03);
+  ctx.fillText(mark.letter, 0, size * 0.06);
   ctx.restore();
 }
 
@@ -717,8 +734,8 @@ function cornerGrid(ctx: CanvasRenderingContext2D, points: readonly Point[]) {
 function drawCornerGuide(
   ctx: CanvasRenderingContext2D,
   frame: CornerWorkerFrame,
-  letter: string | null,
-  wanted: string[] | null,
+  ask: CenterMark | null,
+  wanted: CenterMark[] | null,
   lit: boolean,
   mirrored: boolean,
   tokens: Tokens,
@@ -726,6 +743,19 @@ function drawCornerGuide(
   const top = lit ? tokens.success : "rgba(255,255,255,0.95)";
   if (frame.step === "extra") {
     const tg = frame.extraTarget;
+    const cell = tg.width / 3;
+    // The center square shows which side: its color, with a bold black letter.
+    if (ask) {
+      const x = tg.x + cell;
+      const y = tg.y + cell;
+      const square = [
+        { x, y },
+        { x: x + cell, y },
+        { x: x + cell, y: y + cell },
+        { x, y: y + cell },
+      ];
+      centerMark(ctx, square, { x: x + cell / 2, y: y + cell / 2 }, cell * 0.55, ask, mirrored);
+    }
     ctx.beginPath();
     for (let k = 0; k <= 3; k++) {
       ctx.moveTo(tg.x + (k * tg.width) / 3, tg.y);
@@ -734,26 +764,23 @@ function drawCornerGuide(
       ctx.lineTo(tg.x + tg.width, tg.y + (k * tg.height) / 3);
     }
     strokeTwice(ctx, top);
-    // The center sticker shows which face: a bold black letter for its color.
-    if (letter) {
-      centerLetter(ctx, tg.x + tg.width / 2, tg.y + tg.height / 2, tg.width / 3, letter, mirrored);
-    }
     return;
   }
   if (frame.step === "done") return;
-  cornerGrid(ctx, frame.guide);
-  strokeTwice(ctx, top);
-  // Second picture: each face's center shows the color that goes there.
+  // Second picture: each face's center square shows the color that goes there.
+  // Filled first, so the grid lines sit on top. One letter size for all three.
   if (wanted) {
-    faceMaps(frame.guide).forEach((map, i) => {
-      const middle = map(0.5, 0.5);
-      const a = map(1 / 3, 1 / 3);
-      const b = map(2 / 3, 2 / 3);
-      const cell = Math.hypot(b.x - a.x, b.y - a.y) / Math.SQRT2;
-      const text = wanted[i];
-      if (text) centerLetter(ctx, middle.x, middle.y, cell, text, mirrored);
+    const g = frame.guide;
+    const size = (Math.hypot(g[2]!.x - g[0]!.x, g[2]!.y - g[0]!.y) / 3) * 0.5;
+    faceMaps(g).forEach((map, i) => {
+      const mark = wanted[i];
+      if (!mark) return;
+      const square = [map(1 / 3, 1 / 3), map(2 / 3, 1 / 3), map(2 / 3, 2 / 3), map(1 / 3, 2 / 3)];
+      centerMark(ctx, square, map(0.5, 0.5), size, mark, mirrored);
     });
   }
+  cornerGrid(ctx, frame.guide);
+  strokeTwice(ctx, top);
   // Where we see the cube, if it isn't lined up yet: a thin dashed hexagon.
   if (frame.corner && !lit) {
     ctx.beginPath();
