@@ -15,12 +15,16 @@ export const FEATURE_IDS = [
   "feature.virtual-cube",
   "feature.inspect",
   "feature.scan-lab",
+  "feature.scan-six-sides",
   "feature.diagnostics",
 ] as const;
 
 export const SETTINGS_KEYS = [
   "settings.appearance.theme",
   "settings.cube.arrows",
+  "settings.scan.capture-mode",
+  "settings.scan.method",
+  "scan.corners",
   "settings.scan.flip",
   "settings.scan.mirror-preview",
 ] as const;

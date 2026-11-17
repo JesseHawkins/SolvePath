@@ -4,7 +4,9 @@
  *
  * The scan: hold the first side to the camera, spin a quarter turn and hold
  * (three times, always the same way), tip the top toward the camera and
- * hold, then tip the bottom toward the camera and hold.
+ * hold, then tip the bottom toward the camera and hold. Fingers hold the
+ * top and bottom for the spins, and the left and right for the tips, so
+ * they stay off the face being shown.
  */
 import { applyMove, type CubeState, type Move } from "@solvepath/cube-core";
 import { DEFAULT_SCENE, type SceneSpec } from "./render";
@@ -48,6 +50,9 @@ const TURN: Record<string, { axis: V3; angle: number }> = {
   "x'": { axis: [1, 0, 0], angle: Math.PI / 2 },
 };
 
+/** Fingers on the left and right faces (the straight-up finger direction turned to the side). */
+const SIDE_GRIP: M3 = rotation([0, 0, 1], Math.PI / 2);
+
 const MOVE: Record<string, Move> = {
   y: { family: "y", amount: 1 },
   "y'": { family: "y", amount: 3 },
@@ -57,7 +62,8 @@ const MOVE: Record<string, Move> = {
 
 export function gripAndSpin(state: CubeState, options: ScriptOptions = {}): ScanScript {
   const fps = options.fps ?? 15;
-  const holdFrames = Math.round((options.holdSeconds ?? 1) * fps);
+  // Long enough for the 1.5 second countdown, with time to spare.
+  const holdFrames = Math.round((options.holdSeconds ?? 2.5) * fps);
   const turnFrames = Math.round((options.turnSeconds ?? 0.6) * fps);
   const spin = options.spin ?? "y";
   const wobble = ((options.wobble ?? 2.5) * Math.PI) / 180;
@@ -76,8 +82,8 @@ export function gripAndSpin(state: CubeState, options: ScriptOptions = {}): Scan
       rotation([1, 0, 0], wobble * Math.sin(time * 1.3 + phases[1]!)),
     );
     const drift: V3 = [
-      0.25 * Math.sin(time * 0.9 + phases[2]!),
-      0.2 * Math.sin(time * 1.1 + phases[3]!),
+      0.15 * Math.sin(time * 0.9 + phases[2]!),
+      0.12 * Math.sin(time * 1.1 + phases[3]!),
       0,
     ];
     frames.push({
@@ -87,7 +93,8 @@ export function gripAndSpin(state: CubeState, options: ScriptOptions = {}): Scan
         state: shown,
         pose: mul(w, pose),
         grip,
-        offset: drift,
+        // The scene's offset (if any) plus the hand's drift.
+        offset: drift.map((d, i) => d + (options.scene?.offset?.[i] ?? 0)) as V3,
         seed: seed * 1000 + t,
         backgroundSeed: seed,
       },
@@ -102,14 +109,15 @@ export function gripAndSpin(state: CubeState, options: ScriptOptions = {}): Scan
   };
   const turn = (name: string, phase: ScanPhase, frames = turnFrames) => {
     const { axis, angle } = TURN[name]!;
+    // Fingers go on the two faces the cube turns around, never on the face being shown:
+    // top and bottom for the spins, left and right for the tips.
+    if (name.startsWith("x")) grip = SIDE_GRIP;
     for (let i = 1; i <= frames; i++) {
       const p = i / (frames + 1);
       const eased = p < 0.5 ? 2 * p * p : 1 - (-2 * p + 2) ** 2 / 2;
       push(rotation(axis, angle * eased), phase, -1, Math.abs((angle * eased * 180) / Math.PI));
     }
     shown = applyMove(shown, MOVE[name]!);
-    // Tipping carries the fingers along; spinning turns the cube under them.
-    if (name.startsWith("x")) grip = mul(rotation(axis, angle), grip);
   };
 
   hold("hold-side", 0);

@@ -48,6 +48,27 @@
   }
 }
 
+/*
+ * Scan Lab camera flash after each picture: quick to white, then fades.
+ * White on purpose (a camera flash), the same in every theme. With reduced
+ * motion the base layer cuts animations short, so there's no flash.
+ */
+@keyframes scan-flash {
+  0% {
+    opacity: 0;
+  }
+  15% {
+    opacity: 0.85;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+.scan-flash {
+  background: #fff;
+  animation: scan-flash 1s ease-out forwards;
+}
+
 /* Guide pages are compiled Markdown, so they get simple prose styles here. */
 .guide-prose h1 {
   font-size: 1.875rem;

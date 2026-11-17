@@ -13,11 +13,21 @@ import {
   type CubeState,
   type Face,
 } from "@solvepath/cube-core";
-import { hexToOklab, nameScannedColors, oklabToHex, sameCube, type Lab } from "@solvepath/vision";
+import {
+  faceMaps,
+  hexToOklab,
+  nameScannedColors,
+  oklabToHex,
+  sameCube,
+  type CaptureMode,
+  type Lab,
+  type Point,
+} from "@solvepath/vision";
 import * as Comlink from "comlink";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { GuideLink } from "../guide/GuideLink";
+import { useThemeTokens } from "../theme/useThemeTokens";
 import {
   grabFrame,
   saveMirror,
@@ -26,7 +36,7 @@ import {
   useFramePump,
   type CameraStatus,
 } from "../vision/camera";
-import type { VisionApi, WorkerFrame } from "../vision/worker";
+import type { CornerWorkerFrame, VisionApi, WorkerFrame } from "../vision/worker";
 
 const button =
   "min-h-11 rounded-xl bg-raised px-4 font-semibold hover:bg-border disabled:opacity-60";
@@ -39,6 +49,8 @@ const KNOWN_COLORS = Object.fromEntries(
 ) as Record<Face, Lab>;
 
 type FlipSetting = "auto" | "normal" | "flipped";
+/** Two corners (three faces in each picture), or six sides one at a time. */
+type ScanMethod = "corners" | "faces";
 type Calibration =
   | { step: "idle" }
   | { step: "countdown"; left: number }
@@ -46,6 +58,8 @@ type Calibration =
   | { step: "done"; message: string };
 
 const MIRROR_PREVIEW_KEY = "solvepath.scan.mirrorPreview";
+const CAPTURE_MODE_KEY = "solvepath.scan.captureMode";
+const METHOD_KEY = "solvepath.scan.method";
 const CALIBRATION_SECONDS = 3;
 const CALIBRATION_FRAMES = 30;
 
@@ -70,12 +84,23 @@ export function ScanLab() {
   } = useCamera();
   const vision = useVisionWorker();
   const [scanning, setScanning] = useState(false);
-  const [frame, setFrame] = useState<WorkerFrame | null>(null);
-  const [faces, setFaces] = useState<{ kind: "side" | "top" | "bottom"; colors: Lab[] }[]>([]);
+  const [frame, setFrame] = useState<WorkerFrame | CornerWorkerFrame | null>(null);
+  const [faces, setFaces] = useState<{ label: string; colors: Lab[] }[]>([]);
+  const [method, setMethodState] = useState<ScanMethod>(() =>
+    localStorage.getItem(METHOD_KEY) === "faces" ? "faces" : "corners",
+  );
   const [msAverage, setMsAverage] = useState<number | null>(null);
   const [mirrorPreview, setMirrorPreview] = useState(
     () => localStorage.getItem(MIRROR_PREVIEW_KEY) !== "false",
   );
+  const [mode, setModeState] = useState<CaptureMode>(() =>
+    localStorage.getItem(CAPTURE_MODE_KEY) === "manual" ? "manual" : "auto",
+  );
+  /** Counts captures, so the flash plays once per picture. */
+  const [flashes, setFlashes] = useState(0);
+  const [notLined, setNotLined] = useState(false);
+  const tokens = useThemeTokens();
+  const captureButton = useRef<HTMLButtonElement>(null);
   // The user's choice; if they haven't chosen, use what we saved for this camera.
   const [flipChoice, setFlip] = useState<FlipSetting | null>(null);
   const saved = savedMirror(deviceId);
@@ -89,12 +114,53 @@ export function ScanLab() {
     setFaces([]);
     setFrame(null);
     setMsAverage(null);
-    await vision.startScan({
-      mirrored: flip === "auto" ? "unknown" : flip === "flipped",
+    setNotLined(false);
+    const options = {
+      mirrored: flip === "auto" ? ("unknown" as const) : flip === "flipped",
       knownColors: KNOWN_COLORS,
-    });
+      mode,
+    };
+    if (method === "corners") await vision.startCornerScan(options);
+    else await vision.startScan(options);
     setScanning(true);
-  }, [vision, flip]);
+    // In manual mode, Space presses the Take picture button. Move focus there, so
+    // Space doesn't press Start scan again.
+    if (mode === "manual") requestAnimationFrame(() => captureButton.current?.focus());
+  }, [vision, flip, mode, method]);
+
+  const changeMethod = (next: ScanMethod) => {
+    setMethodState(next);
+    localStorage.setItem(METHOD_KEY, next);
+    setScanning(false);
+    setFrame(null);
+    setFaces([]);
+  };
+
+  const changeMode = (next: CaptureMode) => {
+    setModeState(next);
+    localStorage.setItem(CAPTURE_MODE_KEY, next);
+    void vision.setMode(next);
+  };
+
+  const takePicture = useCallback(async () => {
+    const ok = await vision.requestCapture();
+    setNotLined(!ok);
+  }, [vision]);
+
+  // Space takes the picture in manual mode (unless a control has focus: then Space
+  // works that control, and the Take picture button handles itself).
+  useEffect(() => {
+    if (!scanning || mode !== "manual") return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.code !== "Space" || e.repeat) return;
+      const el = e.target as HTMLElement | null;
+      if (el?.closest("button, input, select, textarea, a, [contenteditable='true']")) return;
+      e.preventDefault();
+      void takePicture();
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [scanning, mode, takePicture]);
 
   const onFrame = useCallback(
     async (v: HTMLVideoElement) => {
@@ -122,16 +188,36 @@ export function ScanLab() {
         bitmap.close();
         return;
       }
-      const report = await vision.scanFrame(Comlink.transfer(bitmap, [bitmap]));
+      const moved = Comlink.transfer(bitmap, [bitmap]);
+      const report =
+        method === "corners"
+          ? await vision.cornerFrame(moved, performance.now())
+          : await vision.scanFrame(moved, performance.now());
       if (!report) return;
       setFrame(report);
       setMsAverage((m) => (m === null ? report.ms : m * 0.9 + report.ms * 0.1));
-      const kind = report.captured;
       const colors = report.colors;
-      if (kind && kind !== "repeat" && colors) setFaces((f) => [...f, { kind, colors }]);
+      if (report.captured && colors) {
+        let shot: { label: string; colors: Lab[] }[];
+        if (report.kind === "faces") {
+          shot = [{ label: t(`scan.face.${report.captured}`), colors }];
+        } else if (colors.length === 27) {
+          // A corner picture: its three faces.
+          shot = [0, 1, 2].map((k) => ({
+            label: t("scan.corner.face"),
+            colors: colors.slice(k * 9, k * 9 + 9),
+          }));
+        } else {
+          shot = [{ label: t("scan.corner.extraFace"), colors }];
+        }
+        setFaces((f) => [...f, ...shot]);
+        setFlashes((n) => n + 1);
+        setNotLined(false);
+      }
+      if (report.aligned) setNotLined(false);
       if (report.step === "done") setScanning(false);
     },
-    [vision, scanning, calibration.step, deviceId, t],
+    [vision, scanning, calibration.step, deviceId, t, method],
   );
 
   useFramePump(
@@ -153,7 +239,7 @@ export function ScanLab() {
     return () => clearTimeout(timer);
   }, [calibration, vision]);
 
-  // Draw the guide box and the face we found.
+  // Draw the target grid, and the face we found (thin outline).
   useEffect(() => {
     const canvas = overlay.current;
     const ctx = canvas?.getContext("2d");
@@ -161,30 +247,50 @@ export function ScanLab() {
     canvas.width = frame.width;
     canvas.height = frame.height;
     ctx.clearRect(0, 0, canvas.width, canvas.height);
-    ctx.lineWidth = 2;
-    ctx.strokeStyle = "rgba(255,255,255,0.8)";
-    ctx.setLineDash([6, 6]);
-    ctx.strokeRect(frame.box.x, frame.box.y, frame.box.width, frame.box.height);
-    ctx.setLineDash([]);
-    if (frame.pose) {
-      const p = frame.pose;
-      ctx.save();
-      ctx.translate(p.cx, p.cy);
-      ctx.rotate(p.angle);
-      ctx.scale(p.size * p.aspect, p.size);
-      ctx.lineWidth = 2 / p.size;
-      ctx.strokeStyle = frame.steady ? "#4ade80" : "#fbbf24";
+    const grid = (draw: () => void) => {
       for (let k = 0; k <= 3; k++) {
         ctx.beginPath();
         ctx.moveTo(-0.5 + k / 3, -0.5);
         ctx.lineTo(-0.5 + k / 3, 0.5);
         ctx.moveTo(-0.5, -0.5 + k / 3);
         ctx.lineTo(0.5, -0.5 + k / 3);
-        ctx.stroke();
+        draw();
       }
+    };
+    const lit = frame.aligned || frame.state === "countdown" || frame.state === "capturing";
+    if (frame.kind === "corners") {
+      const letter = frame.askColor ? t(`scan.colorLetter.${frame.askColor}`) : null;
+      drawCornerGuide(ctx, frame, letter, lit, mirrorPreview, tokens);
+      return;
+    }
+    // The target: where to put the cube. A dark line under a light one shows on any background.
+    const tg = frame.target;
+    const size = tg.width;
+    ctx.save();
+    ctx.translate(tg.x + size / 2, tg.y + size / 2);
+    ctx.scale(size, size);
+    grid(() => {
+      ctx.lineWidth = 5 / size;
+      ctx.strokeStyle = "rgba(0,0,0,0.55)";
+      ctx.stroke();
+      ctx.lineWidth = 2.5 / size;
+      ctx.strokeStyle = lit ? tokens.success : "rgba(255,255,255,0.95)";
+      ctx.stroke();
+    });
+    ctx.restore();
+    if (frame.pose && !lit) {
+      const p = frame.pose;
+      ctx.save();
+      ctx.translate(p.cx, p.cy);
+      ctx.rotate(p.angle);
+      ctx.scale(p.size * p.aspect, p.size);
+      ctx.lineWidth = 1.5 / p.size;
+      ctx.strokeStyle = tokens.warning;
+      ctx.setLineDash([4 / p.size, 4 / p.size]);
+      ctx.strokeRect(-0.5, -0.5, 1, 1);
       ctx.restore();
     }
-  }, [frame]);
+  }, [frame, tokens, mirrorPreview, t]);
 
   const newTarget = async () => {
     const { randomScrambleForEvent } = await import("cubing/scramble");
@@ -198,7 +304,19 @@ export function ScanLab() {
     return sameCube(result.state, nameScannedColors(result.faceColors), target.state);
   }, [result, target]);
 
-  const hintText = frame ? t(`scan.hint.${frame.hint}`) : t("scan.hint.start");
+  let hintText: string = t("scan.hint.start");
+  if (frame?.kind === "faces") hintText = t(`scan.hint.${frame.hint}`);
+  else if (frame?.kind === "corners") {
+    hintText = t(`scan.corner.hint.${frame.hint}`, {
+      color: frame.askColor ? t(`scan.color.${frame.askColor}`) : "",
+    });
+  }
+  const lined =
+    frame !== null && (frame.aligned || frame.state === "countdown" || frame.state === "capturing");
+  const aspect =
+    cameraVideo && cameraVideo.videoWidth > 0
+      ? cameraVideo.videoWidth / cameraVideo.videoHeight
+      : 16 / 9;
 
   return (
     <section aria-labelledby="scan-heading" className="flex flex-col gap-6">
@@ -212,20 +330,61 @@ export function ScanLab() {
         </p>
       </header>
 
-      <div className="grid gap-6 md:grid-cols-[minmax(0,1fr)_22rem]">
+      <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_22rem]">
         <div className="flex flex-col gap-3">
           <div
-            className="relative mx-auto w-full max-w-[min(100%,70dvh)] overflow-hidden rounded-3xl border border-border bg-surface"
+            className="relative mx-auto w-full overflow-hidden rounded-3xl border border-border bg-surface"
+            style={{ maxWidth: `min(100%, calc(75dvh * ${aspect}))` }}
             data-testid="scan-view"
             data-step={frame?.step ?? "off"}
+            data-state={frame?.state ?? "off"}
           >
             <div className={mirrorPreview ? "-scale-x-100" : undefined}>
               <video ref={attachVideo} playsInline muted className="block w-full" />
+              {scanning && frame && (
+                <div
+                  aria-hidden="true"
+                  className={`pointer-events-none absolute inset-0 opacity-20 ${
+                    lined ? "bg-success" : "bg-danger"
+                  }`}
+                />
+              )}
               <canvas
                 ref={overlay}
                 className="pointer-events-none absolute inset-0 h-full w-full"
               />
             </div>
+            {scanning && frame && (
+              <p
+                className="absolute top-3 left-3 rounded-full border border-border bg-surface px-3 py-1 text-sm font-semibold text-text"
+                data-testid="scan-lined"
+              >
+                <span aria-hidden="true" className={lined ? "text-success" : "text-danger"}>
+                  {lined ? "✓ " : "✕ "}
+                </span>
+                {lined ? t("scan.lined.yes") : t("scan.lined.no")}
+              </p>
+            )}
+            {frame !== null && frame.countdown !== null && (
+              <div
+                aria-hidden="true"
+                className="pointer-events-none absolute inset-0 flex items-center justify-center"
+              >
+                <span
+                  key={frame.countdown}
+                  className="rounded-full bg-bg/60 px-6 text-8xl font-bold text-text"
+                >
+                  {frame.countdown}
+                </span>
+              </div>
+            )}
+            {flashes > 0 && (
+              <div
+                key={flashes}
+                aria-hidden="true"
+                className="scan-flash pointer-events-none absolute inset-0"
+              />
+            )}
             {cameraStatus !== "on" && (
               <div className="flex min-h-64 items-center justify-center p-6 text-center">
                 <CameraMessage status={cameraStatus} onStart={() => void startCamera()} />
@@ -241,8 +400,20 @@ export function ScanLab() {
               ? t("scan.calibrate.countdown", { count: calibration.left })
               : calibration.step === "moving"
                 ? t("scan.calibrate.move")
-                : hintText}
+                : notLined
+                  ? t("scan.notLined")
+                  : hintText}
           </p>
+          {scanning && mode === "manual" && (
+            <button
+              ref={captureButton}
+              type="button"
+              className={`${primaryButton} mx-auto min-h-14 px-8 text-lg`}
+              onClick={() => void takePicture()}
+            >
+              {t("scan.takePicture")}
+            </button>
+          )}
         </div>
 
         <div className="flex flex-col gap-4">
@@ -274,12 +445,14 @@ export function ScanLab() {
               <GuideLink anchor="scan.grip">{t("scan.progress")}</GuideLink>
             </h2>
             <p className="text-sm text-muted">
-              {t("scan.sides", { count: frame?.sides ?? 0 })}
+              {frame?.kind === "faces" || (frame === null && method === "faces")
+                ? t("scan.sides", { count: frame?.kind === "faces" ? frame.sides : 0 })
+                : t(`scan.corner.step.${frame?.kind === "corners" ? frame.step : "first"}`)}
               {msAverage !== null && <> · {t("scan.speed", { ms: msAverage.toFixed(0) })}</>}
             </p>
             <div className="mt-2 flex flex-wrap gap-2">
               {faces.map((f, i) => (
-                <FaceSwatch key={i} colors={f.colors} label={t(`scan.face.${f.kind}`)} />
+                <FaceSwatch key={i} colors={f.colors} label={f.label} />
               ))}
             </div>
           </div>
@@ -329,6 +502,44 @@ export function ScanLab() {
               {t("scan.check.new")}
             </button>
           </div>
+
+          <fieldset className="rounded-2xl border border-border bg-surface p-4">
+            <legend className="px-1 font-semibold">
+              <GuideLink anchor="settings.scan.method">{t("scan.method.legend")}</GuideLink>
+            </legend>
+            {(["corners", "faces"] as const).map((value) => (
+              <div key={value} className="flex items-start gap-2 py-1">
+                <input
+                  type="radio"
+                  id={`scan-method-${value}`}
+                  name="scan-method"
+                  checked={method === value}
+                  onChange={() => changeMethod(value)}
+                  className="mt-0.5 size-5 shrink-0 accent-accent"
+                />
+                <label htmlFor={`scan-method-${value}`}>{t(`scan.method.${value}`)}</label>
+              </div>
+            ))}
+          </fieldset>
+
+          <fieldset className="rounded-2xl border border-border bg-surface p-4">
+            <legend className="px-1 font-semibold">
+              <GuideLink anchor="settings.scan.capture-mode">{t("scan.mode.legend")}</GuideLink>
+            </legend>
+            {(["auto", "manual"] as const).map((value) => (
+              <div key={value} className="flex items-start gap-2 py-1">
+                <input
+                  type="radio"
+                  id={`scan-mode-${value}`}
+                  name="scan-mode"
+                  checked={mode === value}
+                  onChange={() => changeMode(value)}
+                  className="mt-0.5 size-5 shrink-0 accent-accent"
+                />
+                <label htmlFor={`scan-mode-${value}`}>{t(`scan.mode.${value}`)}</label>
+              </div>
+            ))}
+          </fieldset>
 
           <fieldset className="rounded-2xl border border-border bg-surface p-4">
             <legend className="px-1 font-semibold">
@@ -443,4 +654,96 @@ function CubeNet({ state, colors }: { state: CubeState; colors: Record<Face, Lab
       ))}
     </div>
   );
+}
+
+type Tokens = ReturnType<typeof useThemeTokens>;
+
+/** A line that shows on any background: dark underneath, light (or green) on top. */
+function strokeTwice(ctx: CanvasRenderingContext2D, top: string) {
+  ctx.lineWidth = 5;
+  ctx.strokeStyle = "rgba(0,0,0,0.55)";
+  ctx.stroke();
+  ctx.lineWidth = 2.5;
+  ctx.strokeStyle = top;
+  ctx.stroke();
+}
+
+/** The 3x3 grid of each face of a corner view, through its corner points. */
+function cornerGrid(ctx: CanvasRenderingContext2D, points: readonly Point[]) {
+  ctx.beginPath();
+  for (const map of faceMaps(points)) {
+    for (let k = 0; k <= 3; k++) {
+      for (const [a, b] of [
+        [map(k / 3, 0), map(k / 3, 1)],
+        [map(0, k / 3), map(1, k / 3)],
+      ] as const) {
+        ctx.moveTo(a.x, a.y);
+        ctx.lineTo(b.x, b.y);
+      }
+    }
+  }
+}
+
+/**
+ * Draws the guide for a two-corner scan: the hexagon with each face's grid
+ * for a corner picture, or a square with the center's color letter for an
+ * extra face picture.
+ */
+function drawCornerGuide(
+  ctx: CanvasRenderingContext2D,
+  frame: CornerWorkerFrame,
+  letter: string | null,
+  lit: boolean,
+  mirrored: boolean,
+  tokens: Tokens,
+) {
+  const top = lit ? tokens.success : "rgba(255,255,255,0.95)";
+  if (frame.step === "extra") {
+    const tg = frame.extraTarget;
+    ctx.beginPath();
+    for (let k = 0; k <= 3; k++) {
+      ctx.moveTo(tg.x + (k * tg.width) / 3, tg.y);
+      ctx.lineTo(tg.x + (k * tg.width) / 3, tg.y + tg.height);
+      ctx.moveTo(tg.x, tg.y + (k * tg.height) / 3);
+      ctx.lineTo(tg.x + tg.width, tg.y + (k * tg.height) / 3);
+    }
+    strokeTwice(ctx, top);
+    // The center sticker shows which face: a bold black letter for its color, on a light patch.
+    if (letter) {
+      const cell = tg.width / 3;
+      const cx = tg.x + tg.width / 2;
+      const cy = tg.y + tg.height / 2;
+      ctx.save();
+      ctx.translate(cx, cy);
+      // The picture may be shown like a mirror; keep the letter readable.
+      if (mirrored) ctx.scale(-1, 1);
+      ctx.fillStyle = "rgba(255,255,255,0.8)";
+      ctx.beginPath();
+      ctx.arc(0, 0, cell * 0.32, 0, 2 * Math.PI);
+      ctx.fill();
+      ctx.fillStyle = "#000";
+      ctx.font = `bold ${Math.round(cell * 0.45)}px sans-serif`;
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+      ctx.fillText(letter, 0, cell * 0.02);
+      ctx.restore();
+    }
+    return;
+  }
+  if (frame.step === "done") return;
+  cornerGrid(ctx, frame.guide);
+  strokeTwice(ctx, top);
+  // Where we see the cube, if it isn't lined up yet: a thin dashed hexagon.
+  if (frame.corner && !lit) {
+    ctx.beginPath();
+    frame.corner
+      .slice(1)
+      .forEach((p, i) => (i === 0 ? ctx.moveTo(p.x, p.y) : ctx.lineTo(p.x, p.y)));
+    ctx.closePath();
+    ctx.lineWidth = 1.5;
+    ctx.strokeStyle = tokens.warning;
+    ctx.setLineDash([4, 4]);
+    ctx.stroke();
+    ctx.setLineDash([]);
+  }
 }

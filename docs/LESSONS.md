@@ -131,6 +131,13 @@ A candid log, updated at the end of every milestone. It's the raw material for t
 - **Our own renderer was the slow part** (272 ms per frame, mostly the blurry background). Drawing the background once per scan made it 30 ms.
 - **Tooling:** the vision package has no Node types (it runs in a worker), so the accuracy report lives in its own folder with its own tsconfig. Node can't run our packages directly (imports have no file extensions), so scripts that need them run under Vitest or Playwright, which can.
 
+- **Real cameras aren't the synthetic camera.** The first real test failed in ways the simulation never showed: captures mid-turn, a guide that was too small, and a logo center cap that reads grey. A few real photos, labeled by the owner, taught more than many synthetic runs. Real photos (cropped to the cube) are now test fixtures.
+- **Judge colors against each other.** This webcam pushes warm colors toward yellow: the owner's orange looks "yellow-ish", and I misread red as orange from the photo. Given a clear red and a clear yellow, the third warm color must be orange. Comparing all 54 stickers at once, with exactly 9 of each, does this by itself.
+- **Center caps are not stickers.** Many cubes have round center caps, some with a logo. Read a center on a ring around the middle, never let centers decide the color groups, and match all six centers to groups at once, so an odd one just takes the group that's left.
+- **A corner view looks the same after a third of a turn.** Any of three namings of the faces fits. That's harmless (the second picture's three possible turns cover it), but a check that compares points one by one must allow for it.
+- **Label points the same way everywhere.** The upside-down corner first used the guide turned half a turn with its old point names, so it read faces in the wrong places. A hand-labeled test passed anyway. One helper (`upsideDown`) now does the turn and the renaming, for the finder and the tests.
+
 **Do differently next time**
 
+- Test with the real camera and real cube as early as possible, even roughly. A few photos would have changed the scan design before the synthetic camera was built.
 - Write the fair test first. Twice a "failing" test was really a wrong expectation (mid-spin frames that were face-on, hidden stickers that were truly ambiguous). Ask "what would a perfect answer be here?" before blaming the code.
