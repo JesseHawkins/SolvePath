@@ -12,7 +12,7 @@
  *
  * The capture rules (countdown or Space, wait for a change) are in capture.ts.
  */
-import { type Face, type StickerColor } from "@solvepath/cube-core";
+import { DEFAULT_PROFILE, type Face, type StickerColor } from "@solvepath/cube-core";
 import { CaptureGate, type CaptureMode, type CaptureState } from "./capture";
 import { nameScannedColors } from "./check";
 import { colorDistance, medianLab, type Lab } from "./color";
@@ -33,6 +33,7 @@ import { GLARE_LIMIT, sampleStickers } from "./sample";
 import { MIN_SCORE } from "./session";
 import {
   assembleTwoCorners,
+  secondCornerColors,
   type CornerReading,
   type ExtraReading,
   type TwoCornerResult,
@@ -50,7 +51,8 @@ export type CornerHint =
   | "hold-still"
   | "press-space"
   | "turn-over"
-  | "other-corner"
+  | "same-corner"
+  | "wrong-corner"
   | "show-face"
   | "done"
   | "rescan";
@@ -71,6 +73,12 @@ export interface CornerFrameReport {
   /** Extra step: the face to show, and its center's color. */
   askFace: Face | null;
   askColor: StickerColor | null;
+  /**
+   * Second picture: the color for each face of the hexagon, as [top, lower
+   * right, lower left], so the user knows which corner to show and how. Null
+   * for cubes with unknown colors.
+   */
+  wantColors: [StickerColor, StickerColor, StickerColor] | null;
   /** On the frame a picture is taken: the colors read (27 for a corner, 9 for a face). */
   colors: Lab[] | null;
 }
@@ -127,15 +135,35 @@ const most = (p: readonly Lab[], q: readonly Lab[]) =>
 
 const turned = <T>(f: readonly T[]): T[] => [6, 3, 0, 7, 4, 1, 8, 5, 2].map((i) => f[i]!);
 
-/** True if two faces show the same stickers, however the face was turned (centers aside). */
+/**
+ * True if two faces show the same stickers, however the face was turned
+ * (centers aside). A change in brightness (the camera's exposure, our own
+ * brightening) scales every color by the same amount, so we undo that first.
+ */
 function sameFace(a: readonly Lab[], b: readonly Lab[]): boolean {
   let g = [...a];
   for (let k = 0; k < 4; k++, g = turned(g)) {
-    const d = g.reduce((sum, c, i) => (i === 4 ? sum : sum + colorDistance(c, b[i]!)), 0) / 8;
+    let dot = 0;
+    let self = 0;
+    g.forEach((c, i) => {
+      if (i === 4) return;
+      dot += c[0] * b[i]![0] + c[1] * b[i]![1] + c[2] * b[i]![2];
+      self += c[0] ** 2 + c[1] ** 2 + c[2] ** 2;
+    });
+    const scale = Math.min(MAX_SCALE, Math.max(1 / MAX_SCALE, self > 0 ? dot / self : 1));
+    const d =
+      g.reduce((sum, c, i) => {
+        if (i === 4) return sum;
+        const scaled: Lab = [c[0] * scale, c[1] * scale, c[2] * scale];
+        return sum + colorDistance(scaled, b[i]!);
+      }, 0) / 8;
     if (d < SAME_FACE) return true;
   }
   return false;
 }
+
+/** Most brightness change we undo when comparing faces. */
+const MAX_SCALE = 1.6;
 
 const faces3 = (c: readonly Lab[]) => [c.slice(0, 9), c.slice(9, 18), c.slice(18, 27)];
 
@@ -175,6 +203,7 @@ export class CornerScanSession {
   private assembled: TwoCornerResult | null = null;
   askFace: Face | null = null;
   askColor: StickerColor | null = null;
+  wantColors: [StickerColor, StickerColor, StickerColor] | null = null;
   /** How much the last picture was brightened (1 = not at all). */
   gain = 1;
   private gainSet = false;
@@ -257,16 +286,18 @@ export class CornerScanSession {
       (average(first.normal, reading.normal) > FACE_DRIFT ||
         most(first.normal, reading.normal) > STICKER_DRIFT);
     // The second picture must be the opposite corner: no face in common with the first.
-    const repeat =
-      this.step === "second" &&
-      faces3(reading.normal).some((f) => this.firstFaces.some((g) => sameFace(f, g)));
+    const shared =
+      this.step === "second"
+        ? faces3(reading.normal).filter((f) => this.firstFaces.some((g) => sameFace(f, g))).length
+        : 0;
+    const repeat = shared > 0;
     return this.fromGate(
       { kind: "aligned", reading, repeat, restart },
       time,
       fit.points,
       null,
       true,
-      repeat ? "other-corner" : undefined,
+      shared === 3 ? "same-corner" : repeat ? "wrong-corner" : undefined,
     );
   }
 
@@ -367,6 +398,7 @@ export class CornerScanSession {
       this.corners.push({ normal, flipped });
       if (this.step === "first") {
         this.firstFaces = faces3(normal.map((c, i) => c ?? corner[0]!.normal[i]!));
+        this.wantColors = this.lettersFor(corner);
         this.step = "second";
         this.previous = null;
         return this.firstFaces.flat();
@@ -379,6 +411,17 @@ export class CornerScanSession {
     this.extras.push({ face: this.askFace!, samples });
     this.assemble();
     return samples.map((c, i) => c ?? face[0]!.colors[i]!);
+  }
+
+  /** The guide colors for the second picture, from the first picture's centers. */
+  private lettersFor(frames: CornerFrame[]): [StickerColor, StickerColor, StickerColor] | null {
+    const known = this.options.knownColors;
+    if (!known) return null;
+    // A camera that flips the picture shows the corner's colors going round the other way.
+    // Unknown counts as not flipped: raw camera pictures almost never are.
+    const pick = (f: CornerFrame) => (this.options.mirrored === true ? f.flipped : f.normal);
+    const centers = [4, 13, 22].map((i) => medianLab(frames.map((f) => pick(f)[i]!)));
+    return secondCornerColors(centers as [Lab, Lab, Lab], known, DEFAULT_PROFILE.scheme);
   }
 
   private assemble() {
@@ -427,6 +470,7 @@ export class CornerScanSession {
       hint: finalHint,
       askFace: this.askFace,
       askColor: this.askColor,
+      wantColors: this.step === "second" ? this.wantColors : null,
       colors: null,
     };
   }

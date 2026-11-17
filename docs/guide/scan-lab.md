@@ -23,9 +23,9 @@ The little speed number shows how long each picture takes to read. Lower is bett
 ## Scanning with two corners {#scan.corners}
 
 1. Hold the cube so **one corner points at the camera**. You see three sides: one on top and two below. A hexagon with a grid on each side shows where the cube goes. Fit the cube into it, square by square.
-2. When the first picture is taken, **turn the cube over** so the opposite corner (the one that was farthest from the camera) points at the camera. Line it up the same way. If you show the first corner again, we tell you and wait.
+2. When the first picture is taken, **turn the cube over** so the opposite corner (the one that was farthest from the camera) points at the camera. Now each side of the hexagon has a big letter in its middle square: the color of the center that goes there (**W** white, **Y** yellow, **G** green, **B** blue, **R** red, **O** orange). Turn the cube until its centers match the letters. If you show a corner that still has a side from the first picture, we tell you and wait.
 3. Now we compare all the colors together. Both pictures show all six colors, and each color must turn up exactly 9 times, so this works even when two colors look alike, like red and orange.
-4. If we're not quite sure about some stickers, we ask for **one more picture** of one side, straight on. A square grid shows where to hold it, with a big letter in the middle square for the color of that side's center: **W** white, **Y** yellow, **G** green, **B** blue, **R** red, **O** orange. Turn the side any way you like.
+4. If we're not quite sure about some stickers, we ask for **one more picture** of one side, straight on. A square grid shows where to hold it, with a big letter in the middle square for the color of that side's center. Turn the side any way you like.
 
 To keep your fingers out of the way, hold the cube from behind, by the corner that points away from the camera. Upside down works too: one side on the bottom and two above.
 

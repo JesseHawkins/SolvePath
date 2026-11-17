@@ -149,8 +149,11 @@ export const en = {
         straighten: "Turn the cube so its edges sit on the lines.",
         "hold-still": "Hold still…",
         "press-space": "Lined up! Press Space to take the picture.",
-        "turn-over": "Got it! Now turn the cube over, so the opposite corner points at the camera.",
-        "other-corner": "That's the same corner. Turn the cube over to the opposite corner.",
+        "turn-over":
+          "Got it! Now turn the cube over to the opposite corner. Match the center colors to the letters.",
+        "same-corner": "That's the first corner again. Turn the cube over and match the letters.",
+        "wrong-corner":
+          "Not that corner: it still shows a side from the first picture. Match the letters.",
         "show-face":
           "One more picture: show the side with the {{color}} center straight on, filling the square.",
         done: "All done!",

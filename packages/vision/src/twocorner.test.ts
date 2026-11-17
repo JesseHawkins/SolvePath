@@ -1,8 +1,10 @@
 import fc from "fast-check";
 import {
   applyMoves,
+  CENTER_STICKERS,
   CORNER_STICKERS,
   DEFAULT_PROFILE,
+  OPPOSITE_FACE,
   FACES,
   facelets,
   ORIENTATIONS,
@@ -14,7 +16,7 @@ import {
 import { faceMoves } from "../../cube-core/src/test/arbitraries";
 import { describe, expect, it } from "vitest";
 import { hexToOklab, type Lab } from "./color";
-import { assembleTwoCorners, type CornerReading } from "./twocorner";
+import { assembleTwoCorners, secondCornerColors, type CornerReading } from "./twocorner";
 
 const COLOR = Object.fromEntries(
   FACES.map((f) => [f, hexToOklab(DEFAULT_PROFILE.displayColors[DEFAULT_PROFILE.scheme[f]])]),
@@ -128,5 +130,35 @@ describe("assembleTwoCorners", () => {
       mirrored: false,
     });
     expect(result.ok && statesEqual(result.state, state)).toBe(true);
+  });
+
+  describe("secondCornerColors", () => {
+    const centersOf = (held: CubeState) =>
+      (["U", "R", "F"] as const).map(
+        (spot) => FACES[Math.floor(held[CENTER_STICKERS[spot]]! / 9)]!,
+      );
+    const holds = ORIENTATIONS.map((o) => centersOf(applyMoves(solvedState(), o.rotation)));
+
+    it("shows the three opposite faces, in a way a real cube can be held", () => {
+      for (const first of holds) {
+        const want = secondCornerColors(
+          first.map((f) => COLOR[f]) as [Lab, Lab, Lab],
+          COLOR,
+          Object.fromEntries(FACES.map((f) => [f, f])) as Record<Face, Face>,
+        );
+        expect(want[0]).toBe(OPPOSITE_FACE[first[0]!]);
+        expect([...want].sort()).toEqual(first.map((f) => OPPOSITE_FACE[f]).sort());
+        expect(holds.some((h) => h.join() === want.join())).toBe(true);
+      }
+    });
+
+    it("isn't fooled by a red that looks orange (warm light)", () => {
+      // White on top, red at the lower right, green at the lower left; red reads 70% orange.
+      const red = COLOR.R.map((v, i) => 0.3 * v + 0.7 * COLOR.L[i]!) as Lab;
+      const names = DEFAULT_PROFILE.scheme;
+      expect(secondCornerColors([COLOR.U, red, COLOR.F], COLOR, names)).toEqual(
+        secondCornerColors([COLOR.U, COLOR.R, COLOR.F], COLOR, names),
+      );
+    });
   });
 });
