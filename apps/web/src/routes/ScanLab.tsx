@@ -28,6 +28,7 @@ import * as Comlink from "comlink";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { GuideLink } from "../guide/GuideLink";
+import { contrastRatio } from "../theme/contrast";
 import { useThemeTokens } from "../theme/useThemeTokens";
 import {
   grabFrame,
@@ -682,8 +683,20 @@ interface CenterMark {
 }
 
 /**
+ * The letter color that stands out most on a square's color: black or white,
+ * whichever has the higher contrast. (The most contrast any color can have
+ * against another is always with black or white, never with a hue across the
+ * color wheel: opposite hues can be equally bright and blur together.)
+ */
+function letterColor(background: string): string {
+  return contrastRatio(background, "#000000") >= contrastRatio(background, "#ffffff")
+    ? "#000000"
+    : "#ffffff";
+}
+
+/**
  * Fills a center square (given by its 4 corners, any perspective) with a
- * color, and writes a bold black letter in the middle. `size` is the letter
+ * color, and writes a bold letter in the middle (black or white, whichever stands out more). `size` is the letter
  * height, the same for every square. Readable in a mirrored preview too.
  */
 function centerMark(
@@ -702,7 +715,7 @@ function centerMark(
   ctx.save();
   ctx.translate(middle.x, middle.y);
   if (mirrored) ctx.scale(-1, 1);
-  ctx.fillStyle = "#000";
+  ctx.fillStyle = letterColor(mark.color);
   ctx.font = `bold ${Math.round(size)}px sans-serif`;
   ctx.textAlign = "center";
   ctx.textBaseline = "middle";
