@@ -57,12 +57,11 @@ export interface SceneSpec {
   style: CubeStyle;
   colors: CubeColors;
   lighting: Lighting;
-  /** Fingers on the top and bottom centers, like the grip-and-spin hold. */
+  /** Two fingers on opposite faces (top and bottom unless `grip` turns them). */
   fingers: boolean;
   /**
-   * Which way the fingers point, as a turn of the straight-up direction. It
-   * changes when the user tips the cube (the fingers stay on the same two
-   * centers), but not when they spin it between their fingers.
+   * Which way the fingers point, as a turn of the straight-up direction:
+   * on the top and bottom for spins, on the left and right for tips.
    */
   grip: M3;
   /** Some webcam tools flip the picture left to right. */
@@ -78,7 +77,8 @@ export const DEFAULT_SCENE: Omit<SceneSpec, "state"> = {
   height: 270,
   pose: [1, 0, 0, 0, 1, 0, 0, 0, 1],
   offset: [0, 0, 0],
-  distance: 12,
+  // The face fills the app's target grid (guide.ts, TARGET_SHARE of the short side).
+  distance: 14.4,
   fov: 60,
   style: "stickerless",
   colors: STICKERLESS_COLORS,

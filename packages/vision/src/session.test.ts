@@ -16,6 +16,15 @@ const KNOWN = Object.fromEntries(
   FACES.map((f) => [f, srgbToOklab(...STICKERLESS_COLORS[f])]),
 ) as Record<Face, Lab>;
 
+const SIX = [
+  "side@hold-side",
+  "side@hold-side",
+  "side@hold-side",
+  "side@hold-side",
+  "top@hold-top",
+  "bottom@hold-bottom",
+];
+
 describe("ScanSession (synthetic grip-and-spin)", () => {
   for (const [name, options, mirrored] of [
     ["stickerless, spin y", { seed: 3 }, false],
@@ -27,21 +36,55 @@ describe("ScanSession (synthetic grip-and-spin)", () => {
     ["flipped feed", { seed: 5, scene: { flipped: true } }, true],
   ] as [string, ScriptOptions, boolean][]) {
     it(`reads the right cube: ${name}`, { timeout: 60_000 }, () => {
-      const { scan, captures, result } = runSyntheticScan(STATE, options, { mirrored });
-      // One capture per hold, in order. (Seeing a side again is fine; it's ignored.)
-      expect(captures.filter((c) => !c.startsWith("repeat"))).toEqual([
-        "side@hold-side",
-        "side@hold-side",
-        "side@hold-side",
-        "side@hold-side",
-        "top@hold-top",
-        "bottom@hold-bottom",
-      ]);
-      expect(scan.spinDirection()).toBe(options.spin ?? "y");
+      const { captures, result } = runSyntheticScan(STATE, options, { mirrored });
+      // Exactly one capture per hold, in order, and never while turning.
+      expect(captures).toEqual(SIX);
       expect(result?.ok).toBe(true);
       if (result?.ok) expect(statesEqual(result.state, STATE)).toBe(true);
     });
   }
+
+  it("counts down 3, 2, 1 before each capture", { timeout: 60_000 }, () => {
+    const { reports } = runSyntheticScan(STATE, { seed: 7 }, { mirrored: false });
+    const first = reports.findIndex((r) => r.captured);
+    const counts = reports
+      .slice(0, first)
+      .map((r) => r.countdown)
+      .filter((c) => c !== null);
+    expect([...new Set(counts)]).toEqual([3, 2, 1]);
+    // After a capture it waits for the cube to turn, then says so.
+    expect(reports[first + 1]?.state).toBe("wait");
+    expect(reports[first + 1]?.hint).toBe("next-side");
+  });
+
+  it("manual mode captures only when asked", { timeout: 60_000 }, () => {
+    const { captures, result } = runSyntheticScan(
+      STATE,
+      { seed: 8 },
+      { mirrored: false, mode: "manual" },
+    );
+    expect(captures).toEqual(SIX);
+    expect(result?.ok && statesEqual(result.state, STATE)).toBe(true);
+  });
+
+  it("never captures a face held too briefly for the countdown", { timeout: 60_000 }, () => {
+    const { captures } = runSyntheticScan(STATE, { seed: 9, holdSeconds: 1 }, { mirrored: false });
+    expect(captures).toEqual([]);
+  });
+
+  it("never captures a cube that isn't lined up with the grid", { timeout: 60_000 }, () => {
+    // Too far away: the face is much smaller than the grid.
+    const far = runSyntheticScan(STATE, { seed: 10, scene: { distance: 22 } }, { mirrored: false });
+    expect(far.captures).toEqual([]);
+    expect(far.reports.some((r) => r.hint === "closer")).toBe(true);
+    // Off to one side.
+    const aside = runSyntheticScan(
+      STATE,
+      { seed: 10, scene: { offset: [1.6, 0, 0] } },
+      { mirrored: false },
+    );
+    expect(aside.captures).toEqual([]);
+  });
 
   it("tells a flipped picture apart only with known colors", { timeout: 60_000 }, () => {
     const { scan } = runSyntheticScan(STATE, { seed: 6 }, { mirrored: false });

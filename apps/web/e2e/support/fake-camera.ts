@@ -16,7 +16,7 @@ export const FAKE_CAMERA_SCRAMBLE = "R U R' F2 D L' B U2 R2 F' L D'";
 export const FAKE_CAMERA_FPS = 15;
 const EMPTY_SECONDS = 3;
 /** Bump this when the clip's content changes, so the cached file is rebuilt. */
-const VERSION = 1;
+const VERSION = 2;
 
 export const FAKE_CAMERA_FILE = path.resolve(
   import.meta.dirname,
@@ -67,7 +67,7 @@ export function makeFakeCameraClip(): string {
   if (fs.existsSync(FAKE_CAMERA_FILE)) return FAKE_CAMERA_FILE;
   fs.mkdirSync(path.dirname(FAKE_CAMERA_FILE), { recursive: true });
   const state = applyMoves(solvedState(), parseAlg(FAKE_CAMERA_SCRAMBLE));
-  const script = gripAndSpin(state, { seed: 11, fps: FAKE_CAMERA_FPS, holdSeconds: 1.2 });
+  const script = gripAndSpin(state, { seed: 11, fps: FAKE_CAMERA_FPS });
   const { width, height } = DEFAULT_SCENE;
   const out = fs.openSync(`${FAKE_CAMERA_FILE}.part`, "w");
   fs.writeSync(out, `YUV4MPEG2 W${width} H${height} F${FAKE_CAMERA_FPS}:1 Ip A1:1 C420jpeg\n`);

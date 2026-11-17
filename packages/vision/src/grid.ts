@@ -195,6 +195,13 @@ export function scorePose(image: LabImage, pose: GridPose): GridFit | null {
 export interface FitOptions {
   /** Where to look. */
   box: Box;
+  /** Extra starting guesses, like the target grid the user is lining up with. */
+  hints?: readonly GridPose[];
+  /**
+   * A bonus for likely places (like near the target grid), used only to pick
+   * between candidates. The returned score doesn't include it.
+   */
+  prior?: (pose: GridPose) => number;
   /** Last frame's pose, to start from. */
   previous?: GridPose | null;
 }
@@ -289,6 +296,7 @@ export function fitGrid(image: LabImage, options: FitOptions): GridFit | null {
   const span = Math.min(box.width, box.height);
   const seeds = combSeeds(image, box, 6);
   if (options.previous) seeds.push(options.previous);
+  if (options.hints) seeds.push(...options.hints);
   const starts: GridFit[] = [];
   for (const pose of seeds) {
     for (const angle of [-0.12, 0, 0.12]) {
@@ -297,11 +305,12 @@ export function fitGrid(image: LabImage, options: FitOptions): GridFit | null {
     }
   }
   // Only the most promising starts get the careful (slower) nudging.
-  starts.sort((p, q) => q.score - p.score);
+  const rank = (f: GridFit) => f.score + (options.prior?.(f.pose) ?? 0);
+  starts.sort((p, q) => rank(q) - rank(p));
   let best: GridFit | null = null;
   for (const start of starts.slice(0, REFINE_STARTS)) {
     const fit = refine(image, start, span * 0.5);
-    if (!best || fit.score > best.score) best = fit;
+    if (!best || rank(fit) > rank(best)) best = fit;
   }
   return best;
 }

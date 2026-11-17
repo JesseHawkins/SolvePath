@@ -6,19 +6,48 @@ Scan Lab is an early test of reading a real cube with the camera. It's rough on 
 
 Open **Scan Lab** at the top of the page and press **Turn on the camera**. Your browser will ask if SolvePath may use the camera. The video stays on your device: nothing is recorded, saved, or sent.
 
-Press **Start scan**, then follow the words under the picture. The dashed box shows where to hold the cube. When we find a side, a grid appears on it. The grid is yellow while we're looking and turns green when the side is held still long enough to read.
+Press **Start scan**, then follow the words under the picture.
+
+- While the cube isn't lined up with the guide, the picture has a **red** tint and says "Not lined up yet". The words under the picture tell you what to fix: move it to the middle, closer, back, or turn it to match the lines. A thin dashed outline shows where we see the cube.
+- When it's lined up, the tint turns **green**, the guide turns green, and it says "Lined up".
+
+We only take a picture when the cube is lined up and still. Accuracy comes first, so it's slower on purpose. After each picture, the screen flashes white. Then move the cube on: we wait until it has left the guide, and we never take the same view twice.
 
 The little speed number shows how long each picture takes to read. Lower is better.
 
-## How to hold and spin the cube {#scan.grip}
+## How to scan: two corners or six sides {#settings.scan.method}
 
-1. Hold the cube with one finger on the middle of the top and your thumb on the middle of the bottom.
-2. Point one side at the camera and hold still until the grid turns green.
-3. Spin the cube a quarter turn between your fingers, always the same way, and hold still again. Do this until all four sides are read.
-4. Tip the top toward the camera and hold still.
-5. Tip the bottom toward the camera and hold still.
+- **Two corners** (the usual choice, and the fastest): two pictures, each showing three sides at once.
+- **Six sides**: six pictures, one side at a time.
 
-It's fine if you show a side twice: we notice and skip it. Your fingers can cover the middle stickers of the top and bottom. We work those out from the rest of the cube.
+## Scanning with two corners {#scan.corners}
+
+1. Hold the cube so **one corner points at the camera**. You see three sides: one on top and two below. A hexagon with a grid on each side shows where the cube goes. Fit the cube into it, square by square.
+2. When the first picture is taken, **turn the cube over** so the opposite corner (the one that was farthest from the camera) points at the camera. Line it up the same way. If you show the first corner again, we tell you and wait.
+3. Now we compare all the colors together. Both pictures show all six colors, and each color must turn up exactly 9 times, so this works even when two colors look alike, like red and orange.
+4. If we're not quite sure about some stickers, we ask for **one more picture** of one side, straight on. A square grid shows where to hold it, with a big letter in the middle square for the color of that side's center: **W** white, **Y** yellow, **G** green, **B** blue, **R** red, **O** orange. Turn the side any way you like.
+
+To keep your fingers out of the way, hold the cube from behind, by the corner that points away from the camera. Upside down works too: one side on the bottom and two above.
+
+## Scanning with six sides {#feature.scan-six-sides}
+
+A **grid** sits in the middle of the picture. Hold the cube so one side fills the grid, square by square. That puts the cube at the right distance, with room around it. We take a side when it's lined up, straight toward the camera, and still.
+
+## Taking pictures: automatic or manual {#settings.scan.capture-mode}
+
+- **Automatic** (the usual choice): when the cube is lined up, we count down 3, 2, 1, half a second each. Keep it still. If it moves out of the grid, the count stops and starts again when it's back. Then the screen flashes white: that side is done.
+- **Manual**: when the grid turns green, press **Space** (or the **Take picture** button) with your free hand. If it isn't lined up yet, nothing happens and we tell you.
+
+## How to hold and turn the cube {#scan.grip}
+
+Keep your fingers off the side you're showing. The easy rule: **hold the two faces the cube turns around.**
+
+1. Hold the cube with one finger on the middle of the top and your thumb on the middle of the bottom. Show one side in the grid until it's taken.
+2. Spin the cube a quarter turn between your fingers, always the same way, and line up the next side. Do this until all four sides are taken.
+3. Now hold the cube by its left and right sides instead. Tip the top toward the camera and line it up.
+4. Tip the bottom toward the camera and line it up.
+
+It's fine if you show a side twice: we notice and skip it.
 
 ## Checking a scan {#scan.check}
 

@@ -20,7 +20,7 @@ import {
 } from "@solvepath/cube-core";
 import { expect, test } from "vitest";
 import { nameScannedColors, sameCube } from "../src/check";
-import type { Box } from "../src/grid";
+import { guideTarget, searchArea } from "../src/guide";
 import { toLab } from "../src/image";
 import { ScanSession } from "../src/session";
 import { runSyntheticScan, type CubeStyle, type Lighting } from "../src/synthetic";
@@ -75,7 +75,7 @@ function syntheticRows(): Row[] {
         rows.push({
           name: `synthetic ${style}, ${lighting}${flipped ? ", flipped feed" : ""}`,
           captures:
-            run.captures.filter((c) => !c.startsWith("repeat")).join(" ") ===
+            run.captures.join(" ") ===
             "side@hold-side side@hold-side side@hold-side side@hold-side top@hold-top bottom@hold-bottom",
           stickers: ok ? stickerAccuracy(ok.state, state) : 0,
           cube: ok ? statesEqual(ok.state, state) : false,
@@ -161,23 +161,16 @@ function realRows(): { rows: Row[]; note: string } {
       .find((f: string) => f.startsWith(`${base}.`) && !f.endsWith(".json"));
     if (!clip) continue;
     const { width, height, frames } = decode(path.join(FIXTURES, clip));
-    const side = Math.min(width, height) * 0.8;
-    const box: Box = { x: (width - side) / 2, y: (height - side) / 2, width: side, height: side };
-    const margin = side * 0.1;
-    const region = {
-      x: box.x - margin,
-      y: box.y - margin,
-      width: side + 2 * margin,
-      height: side + 2 * margin,
-    };
+    const guide = guideTarget(width, height);
+    const area = searchArea(guide);
     const scan = new ScanSession({ mirrored: meta.flipped });
     let ms = 0;
-    for (const data of frames) {
+    frames.forEach((data, i) => {
+      if (scan.step === "done") return;
       const t = Date.now();
-      scan.frame(toLab({ width, height, data }, region), box);
+      scan.frame(toLab({ width, height, data }, area), guide, (i * 1000) / 15);
       ms += Date.now() - t;
-      if (scan.step === "done") break;
-    }
+    });
     const result = scan.result();
     const target = applyMoves(solvedState(), parseAlg(meta.scramble));
     const cube = result?.ok

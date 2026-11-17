@@ -12,6 +12,8 @@ test("scans a cube from the camera, in a worker, and gets it right", async ({ pa
   await page.getByRole("button", { name: "Turn on the camera" }).click();
   // The fake camera's picture is not flipped.
   await page.getByLabel("Normal").check();
+  // This clip shows the six sides one at a time.
+  await page.getByLabel(/^Six sides/).check();
   await page.getByRole("button", { name: "Start scan" }).click();
 
   const result = page.getByTestId("scan-result");
@@ -22,5 +24,21 @@ test("scans a cube from the camera, in a worker, and gets it right", async ({ pa
   // The clip starts with the cube held the standard way, so the scan is exactly the scramble.
   const want = faceletString(applyMoves(solvedState(), parseAlg(FAKE_CAMERA_SCRAMBLE)));
   await expect(result).toHaveAttribute("data-facelets", want);
+  expect(errors).toEqual([]);
+});
+
+test("starts a two-corner scan in the worker and asks for a corner", async ({ page }) => {
+  const errors: string[] = [];
+  page.on("pageerror", (e) => errors.push(e.message));
+  page.on("console", (m) => m.type() === "error" && errors.push(m.text()));
+
+  await page.goto("scan");
+  await page.getByRole("button", { name: "Turn on the camera" }).click();
+  await page.getByLabel(/^Two corners/).check();
+  await page.getByRole("button", { name: "Start scan" }).click();
+  // The fake camera shows one side at a time, never a corner, so we stay on the first corner.
+  await expect(page.getByTestId("scan-view")).toHaveAttribute("data-step", "first");
+  await expect(page.getByTestId("scan-hint")).toContainText(/corner|hexagon|Hold still/);
+  await expect(page.getByTestId("scan-progress")).toContainText("Corner 1 of 2");
   expect(errors).toEqual([]);
 });

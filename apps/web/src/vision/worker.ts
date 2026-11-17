@@ -7,28 +7,32 @@
 import * as Comlink from "comlink";
 import {
   CalibrationTracker,
+  cornerTemplate,
+  CornerScanSession,
+  EXTRA_SHARE,
+  guideTarget,
   ScanSession,
+  searchArea,
   toLab,
   type AssembleResult,
   type Box,
   type CalibrationResult,
+  type CaptureMode,
+  type CornerFrameReport,
+  type CornerSessionOptions,
   type FrameReport,
+  type Point,
   type SessionOptions,
+  type TwoCornerResult,
 } from "@solvepath/vision";
 
-/** The guide box: a centered square, this share of the picture's short side. */
-export const GUIDE_BOX_SHARE = 0.8;
-
-export function guideBox(width: number, height: number): Box {
-  const side = Math.min(width, height) * GUIDE_BOX_SHARE;
-  return { x: (width - side) / 2, y: (height - side) / 2, width: side, height: side };
-}
-
 export interface WorkerFrame extends FrameReport {
+  kind: "faces";
   /** Picture size the worker saw, for drawing the overlay. */
   width: number;
   height: number;
-  box: Box;
+  /** The target grid the user lines the cube up with. */
+  target: Box;
   /** Time spent on this frame, in milliseconds. */
   ms: number;
   result: AssembleResult | null;
@@ -36,7 +40,21 @@ export interface WorkerFrame extends FrameReport {
 
 let canvas: OffscreenCanvas | null = null;
 let context: OffscreenCanvasRenderingContext2D | null = null;
+/** A two-corner scan frame (PLAN.md 5.5). */
+export interface CornerWorkerFrame extends CornerFrameReport {
+  kind: "corners";
+  width: number;
+  height: number;
+  /** The hexagon guide: corner points (C, then the rim clockwise from the top). */
+  guide: Point[];
+  /** The square guide for an extra face picture. */
+  extraTarget: Box;
+  ms: number;
+  result: TwoCornerResult | null;
+}
+
 let session: ScanSession | null = null;
+let cornerSession: CornerScanSession | null = null;
 let calibration: CalibrationTracker | null = null;
 
 function pixels(bitmap: ImageBitmap): ImageData {
@@ -53,26 +71,56 @@ function pixels(bitmap: ImageBitmap): ImageData {
 const api = {
   startScan(options: SessionOptions): void {
     session = new ScanSession(options);
+    cornerSession = null;
   },
 
-  scanFrame(bitmap: ImageBitmap): WorkerFrame | null {
+  startCornerScan(options: CornerSessionOptions): void {
+    cornerSession = new CornerScanSession(options);
+    session = null;
+  },
+
+  setMode(mode: CaptureMode): void {
+    if (session) session.mode = mode;
+    if (cornerSession) cornerSession.mode = mode;
+  },
+
+  /** Manual mode: take the picture now. False if the cube isn't lined up. */
+  requestCapture(): boolean {
+    return session?.requestCapture() ?? cornerSession?.requestCapture() ?? false;
+  },
+
+  /** `time` is when the frame was taken, in milliseconds. */
+  cornerFrame(bitmap: ImageBitmap, time: number): CornerWorkerFrame | null {
+    const start = performance.now();
+    const image = pixels(bitmap);
+    if (!cornerSession) return null;
+    const report = cornerSession.frame(toLab(image), time);
+    return {
+      ...report,
+      kind: "corners",
+      width: image.width,
+      height: image.height,
+      guide: cornerTemplate(image.width, image.height),
+      extraTarget: guideTarget(image.width, image.height, EXTRA_SHARE),
+      ms: performance.now() - start,
+      result: cornerSession.result(),
+    };
+  },
+
+  /** `time` is when the frame was taken, in milliseconds. */
+  scanFrame(bitmap: ImageBitmap, time: number): WorkerFrame | null {
     const start = performance.now();
     const image = pixels(bitmap);
     if (!session) return null;
-    const box = guideBox(image.width, image.height);
-    const margin = box.width * 0.1;
-    const lab = toLab(image, {
-      x: box.x - margin,
-      y: box.y - margin,
-      width: box.width + 2 * margin,
-      height: box.height + 2 * margin,
-    });
-    const report = session.frame(lab, box);
+    const target = guideTarget(image.width, image.height);
+    const lab = toLab(image, searchArea(target));
+    const report = session.frame(lab, target, time);
     return {
       ...report,
+      kind: "faces",
       width: image.width,
       height: image.height,
-      box,
+      target,
       ms: performance.now() - start,
       result: session.result(),
     };
