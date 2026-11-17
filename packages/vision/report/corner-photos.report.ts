@@ -1,11 +1,16 @@
 import { execFileSync } from "node:child_process";
 import path from "node:path";
-import { facelets } from "@solvepath/cube-core";
+import { DEFAULT_PROFILE, FACES, facelets, type Face } from "@solvepath/cube-core";
+import { hexToOklab, type Lab } from "../src/color";
 import { expect, test } from "vitest";
 import { cornerTemplate, fitCorner, sampleCorner, upsideDown, type Point } from "../src/corner";
 import { CornerScanSession } from "../src/cornersession";
 import { toLab } from "../src/image";
 import { assembleTwoCorners, type CornerReading } from "../src/twocorner";
+
+const KNOWN = Object.fromEntries(
+  FACES.map((f) => [f, hexToOklab(DEFAULT_PROFILE.displayColors[DEFAULT_PROFILE.scheme[f]])]),
+) as Record<Face, Lab>;
 
 const DIR = path.resolve(import.meta.dirname, "../../test-fixtures/vision/photos");
 const SCALE = 0.25;
@@ -137,7 +142,7 @@ function onGuide(name: string) {
 }
 
 test("a two-corner scan of real photos, frame by frame", { timeout: 300000 }, () => {
-  const session = new CornerScanSession({ mirrored: false });
+  const session = new CornerScanSession({ mirrored: false, knownColors: KNOWN });
   const grey = { width: 480, height: 270, data: new Uint8Array(480 * 270 * 4).fill(128) };
   const c1 = onGuide("corner-1.jpg");
   const c2 = onGuide("corner-2.jpg");
@@ -151,12 +156,20 @@ test("a two-corner scan of real photos, frame by frame", { timeout: 300000 }, ()
   ];
   const captures: number[] = [];
   const hints: string[] = [];
+  let letters: string[] | null = null;
   frames.forEach((frame, i) => {
     const report = session.frame(toLab(frame), i * 100);
     if (report.captured) captures.push(i);
+    letters ??= report.wantColors;
     if (hints.at(-1) !== report.hint) hints.push(report.hint);
   });
   console.log(JSON.stringify({ captures, hints }));
+  // The guide for the second picture describes the owner's own second photo:
+  // white on top, blue at the lower right, red at the lower left.
+  expect(letters).toEqual(["white", "blue", "red"]);
+  // Showing the first corner again is named as that, even as the brightening settles.
+  expect(hints).toContain("same-corner");
+  expect(hints).not.toContain("wrong-corner");
   expect(captures).toHaveLength(2);
   expect(captures[0]).toBeLessThan(20);
   expect(captures[1]).toBeGreaterThan(48);

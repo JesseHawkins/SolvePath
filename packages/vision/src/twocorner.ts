@@ -97,6 +97,48 @@ const SECOND_VIEWS: number[][] = (() => {
   );
 })();
 
+/** The face of the cube's center at a face's middle, after a whole-cube turn. */
+const centerFace = (moved: ArrayLike<number>, at: Face): Face =>
+  FACES[Math.floor(moved[CENTER_STICKERS[at]]! / 9)]!;
+
+/**
+ * The colors to show in the guide for the second picture, as [top, lower
+ * right, lower left] (the order the corner faces are read in), or null.
+ *
+ * `centers` are the first picture's three center colors (top, lower right,
+ * lower left). We find which of the 24 ways of holding a standard cube fits
+ * them best. A real cube's colors always go round a corner the same way, so
+ * even if red and orange look alike, the other two colors settle which is
+ * which. Then we show the opposite corner turned so the face opposite the
+ * first top is on top.
+ *
+ * `known` is each standard face's usual color; `names` its color name.
+ */
+export function secondCornerColors<N>(
+  centers: readonly [Lab, Lab, Lab],
+  known: Readonly<Record<Face, Lab>>,
+  names: Readonly<Record<Face, N>>,
+): [N, N, N] {
+  const spots: Face[] = ["U", "R", "F"];
+  let best = ORIENTATIONS[0]!;
+  let bestCost = Infinity;
+  for (const o of ORIENTATIONS) {
+    const held = applyMoves(solvedState(), o.rotation);
+    const cost = spots.reduce(
+      (sum, spot, i) => sum + colorDistance(centers[i]!, known[centerFace(held, spot)]),
+      0,
+    );
+    if (cost < bestCost) {
+      bestCost = cost;
+      best = o;
+    }
+  }
+  const held = applyMoves(solvedState(), best.rotation);
+  // The turn for the second picture that puts the face opposite the first top on top.
+  const view = SECOND_VIEWS.find((v) => centerFace(v, "U") === "D")!;
+  return spots.map((spot) => names[centerFace(held, centerFace(view, spot))]) as [N, N, N];
+}
+
 /** A face turned a quarter turn clockwise (camera order). */
 const turned = <T>(f: readonly T[]): T[] => [6, 3, 0, 7, 4, 1, 8, 5, 2].map((i) => f[i]!);
 /** Left and right swapped (camera order). */
