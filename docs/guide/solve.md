@@ -7,12 +7,21 @@ SolvePath can show you how to solve your cube, one move at a time.
 Open **Solve** at the top of the page. First, get the cube you want to solve:
 
 - **Scramble** mixes the cube up with a random scramble.
-- **Use my scanned cube** loads the cube you just read in the [Scan Lab](#feature.scan-lab). It only shows up after a scan, and it's forgotten when you close the page.
+- **From a scan:** after a scan in the [Scan Lab](#feature.scan-lab), check the picture against your real cube. If it matches, press **Yes, solve it** and the Solve page opens with your cube already on it. See [From a scan to a solve](#solve.from-scan).
 - You can also type moves, or turn the cube on the screen yourself.
 
 Then pick [how to solve it](#settings.solve.method) and press **Solve it**. You can also pick a [pattern](#feature.patterns) as the goal instead of a solved cube.
 
 Every algorithm SolvePath uses comes from a well-known cubing website, and a computer checks each one before it goes in the app. You'll never be shown moves somebody made up.
+
+## From a scan to a solve {#solve.from-scan}
+
+1. In the **Scan Lab**, scan your cube.
+2. Under **Is this your cube?**, look at the flat picture of what was read. Check every side against your real cube. If anything is wrong, press **Scan again**.
+3. If it's right, press **Yes, solve it**. The Solve page opens with your cube on the screen.
+4. Pick how to solve it, press **Solve it**, and follow along on your real cube. Hold it the way the first step says.
+
+The Scan Lab also shows **moves that make this cube from a solved one**. Do those moves on a solved cube and you get the same cube. You can copy them and type them into the Solve page on any device: press **Reset** first, then type the moves and press **Do them**.
 
 ## Following along {#solve.follow}
 
