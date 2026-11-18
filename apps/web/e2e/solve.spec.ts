@@ -7,7 +7,13 @@ const looksSolved = (facelets: string) =>
 async function openSolve(page: Page, path = "solve") {
   const errors: string[] = [];
   page.on("pageerror", (e) => errors.push(e.message));
-  page.on("console", (m) => m.type() === "error" && errors.push(m.text()));
+  page.on("console", (m) => {
+    // Testing a deploy by its plain-HTTP address makes Chrome ignore the COOP header and
+    // say so. That's about the test address, not the app (real visits use HTTPS).
+    if (m.type() === "error" && !m.text().includes("Cross-Origin-Opener-Policy")) {
+      errors.push(m.text());
+    }
+  });
   await page.goto(path);
   const cube = page.getByTestId("cube-view");
   await expect(cube.locator("canvas")).toBeVisible();

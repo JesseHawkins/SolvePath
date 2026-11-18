@@ -165,6 +165,8 @@ A candid log, updated at the end of every milestone. It's the raw material for t
 - **Random move lists are short by default.** fast-check's arrays favor short lists, so the first "random cube" averages were far too low. Give scrambles a minimum length.
 - **Pages that build with JavaScript can still be read as data.** J Perm's algorithm lists are JavaScript files; reading them as text (never running them) gave clean data.
 
+- **Test the deploy, not just the preview.** `vite preview` sends no security headers, so a font the deploy blocks looked fine in every local test. Running the browser tests against the real stack (watching console errors) found it.
+
 **Do differently next time**
 
 - Look for the source's setups and pictures first. They are the best checks and were there all along.
