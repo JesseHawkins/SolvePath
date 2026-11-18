@@ -17,6 +17,10 @@ export const FEATURE_IDS = [
   "feature.scan-lab",
   "feature.scan-six-sides",
   "feature.diagnostics",
+  "feature.solve",
+  "solve.follow",
+  "feature.patterns",
+  "feature.benchmark",
 ] as const;
 
 export const SETTINGS_KEYS = [
@@ -30,6 +34,8 @@ export const SETTINGS_KEYS = [
   "scan.low-light",
   "settings.scan.flip",
   "settings.scan.mirror-preview",
+  "settings.solve.method",
+  "settings.solve.cross",
 ] as const;
 
 export type FeatureId = (typeof FEATURE_IDS)[number];

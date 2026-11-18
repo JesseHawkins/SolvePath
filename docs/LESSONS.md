@@ -148,3 +148,23 @@ A candid log, updated at the end of every milestone. It's the raw material for t
 
 - Test with the real camera and real cube as early as possible, even roughly. A few photos would have changed the scan design before the synthetic camera was built.
 - Write the fair test first. Twice a "failing" test was really a wrong expectation (mid-spin frames that were face-on, hidden stickers that were truly ambiguous). Ask "what would a perfect answer be here?" before blaming the code.
+
+## M3: Solvers and patterns
+
+**What worked**
+
+- **Check algorithms against the source, not against themselves.** Each source also publishes a setup for every case and a picture of it. Comparing the algorithm's case with the setup's case, and with the picture, makes a typo show up even when the typo still keeps the first two layers. A second source agreeing on the same case number catches naming mix-ups.
+- **Count the cases from the pieces.** Listing every way the top can be turned or arranged, then grouping by top turns, gives 57, 21, and 41 without trusting any list. Then "every case is there, once" is a real test.
+- **Solve the cube as seen.** Relabeling the cube by where things are now (centers home) means one solver works in every hold, and algorithms with y, x, wide turns, and slices need no special handling. Work it out again after every stage.
+- **Exact tables beat search when they're small.** A full table of cross move counts makes the best cross a simple walk downhill, with no search code to get wrong.
+- **Measure before building a cache.** The tables build in about 50 ms, so the planned IndexedDB cache would have added a dependency for nothing.
+- **Make the test's expectation fair.** Two test failures were the test's fault: a typo test that changed R2 into R2' (the same move) and a leading U (the free top turn), and a beginner check that expected one R' D' R D to twist a corner in place (it takes two or four).
+
+**Surprises**
+
+- **Random move lists are short by default.** fast-check's arrays favor short lists, so the first "random cube" averages were far too low. Give scrambles a minimum length.
+- **Pages that build with JavaScript can still be read as data.** J Perm's algorithm lists are JavaScript files; reading them as text (never running them) gave clean data.
+
+**Do differently next time**
+
+- Look for the source's setups and pictures first. They are the best checks and were there all along.

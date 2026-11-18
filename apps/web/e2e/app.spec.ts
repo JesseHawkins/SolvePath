@@ -36,7 +36,13 @@ const PAGES = [
   "guide/scan-lab",
   "cube",
   "scan",
+  "solve",
+  "solve?pattern=checkerboard",
+  "patterns",
+  "benchmark",
   "diagnostics",
+  "guide/solve",
+  "guide/patterns",
 ];
 const THEMES = ["dark", "light", "high-contrast"];
 

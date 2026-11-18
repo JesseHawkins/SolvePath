@@ -4,7 +4,7 @@ Working notes for anyone (human or AI) building SolvePath. Keep this file curren
 
 ## Current milestone
 
-**M2 (vision spike): done (2026-11-17). Next: M3 (solvers and patterns), waiting for the owner's go-ahead.** The scan is two corners by default, switching to six sides straight on when a corner is too dark (PLAN.md 5.5). Go/no-go: go, no fallbacks (PLAN.md 5.12). Follow-ups for M4 are in PLAN.md 12.3. Do not start M3 until the owner says so.
+**M3 (solvers and patterns): built (2026-11-17), waiting for the owner's test.** Solve page with follow-along, Patterns page, Benchmark page (linked from Diagnostics), all four methods, and machine-checked algorithm data. See `docs/milestones/M03.md` for what the owner should try. The pruning-table cache was skipped on purpose (tables build in about 50 ms; PLAN.md 6). Next: M4 (camera scan product), after the owner says go. Follow-ups for M4 are in PLAN.md 12.3.
 
 Milestone plan: `docs/PLAN.md` Section 12. **Queued owner requests: `docs/PLAN.md` 12.3. Check it at the start of every build.** Changelogs: `docs/milestones/`. Lessons: `docs/LESSONS.md`.
 
@@ -49,6 +49,7 @@ config/brand.ts        App name, tagline, domain, source URL. The only place the
 apps/web/              React app (Vite). build/ holds Vite plugins (Guide compiler).
 apps/web/e2e/          Playwright tests. Paths have no leading slash (base-path safe).
 packages/*             Pure TypeScript logic packages. No DOM (lint enforces it).
+packages/algs/data/    Algorithm and pattern data (JSON), each entry with its source URL.
 docs/guide/            User-facing Guide (Markdown). Headings end in {#anchor.id}.
 docs/                  PLAN.md, LESSONS.md, UPGRADES.md, DEVELOPMENT.md, milestones/
 server/                PocketBase image, migrations, hooks.
@@ -66,6 +67,8 @@ tools/                 Node scripts (run directly with Node's TypeScript support
 - **Cube model rules (`packages/cube-core`):** a state is 54 sticker numbers in Kociemba facelet order. `compose(a, b)` means "do a, then b". Moves are computed from 3D geometry (`geometry.ts`, `moves.ts`), never typed in as tables. The user's frame: x right, y up, z toward the user, so F faces the user and the camera sees B. Camera-to-cube left/right only goes through `cameraGridToBackFace` in `pov.ts`.
 - **3D cube:** `apps/web/src/cube3d`. One `CubeView` per store. The store's `state` is the truth; the view plays the store's `queue`. Swipe math is in `swipe.ts` and has unit tests.
 - **One three.js:** the root `package.json` `overrides` pins `three` and `@types/three`, because cubing.js asks for an older three. Check `npm ls three` after upgrades.
+- **Algorithm data (`packages/algs`):** never add or change an algorithm without its source URL. `verify.test.ts` checks each one against the source's own setup and picture, a second source, and a count of every case (`cases.ts`). Patterns must match the source picture's net.
+- **Solvers (`packages/solvers`):** start from the real cube in the user's frame and think about `asSeen(state)`, worked out again after every stage (`Tracker`). Every stage `kind` needs a title and purpose in `en.ts` (`stages.*`) and an entry in `apps/web/src/solver/labels.ts`. `methods.test.ts` runs 1,000 cubes per method; keep the average move limits there.
 - **Workers:** anything slow (vision, solvers) runs in a Web Worker. cubing.js manages its own workers.
 - **Vision (`packages/vision`):** pure TypeScript, no DOM, runs in `apps/web/src/vision/worker.ts` via Comlink. Images are raw camera pixels (never mirrored). Test with the synthetic camera (`packages/vision/src/synthetic`) and the owner's real photos (`packages/test-fixtures/vision/photos/`, cropped to the cube, colors read by the owner). Never hand-label stickers yourself. Every change to vision should keep `npm run vision:report` at or above `packages/vision/accuracy-baseline.json` (`UPDATE_BASELINE=1` to raise it). The browser scan test uses Chrome's fake webcam playing a synthetic .y4m clip (made by `apps/web/e2e/support/fake-camera.ts`).
 - **Vite build settings for cubing.js** (`apps/web/vite.config.ts`): `modulePreload: false` plus a separate `vite-preload-helper` chunk. Without both, cubing.js's search worker imports the main app bundle and crashes on `document`. The Diagnostics e2e test guards this. Don't remove either without rerunning it.

@@ -1,0 +1,53 @@
+{
+  "about": "Beginner method (PLAN.md 6.3): white cross on top, flip the cube over, then white on the bottom for the rest.",
+  "algs": [
+    {
+      "id": "beginner.corner",
+      "moves": "R U R' U'",
+      "source": "https://jperm.net/3x3",
+      "use": "With white on the bottom and a white corner above its spot (front right), repeat until the corner is solved."
+    },
+    {
+      "id": "beginner.pull-out",
+      "moves": "R U R' U'",
+      "source": "https://jperm.net/3x3",
+      "use": "Brings a piece stuck in the front-right spot of the bottom or middle layer up into the top layer."
+    },
+    {
+      "id": "beginner.edge-right",
+      "moves": "U R U' R' U' F' U F",
+      "source": "https://ruwix.com/the-rubiks-cube/how-to-solve-the-rubiks-cube-beginners-method/",
+      "use": "Puts the top-front edge into the front-right spot."
+    },
+    {
+      "id": "beginner.edge-left",
+      "moves": "U' L' U L U F U' F'",
+      "source": "https://ruwix.com/the-rubiks-cube/how-to-solve-the-rubiks-cube-beginners-method/",
+      "use": "Puts the top-front edge into the front-left spot."
+    },
+    {
+      "id": "beginner.yellow-cross",
+      "moves": "F R U R' U' F'",
+      "source": "https://ruwix.com/the-rubiks-cube/how-to-solve-the-rubiks-cube-beginners-method/",
+      "use": "Line to cross, L shape to line, dot to L shape."
+    },
+    {
+      "id": "beginner.yellow-edges",
+      "moves": "R U R' U R U2 R' U",
+      "source": "https://ruwix.com/the-rubiks-cube/how-to-solve-the-rubiks-cube-beginners-method/",
+      "use": "Swaps the front and left top edges."
+    },
+    {
+      "id": "beginner.yellow-corners",
+      "moves": "U R U' L' U R' U' L",
+      "source": "https://ruwix.com/the-rubiks-cube/how-to-solve-the-rubiks-cube-beginners-method/",
+      "use": "Keeps the front-right top corner in place and cycles the other three."
+    },
+    {
+      "id": "beginner.orient-corner",
+      "moves": "R' D' R D",
+      "source": "https://ruwix.com/the-rubiks-cube/how-to-solve-the-rubiks-cube-beginners-method/",
+      "use": "With yellow on top, repeat until the front-right top corner shows yellow on top; then turn the top to the next corner."
+    }
+  ]
+}

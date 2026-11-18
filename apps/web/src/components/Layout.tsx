@@ -23,12 +23,18 @@ export function Layout() {
           <NavLink to="/" className="text-xl font-bold tracking-tight">
             {APP_NAME}
           </NavLink>
-          <nav aria-label={t("nav.label")} className="flex gap-1">
+          <nav aria-label={t("nav.label")} className="flex flex-wrap gap-1">
             <NavLink to="/" end className={navLinkClass}>
               {t("nav.home")}
             </NavLink>
             <NavLink to="/cube" className={navLinkClass}>
               {t("nav.cube")}
+            </NavLink>
+            <NavLink to="/solve" className={navLinkClass}>
+              {t("nav.solve")}
+            </NavLink>
+            <NavLink to="/patterns" className={navLinkClass}>
+              {t("nav.patterns")}
             </NavLink>
             <NavLink to="/scan" className={navLinkClass}>
               {t("nav.scan")}

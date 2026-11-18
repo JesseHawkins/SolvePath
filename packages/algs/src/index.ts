@@ -1,6 +1,8 @@
 /**
  * @solvepath/algs
  *
- * Verified algorithm, pattern, and practice-position data, plus the tests that prove each one does what its name says.
+ * Verified algorithm and pattern data, plus the tests that prove each one
+ * does what its name says (PLAN.md 7). No DOM.
  */
-export {};
+export * from "./cases";
+export * from "./data";

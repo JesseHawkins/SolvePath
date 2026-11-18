@@ -27,7 +27,9 @@ import {
 import * as Comlink from "comlink";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
+import { useNavigate } from "react-router";
 import { GuideLink } from "../guide/GuideLink";
+import { useScannedCube } from "../solver/scannedCube";
 import { contrastRatio } from "../theme/contrast";
 import { useThemeTokens } from "../theme/useThemeTokens";
 import {
@@ -77,6 +79,7 @@ function useVisionWorker() {
 
 export function ScanLab() {
   const { t } = useTranslation();
+  const navigate = useNavigate();
   const {
     attachVideo,
     video: cameraVideo,
@@ -514,6 +517,16 @@ export function ScanLab() {
                   {doubtful.length > 0 && (
                     <p className="text-sm text-muted">{t("scan.doubtful")}</p>
                   )}
+                  <button
+                    type="button"
+                    className="mt-2 min-h-11 rounded-xl bg-accent px-4 font-semibold text-on-accent"
+                    onClick={() => {
+                      useScannedCube.getState().set(result.state);
+                      void navigate("/solve");
+                    }}
+                  >
+                    {t("scan.solveThis")}
+                  </button>
                   {verdict !== null && (
                     <p
                       className={

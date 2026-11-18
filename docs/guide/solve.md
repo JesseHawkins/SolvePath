@@ -1,0 +1,44 @@
+# Solving {#guide.solve}
+
+SolvePath can show you how to solve your cube, one move at a time.
+
+## Solve {#feature.solve}
+
+Open **Solve** at the top of the page. First, get the cube you want to solve:
+
+- **Scramble** mixes the cube up with a random scramble.
+- **Use my scanned cube** loads the cube you just read in the [Scan Lab](#feature.scan-lab). It only shows up after a scan, and it's forgotten when you close the page.
+- You can also type moves, or turn the cube on the screen yourself.
+
+Then pick [how to solve it](#settings.solve.method) and press **Solve it**. You can also pick a [pattern](#feature.patterns) as the goal instead of a solved cube.
+
+Every algorithm SolvePath uses comes from a well-known cubing website, and a computer checks each one before it goes in the app. You'll never be shown moves somebody made up.
+
+## Following along {#solve.follow}
+
+Once the moves are ready, the cube on the screen shows you each one:
+
+- The layer that turns is bright, and the rest of the cube is dimmed.
+- An arrow shows which way it turns. You can pick the kind of arrow in [Arrows](#settings.cube.arrows).
+- **Next** does the move. **Back** undoes it. The right and left arrow keys do the same.
+- **Do this step** plays the rest of the step for you.
+- **Start over** takes you back to pick a different cube or way to solve.
+
+The **Steps** list shows every part of the solve, like "Cross" or "Pair 2". Tap a step to jump to it. Each step tells you what it's for, in plain words. When a step uses a named algorithm, like "OLL 27" or "T perm", you'll see its name, so you can look it up and learn it.
+
+The first step tells you how to hold your cube. Do your moves holding it that way, and the real cube will match the one on the screen.
+
+## How to solve it {#settings.solve.method}
+
+- **Beginner:** layer by layer, the way most people learn first. You build a white cross on top, flip the cube over, then finish the white layer, the middle layer, and the yellow side. It takes more moves, but each step is easy to follow.
+- **2-Look CFOP:** the first speedcubing method. A cross on the bottom, four corner and edge pairs, then the last layer in four short steps. There are 16 algorithms to learn for the last layer.
+- **Full CFOP:** what fast cubers use. Like 2-Look CFOP, but the last layer takes just two steps, using 78 algorithms.
+- **Shortest found:** the fewest moves we can find in half a second. It's great for checking a cube, but the moves are hard to learn from. We call it "shortest found" because there could be an even shorter way.
+
+Your choice is saved on this device.
+
+## Cross color {#settings.solve.cross}
+
+For CFOP, you can build the first cross on **white** (the usual way to learn), or on **any color**. With any color, SolvePath tries all six and picks the quickest. Fast cubers like to pick any color, but white is easier while you're learning.
+
+Your choice is saved on this device.

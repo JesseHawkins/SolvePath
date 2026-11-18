@@ -52,7 +52,7 @@ All versions are exact pins. "Checked" means I queried the npm registry or GitHu
 | Cube logic      | `cubing`                              | 0.66.1                            | MPL-2.0 OR GPL-3.0-or-later         | `cubing/alg` (parsing), `cubing/kpuzzle` (cross-check model), `cubing/scramble` (random-state scrambles). Actively maintained (pushed 2026-11-12).                                                                                                                                                                                                                  |
 | Shortest solver | min2phase.js, vendored                | commit `0ba83a6177d8` (npm 0.0.4) | MIT (dual MIT/GPL-3.0; we take MIT) | By Chen Shuang (author of csTimer). We need its `solution(maxDepth, probeMax, probeMin)` and `next()` API for "best found within a time budget", which cubing.js does not expose. Vendored into `packages/solvers/vendor/` with its license, wrapped in TypeScript, covered by our tests. Last upstream commit 2024-06: stable, not abandoned, algorithm is mature. |
 | State           | `zustand`                             | 5.1.0                             | MIT                                 |                                                                                                                                                                                                                                                                                                                                                                     |
-| Storage         | `dexie`                               | 4.4.7                             | Apache-2.0                          | Open-source core only. We do not use Dexie Cloud (paid).                                                                                                                                                                                                                                                                                                            |
+| Storage         | `dexie`                               | 4.4.7                             | Apache-2.0                          | Open-source core only. We do not use Dexie Cloud (paid). **Not added in M3:** the solver tables build in about 50 ms, so no cache was needed (M03.md). Added when saved data needs it (M6, M9).                                                                                                                                                                     |
 | Routing         | `react-router`                        | 8.5.1                             | MIT                                 | Data-router mode, hash or path routing (path routing needs a 404 fallback on static hosts; documented).                                                                                                                                                                                                                                                             |
 | Search          | `minisearch`                          | 7.2.0                             | MIT                                 | Index built at build time, loaded offline. Last release 2025-09; small and stable.                                                                                                                                                                                                                                                                                  |
 | i18n            | `i18next`                             | 27.1.3                            | MIT                                 | All UI strings in message catalogs from day one, English only for v1.                                                                                                                                                                                                                                                                                               |
@@ -418,9 +418,11 @@ Decided at the end of M2 with data, not guesses:
 
 ## 6. Solver design
 
-All solvers run in the solver worker. Pruning tables are generated on first use with a progress bar, then cached in IndexedDB (keyed by table name + version). Budget: total cached tables under ~15 MB.
+All solvers run in the solver worker. Tables are built when the worker starts (the Solve page opens). **M3 measured** (desktop): cross table 48 ms, Beginner tables 56 ms, min2phase 124 ms, so there is no IndexedDB cache yet. The Benchmark page measures each phone; add the cache (keyed by table name + version, budget under ~15 MB) only if a phone is slow, or when Roux and ZZ tables (M8) need it.
 
 ### 6.1 Output format
+
+**As built (M3):** stages carry a `kind` (like `"f2l"` or `"beginner.corners"`), an optional `number`, and an optional `caseId`. Names and purposes are UI text, looked up from `kind` in `en.ts`. The hold is an `Orientation` (which face's center is up and in front), turned into words by the app. The first stage is always `hold`. The plan below was the starting design.
 
 ```ts
 interface SolvePlan {
@@ -465,7 +467,7 @@ A **rule-based teaching solver**, not a search, so every step matches what the l
   1. For each unsolved slot, check where its corner and edge are.
   2. If a piece is stuck in another slot or in the wrong slot, extract it with a short pull-out (verified sequences).
   3. Rotate (y) so the slot is front-right, find the U-turn (0-3) that matches one of the 41 verified F2L cases, apply that case.
-  4. Greedy over slot order: try all remaining slots, pick the shortest total. Optionally a 2-step lookahead if fast enough.
+  4. Greedy over slot order: try all remaining slots, pick the shortest total. Optionally a 2-step lookahead if fast enough. **As built (M3):** greedy only (Full CFOP averages 63 moves). The pull-out is J Perm's R U R' U', verified like every other algorithm.
      Restricted search is a fallback for odd cases (IDA* on the pair with cross + solved pairs as constraints, depth ≤ 9).
 - **Last layer:**
   - 2-Look: OLL in two looks (edge orientation: 3 cases; corner orientation OCLL: 7 cases) = 10 algs. PLL in two looks (corner permutation: 2 cases; edge permutation: 4 cases) = 6 algs.
@@ -527,6 +529,8 @@ A **rule-based teaching solver**, not a search, so every step matches what the l
 
 I will source every algorithm from published references at the time I write the data (with the source URL in each entry). I will not type any from memory without a test proving it.
 
+**As built (M3):** entries carry `id`, `set`, `name`, `group`, the source's own `setup` for the case, the source's `picture` (OLL and PLL), and `algs` (each with `source`, optional `alsoIn`, one `default`). There is no stored signature: the setup is the case, so the check compares two independent things from the source. Main source SpeedCubeDB; second source J Perm.
+
 ### 7.2 Layered verification (CI fails on any mismatch)
 
 1. **Parses** with `cubing/alg`, and only uses allowed moves for its set (e.g. `<R, U>` claims must really be `<R, U>`).
@@ -534,6 +538,7 @@ I will source every algorithm from published references at the time I write the 
 3. **Does what its case says:** apply the **inverse** of the alg to solved to get the case state (a legal-move state, Rule 7), then compute its case signature (OLL: the 20 top-layer sticker orientations up to AUF; PLL: corner and edge permutation up to pre- and post-AUF; F2L: corner and edge position/orientation relative to the slot; CMLL: corner orientation + permutation up to AUF). It must equal the signature stored for that case ID.
 4. **Coverage proofs that can't be faked:** enumerate every reachable last-layer orientation state and group them by AUF. The OLL set must map one-to-one onto the non-solved classes (we expect 57; the test computes the number rather than trusting it). Same for PLL (21), OCLL (7), 2-look subsets, F2L (41), and CMLL (count computed by the test).
 5. **Alternatives agree:** all variants in one entry give the same case up to AUF.
+6. **Independent oracles (added in M3):** the case must equal the source's published setup, the source's picture must match the case (and no other case), and a second source must publish an algorithm for the same case under the same name.
 
 Step 4 is what catches a mistyped alg that happens to preserve F2L: it would land in the wrong class or collide with another entry.
 

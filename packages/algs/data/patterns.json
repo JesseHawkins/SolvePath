@@ -1,0 +1,138 @@
+{
+  "about": "Pretty patterns (PLAN.md 7.3). pictureNet is the source picture's top, right, and front faces (27 stickers, Kociemba order) as read from the picture, so the moves can be checked against it. alsoIn is a second source; its moves may differ but must make the same pattern (allowing a turn of the whole cube).",
+  "patterns": [
+    {
+      "id": "pattern.superflip",
+      "moves": "U R2 F B R B2 R U2 L B2 R U' D' R2 F R' L B2 U2 F2",
+      "source": "https://ruwix.com/the-rubiks-cube/rubiks-cube-patterns-algorithms/",
+      "picture": "https://ruwix.com/pics/rubiks-cube/patterns/the-superflip.svg",
+      "pictureNet": "UBULURUFURURFRBRDRFUFLFRFDF",
+      "alsoIn": {
+        "source": "https://ctan.org/pkg/rubik",
+        "moves": "D' R2 F' D2 F2 U2 L' R D' R2 B F R' U2 L' F2 R' U2 R' U'"
+      }
+    },
+    {
+      "id": "pattern.checkerboard",
+      "moves": "M2 E2 S2",
+      "source": "https://ruwix.com/the-rubiks-cube/rubiks-cube-patterns-algorithms/",
+      "picture": "https://ruwix.com/pics/rubiks-cube/patterns/the-easy-checkerboard.svg",
+      "pictureNet": "UDUDUDUDURLRLRLRLRFBFBFBFBF",
+      "alsoIn": {
+        "source": "https://ctan.org/pkg/rubik",
+        "moves": "U2 D2 F2 B2 L2 R2"
+      }
+    },
+    {
+      "id": "pattern.cube-in-cube",
+      "moves": "F L F U' R U F2 L2 U' L' B D' B' L2 U",
+      "source": "https://ruwix.com/the-rubiks-cube/rubiks-cube-patterns-algorithms/",
+      "picture": "https://ruwix.com/pics/rubiks-cube/patterns/twisted-cube-in-the-big-cube.svg",
+      "pictureNet": "FFFFUUFUURRURRUUUURFFRFFRRR",
+      "alsoIn": {
+        "source": "https://ctan.org/pkg/rubik",
+        "moves": "F L F U' R U F2 L2 U' L' B D' B' L2 U"
+      }
+    },
+    {
+      "id": "pattern.cube-in-cube-in-cube",
+      "moves": "U' L' U' F' R2 B' R F U B2 U B' L U' F U R F'",
+      "source": "https://ruwix.com/the-rubiks-cube/rubiks-cube-patterns-algorithms/",
+      "picture": "https://ruwix.com/pics/rubiks-cube/patterns/cube-in-a-cube-in-a-cube.svg",
+      "pictureNet": "RRRRUURUFURFRRFFFFUFRUFFUUU",
+      "alsoIn": {
+        "source": "https://ctan.org/pkg/rubik",
+        "moves": "F' U B' R' U F2 U2 F' U' F U2 D B' D' R2 B2 U'"
+      }
+    },
+    {
+      "id": "pattern.six-spots",
+      "moves": "U D' R L' F B' U D'",
+      "source": "https://ruwix.com/the-rubiks-cube/rubiks-cube-patterns-algorithms/",
+      "picture": "https://ruwix.com/pics/rubiks-cube/patterns/six-spots.svg",
+      "pictureNet": "FFFFUFFFFUUUURUUUURRRRFRRRR"
+    },
+    {
+      "id": "pattern.four-spots",
+      "moves": "F2 B2 U D' R2 L2 U D'",
+      "source": "https://ruwix.com/the-rubiks-cube/rubiks-cube-patterns-algorithms/",
+      "picture": "https://ruwix.com/pics/rubiks-cube/patterns/four-spots.svg",
+      "pictureNet": "UUUUUUUUULLLLRLLLLBBBBFBBBB"
+    },
+    {
+      "id": "pattern.cross",
+      "moves": "R2 L' D F2 R' D' R' L U' D R D B2 R' U D2",
+      "source": "https://ruwix.com/the-rubiks-cube/rubiks-cube-patterns-algorithms/",
+      "picture": "https://ruwix.com/pics/rubiks-cube/patterns/cross-2.svg",
+      "pictureNet": "RURUUURURFRFRRRFRFUFUFFFUFU",
+      "alsoIn": {
+        "source": "https://ctan.org/pkg/rubik",
+        "moves": "R2 L' D F2 R' D' R' L U' D R D B2 R' U D2"
+      }
+    },
+    {
+      "id": "pattern.plus-minus",
+      "moves": "U2 R2 L2 U2 R2 L2",
+      "source": "https://ruwix.com/the-rubiks-cube/rubiks-cube-patterns-algorithms/more-rubiks-patterns/",
+      "picture": "https://ruwix.com/pics/rubiks-cube/patterns/plus-minus.svg",
+      "pictureNet": "UUUUUUUUULLLRRRLLLBFBFFFBFB"
+    },
+    {
+      "id": "pattern.wire",
+      "moves": "R L F B R L F B R L F B R2 B2 L2 R2 B2 L2",
+      "source": "https://ruwix.com/the-rubiks-cube/rubiks-cube-patterns-algorithms/more-rubiks-patterns/",
+      "picture": "https://ruwix.com/pics/rubiks-cube/patterns/wire.svg",
+      "pictureNet": "UUUUUUUUURLLRRRLLRBBFFFFFBB"
+    },
+    {
+      "id": "pattern.python",
+      "moves": "F2 R' B' U R' L F' L F' B D' R B L2",
+      "source": "https://ruwix.com/the-rubiks-cube/rubiks-cube-patterns-algorithms/more-rubiks-patterns/",
+      "picture": "https://ruwix.com/pics/rubiks-cube/patterns/python.svg",
+      "pictureNet": "DUDDUDDUDFFFFRRFRFRFRFFRRRR"
+    },
+    {
+      "id": "pattern.tetris",
+      "moves": "L R F B U' D' L' R'",
+      "source": "https://ruwix.com/the-rubiks-cube/rubiks-cube-patterns-algorithms/more-rubiks-patterns/",
+      "picture": "https://ruwix.com/pics/rubiks-cube/patterns/tetris.svg",
+      "pictureNet": "FFBFUBFBBUDDURDUUDRLLRFLRRL"
+    },
+    {
+      "id": "pattern.anaconda",
+      "moves": "L U B' U' R L' B R' F B' D R D' F'",
+      "source": "https://ruwix.com/the-rubiks-cube/rubiks-cube-patterns-algorithms/more-rubiks-patterns/",
+      "picture": "https://ruwix.com/pics/rubiks-cube/patterns/anaconda.svg",
+      "pictureNet": "FUFUUFFFFUUUURRURURRRFFRRFR"
+    },
+    {
+      "id": "pattern.vertical-stripes",
+      "moves": "F U F R L2 B D' R D2 L D' B R2 L F U F",
+      "source": "https://ruwix.com/the-rubiks-cube/rubiks-cube-patterns-algorithms/more-rubiks-patterns/",
+      "picture": "https://ruwix.com/pics/rubiks-cube/patterns/vertical-stripes.svg",
+      "pictureNet": "UUUUUUUUUBRFBRFBRFLFRLFRLFR",
+      "alsoIn": {
+        "source": "https://ctan.org/pkg/rubik",
+        "moves": "F U F R L2 B D' R D2 L D' B R2 L F U F"
+      }
+    },
+    {
+      "id": "pattern.twisted-rings",
+      "moves": "F D F' D2 L' B' U L D R U L' F' U L U2",
+      "source": "https://ruwix.com/the-rubiks-cube/rubiks-cube-patterns-algorithms/more-rubiks-patterns/",
+      "picture": "https://ruwix.com/pics/rubiks-cube/patterns/twisted-rings.svg",
+      "pictureNet": "FFFFUUFUFURURRUUUURFRRFFRRR"
+    },
+    {
+      "id": "pattern.exchanged-peaks",
+      "moves": "F U2 L F L' B L U B' R' L' U R' D' F' B R2",
+      "source": "https://ruwix.com/the-rubiks-cube/rubiks-cube-patterns-algorithms/more-rubiks-patterns/",
+      "picture": "https://ruwix.com/pics/rubiks-cube/patterns/exchanged-peaks.svg",
+      "pictureNet": "UUUUUDUDDBBRBRRRRRFLLFFLFFF",
+      "alsoIn": {
+        "source": "https://ctan.org/pkg/rubik",
+        "moves": "F2 R2 D R2 U D F2 D' R' D' F L2 F' D R U'"
+      }
+    }
+  ]
+}

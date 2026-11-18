@@ -9,7 +9,7 @@
 import { FACES, type Face } from "./faces";
 import { CENTER_STICKERS } from "./geometry";
 import { applyMoves, invertMoves, type Move } from "./moves";
-import { solvedState, type CubeState } from "./state";
+import { compose, invert, solvedState, type CubeState } from "./state";
 
 export interface Orientation {
   /** The face whose center is on top. */
@@ -69,4 +69,29 @@ export function rotationToOrientation(target: Orientation): Move[] {
 export function normalizeOrientation(state: CubeState): { state: CubeState; rotation: Move[] } {
   const rotation = invertMoves(rotationToOrientation(orientationOf(state)));
   return { state: applyMoves(state, rotation), rotation };
+}
+
+/**
+ * The cube as seen from the way it's held: each sticker named by where it
+ * would be if the cube were solved in this hold (so the top center counts
+ * as "U", whatever its color). The centers come out home.
+ *
+ * If rho is the plain rotation with this state's hold, this is rho⁻¹ · state.
+ * Face turns don't move centers, so asSeen(state · m) = asSeen(state) · m
+ * for any face turn m: solving the cube as seen gives moves the user can
+ * do straight away, in the hold they have.
+ */
+export function asSeen(state: CubeState): CubeState {
+  const held = applyMoves(solvedState(), rotationToOrientation(orientationOf(state)));
+  return compose(invert(held), state);
+}
+
+/** The shortest whole-cube rotation that turns `state` to the hold `target`. */
+export function rotationTo(state: CubeState, target: Orientation): Move[] {
+  const entry = ORIENTATIONS.find((o) => {
+    const held = orientationOf(applyMoves(state, o.rotation));
+    return held.up === target.up && held.front === target.front;
+  });
+  if (!entry) throw new Error(`Impossible orientation: ${target.up} up, ${target.front} front`);
+  return entry.rotation;
 }
