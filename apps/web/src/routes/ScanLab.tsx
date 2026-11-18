@@ -62,6 +62,7 @@ type Calibration =
 const MIRROR_PREVIEW_KEY = "solvepath.scan.mirrorPreview";
 const CAPTURE_MODE_KEY = "solvepath.scan.captureMode";
 const METHOD_KEY = "solvepath.scan.method";
+const ALWAYS_EXTRA_KEY = "solvepath.scan.alwaysExtra";
 const CALIBRATION_SECONDS = 3;
 const CALIBRATION_FRAMES = 30;
 
@@ -88,6 +89,12 @@ export function ScanLab() {
   const [scanning, setScanning] = useState(false);
   const [frame, setFrame] = useState<WorkerFrame | CornerWorkerFrame | null>(null);
   const [faces, setFaces] = useState<{ label: string; colors: Lab[] }[]>([]);
+  const [alwaysExtra, setAlwaysExtra] = useState(
+    () => localStorage.getItem(ALWAYS_EXTRA_KEY) === "true",
+  );
+  /** The finished two-corner scan's numbers, to copy when a scan goes wrong. */
+  const [scanData, setScanData] = useState<string | null>(null);
+  const [copied, setCopied] = useState(false);
   const [method, setMethodState] = useState<ScanMethod>(() =>
     localStorage.getItem(METHOD_KEY) === "faces" ? "faces" : "corners",
   );
@@ -117,18 +124,21 @@ export function ScanLab() {
     setFrame(null);
     setMsAverage(null);
     setNotLined(false);
+    setScanData(null);
+    setCopied(false);
     const options = {
       mirrored: flip === "auto" ? ("unknown" as const) : flip === "flipped",
       knownColors: KNOWN_COLORS,
       mode,
     };
-    if (method === "corners") await vision.startCornerScan(options);
+    if (method === "corners")
+      await vision.startCornerScan({ ...options, alwaysAskExtra: alwaysExtra });
     else await vision.startScan(options);
     setScanning(true);
     // In manual mode, Space presses the Take picture button. Move focus there, so
     // Space doesn't press Start scan again.
     if (mode === "manual") requestAnimationFrame(() => captureButton.current?.focus());
-  }, [vision, flip, mode, method]);
+  }, [vision, flip, mode, method, alwaysExtra]);
 
   const changeMethod = (next: ScanMethod) => {
     setMethodState(next);
@@ -217,7 +227,10 @@ export function ScanLab() {
         setNotLined(false);
       }
       if (report.aligned) setNotLined(false);
-      if (report.step === "done") setScanning(false);
+      if (report.step === "done") {
+        setScanning(false);
+        if (report.kind === "corners") setScanData(await vision.cornerScanData());
+      }
     },
     [vision, scanning, calibration.step, deviceId, t, method],
   );
@@ -307,6 +320,9 @@ export function ScanLab() {
   };
 
   const result = frame?.result ?? null;
+  // Two-corner scans say which stickers they doubt, and whether they're sure.
+  const cornerResult = frame?.kind === "corners" && frame.result?.ok ? frame.result : null;
+  const doubtful = cornerResult?.doubtful ?? [];
   const verdict = useMemo(() => {
     if (!result?.ok || !target) return null;
     return sameCube(result.state, nameScannedColors(result.faceColors), target.state);
@@ -476,9 +492,14 @@ export function ScanLab() {
               {result.ok ? (
                 <>
                   <p className="text-sm text-muted">
-                    {result.runnerUp - result.cost > 10 ? t("scan.sure") : t("scan.notSure")}
+                    {(cornerResult ? !cornerResult.unsure : result.runnerUp - result.cost > 10)
+                      ? t("scan.sure")
+                      : t("scan.notSure")}
                   </p>
-                  <CubeNet state={result.state} colors={result.faceColors} />
+                  <CubeNet state={result.state} colors={result.faceColors} doubtful={doubtful} />
+                  {doubtful.length > 0 && (
+                    <p className="text-sm text-muted">{t("scan.doubtful")}</p>
+                  )}
                   {verdict !== null && (
                     <p
                       className={
@@ -492,6 +513,33 @@ export function ScanLab() {
                 </>
               ) : (
                 <p className="text-danger">{t("scan.failed")}</p>
+              )}
+              {scanData && (
+                <details className="mt-3">
+                  <summary className="cursor-pointer text-sm font-semibold">
+                    <GuideLink anchor="scan.data">{t("scan.data.title")}</GuideLink>
+                  </summary>
+                  <p className="mt-1 text-sm text-muted">{t("scan.data.help")}</p>
+                  <textarea
+                    readOnly
+                    value={scanData}
+                    aria-label={t("scan.data.title")}
+                    className="mt-2 h-24 w-full rounded-lg border border-border bg-bg p-2 font-mono text-xs"
+                    onFocus={(e) => e.target.select()}
+                  />
+                  <button
+                    type="button"
+                    className={`${button} mt-2`}
+                    onClick={() => {
+                      void navigator.clipboard
+                        .writeText(scanData)
+                        .then(() => setCopied(true))
+                        .catch(() => setCopied(false));
+                    }}
+                  >
+                    {copied ? t("scan.data.copied") : t("scan.data.copy")}
+                  </button>
+                </details>
               )}
             </div>
           )}
@@ -528,6 +576,23 @@ export function ScanLab() {
                 <label htmlFor={`scan-method-${value}`}>{t(`scan.method.${value}`)}</label>
               </div>
             ))}
+            {method === "corners" && (
+              <div className="mt-2 flex items-start gap-2 border-t border-border pt-2">
+                <input
+                  type="checkbox"
+                  id="scan-always-extra"
+                  checked={alwaysExtra}
+                  onChange={(e) => {
+                    setAlwaysExtra(e.target.checked);
+                    localStorage.setItem(ALWAYS_EXTRA_KEY, String(e.target.checked));
+                  }}
+                  className="mt-0.5 size-5 shrink-0 accent-accent"
+                />
+                <label htmlFor="scan-always-extra">
+                  <GuideLink anchor="settings.scan.always-extra">{t("scan.alwaysExtra")}</GuideLink>
+                </label>
+              </div>
+            )}
           </fieldset>
 
           <fieldset className="rounded-2xl border border-border bg-surface p-4">
@@ -632,7 +697,16 @@ function FaceSwatch({ colors, label }: { colors: Lab[]; label: string }) {
 }
 
 /** The whole cube laid flat: U on top, then L F R B, then D. */
-function CubeNet({ state, colors }: { state: CubeState; colors: Record<Face, Lab> }) {
+function CubeNet({
+  state,
+  colors,
+  doubtful = [],
+}: {
+  state: CubeState;
+  colors: Record<Face, Lab>;
+  /** Sticker positions we're not sure about: drawn with an outline. */
+  doubtful?: readonly number[];
+}) {
   const { t } = useTranslation();
   const labels = facelets(state);
   const spots: Record<Face, [number, number]> = {
@@ -654,7 +728,12 @@ function CubeNet({ state, colors }: { state: CubeState; colors: Record<Face, Lab
           {labels.slice(FACES.indexOf(face) * 9, FACES.indexOf(face) * 9 + 9).map((l, i) => (
             <span
               key={i}
-              className="size-4 rounded-sm"
+              className={`size-4 rounded-sm ${
+                doubtful.includes(FACES.indexOf(face) * 9 + i)
+                  ? "outline-2 outline-offset-1 outline-text outline-dashed"
+                  : ""
+              }`}
+              data-doubtful={doubtful.includes(FACES.indexOf(face) * 9 + i) || undefined}
               style={{ backgroundColor: oklabToHex(colors[l]) }}
             />
           ))}

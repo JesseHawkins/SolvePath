@@ -34,6 +34,7 @@ import { MIN_SCORE } from "./session";
 import {
   assembleTwoCorners,
   secondCornerColors,
+  worstFace,
   type CornerReading,
   type ExtraReading,
   type TwoCornerResult,
@@ -88,6 +89,8 @@ export interface CornerSessionOptions {
   mirrored: boolean | "unknown";
   knownColors?: Readonly<Record<Face, Lab>> | null;
   mode?: CaptureMode;
+  /** For testing: always ask for one extra face picture, even when sure. */
+  alwaysAskExtra?: boolean;
 }
 
 /** Lined up: the corner points are this close to the guide's (share of an edge). */
@@ -228,6 +231,25 @@ export class CornerScanSession {
 
   result(): TwoCornerResult | null {
     return this.assembled;
+  }
+
+  /**
+   * What this scan measured, as plain numbers (no pictures), so a scan that
+   * went wrong can be replayed exactly in a test.
+   */
+  data(): object {
+    const round = (c: Lab | null) => (c ? c.map((v) => Math.round(v * 10000) / 10000) : null);
+    const reading = (r: readonly (Lab | null)[]) => r.map(round);
+    return {
+      version: 1,
+      mirrored: this.options.mirrored,
+      corners: this.corners.map((c) => ({
+        normal: reading(c.normal),
+        flipped: reading(c.flipped),
+      })),
+      extras: this.extras.map((e) => ({ face: e.face, samples: reading(e.samples) })),
+      gain: Math.round(this.gain * 1000) / 1000,
+    };
   }
 
   private brighten(image: LabImage, area: Box) {
@@ -432,10 +454,16 @@ export class CornerScanSession {
       knownColors: this.options.knownColors ?? null,
     });
     this.assembled = result;
-    if (result.ok && result.unsure && result.askFace && this.extras.length < MAX_EXTRAS) {
+    // Testing: ask for one extra face even when sure (the face that fits worst).
+    const forced =
+      result.ok && this.options.alwaysAskExtra === true && this.extras.length === 0
+        ? worstFace(result, [])
+        : null;
+    const ask = result.ok && result.unsure ? result.askFace : null;
+    if (result.ok && (forced ?? ask) && this.extras.length < MAX_EXTRAS) {
       this.step = "extra";
-      this.askFace = result.askFace;
-      this.askColor = nameScannedColors(result.faceColors)[result.askFace];
+      this.askFace = (forced ?? ask)!;
+      this.askColor = nameScannedColors(result.faceColors)[this.askFace];
       this.previousPose = null;
       this.last = null;
       this.gate.reset();

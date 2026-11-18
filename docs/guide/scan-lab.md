@@ -29,6 +29,16 @@ The little speed number shows how long each picture takes to read. Lower is bett
 
 To keep your fingers out of the way, hold the cube from behind, by the corner that points away from the camera. Upside down works too: one side on the bottom and two above.
 
+**When we're not sure.** After the scan, squares with a dashed outline in "What we read" are ones whose color didn't fit well: a finger over them, a shadow, or a side washed out by a bright light. Then we say we're not sure, and we ask for one more side (the one with the most doubtful squares), up to three. Even light, without a lamp shining straight at one side, works best.
+
+## Testing: always ask for one more side {#settings.scan.always-extra}
+
+The extra side picture only comes up when we're not sure, so it's hard to try on purpose. Turn on **For testing: always ask for one more side** (under "How to scan") to get one on every two-corner scan.
+
+## Scan data {#scan.data}
+
+After a two-corner scan, **Scan data** shows the colors the scan measured, as numbers. It has no pictures in it. If a scan comes out wrong, press **Copy scan data** and share it: we can replay that exact scan in a test and fix the problem.
+
 ## Scanning with six sides {#feature.scan-six-sides}
 
 A **grid** sits in the middle of the picture. Hold the cube so one side fills the grid, square by square. That puts the cube at the right distance, with room around it. We take a side when it's lined up, straight toward the camera, and still.
