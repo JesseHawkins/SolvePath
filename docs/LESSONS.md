@@ -140,6 +140,8 @@ A candid log, updated at the end of every milestone. It's the raw material for t
 - **"Sure" needs two checks.** Beating the runner-up isn't enough: when the colors are bad, every answer is bad, and the best can still win clearly. Also check that the colors fit the answer: a sticker given a color clearly farther away than another one means the colors and the cube disagree.
 - **Washed-out pictures can't be fixed afterward.** When the camera maxes out, pale yellow, white, and salmon look the same. Ask for better light or another picture instead of trying to correct the colors.
 - **A screen lights what faces it.** In a room lit only by the screen, a corner picture's top face points at the dark ceiling and comes out grey. The faces toward the screen were fine. So the fix was a different way to hold the cube, not better color math. Brightening a dim side doesn't work either: the light from above and the light in front are different colors, so the side's colors shift as well as darken.
+- **Replayable numbers beat video clips.** Copying a scan's measured colors from Scan Lab let every real scan become an exact test, with no camera pictures to crop or keep private. Planned clip recording wasn't needed.
+- **Let the owner judge "fast enough".** The Pixel took 62 ms per picture against a 25 ms budget, and the owner found it plenty fast. A budget is a guide; how it feels to the person using it decides.
 - **Read the data before changing code.** Scan Lab's swatches carry the measured colors, which was enough to replay a bad scan exactly. Two "obvious" fixes (leaving out odd stickers, evening out each side) looked right and made things worse on real data.
 
 **Do differently next time**
