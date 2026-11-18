@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
+import { Link } from "react-router";
 import { GuideLink } from "../guide/GuideLink";
 
 type CheckState =
@@ -84,6 +85,11 @@ export function Diagnostics() {
         )}
         {state.status === "fail" && <p className="mt-2 font-mono text-sm">{state.error}</p>}
       </div>
+      <p>
+        <Link to="/benchmark" className="underline underline-offset-4">
+          {t("diagnostics.benchmark")}
+        </Link>
+      </p>
     </section>
   );
 }

@@ -15,6 +15,11 @@ const VirtualCube = lazy(() =>
 // The scan test page loads only when opened.
 const ScanLab = lazy(() => import("./routes/ScanLab").then((m) => ({ default: m.ScanLab })));
 
+// Solving pages load only when opened (they bring the solver and the 3D cube).
+const Solve = lazy(() => import("./routes/Solve").then((m) => ({ default: m.Solve })));
+const Patterns = lazy(() => import("./routes/Patterns").then((m) => ({ default: m.Patterns })));
+const Benchmark = lazy(() => import("./routes/Benchmark").then((m) => ({ default: m.Benchmark })));
+
 // BASE_URL is "/" normally, or "/cube/" when hosted inside a folder.
 const basename = import.meta.env.BASE_URL.replace(/\/$/, "") || "/";
 
@@ -39,6 +44,30 @@ const router = createBrowserRouter(
           element: (
             <Suspense fallback={null}>
               <ScanLab />
+            </Suspense>
+          ),
+        },
+        {
+          path: "solve",
+          element: (
+            <Suspense fallback={null}>
+              <Solve />
+            </Suspense>
+          ),
+        },
+        {
+          path: "patterns",
+          element: (
+            <Suspense fallback={null}>
+              <Patterns />
+            </Suspense>
+          ),
+        },
+        {
+          path: "benchmark",
+          element: (
+            <Suspense fallback={null}>
+              <Benchmark />
             </Suspense>
           ),
         },

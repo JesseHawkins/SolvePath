@@ -1,0 +1,111 @@
+import { expect, test, type Page } from "@playwright/test";
+
+/** Every face one color (held any way). */
+const looksSolved = (facelets: string) =>
+  [0, 1, 2, 3, 4, 5].every((f) => new Set(facelets.slice(f * 9, f * 9 + 9)).size === 1);
+
+async function openSolve(page: Page, path = "solve") {
+  const errors: string[] = [];
+  page.on("pageerror", (e) => errors.push(e.message));
+  page.on("console", (m) => m.type() === "error" && errors.push(m.text()));
+  await page.goto(path);
+  const cube = page.getByTestId("cube-view");
+  await expect(cube.locator("canvas")).toBeVisible();
+  await expect(cube).toHaveAttribute("data-ready", "true");
+  return { cube, errors };
+}
+
+/** Plays every step with "Do this step" until the plan is done. */
+async function playAll(page: Page) {
+  const follow = page.getByTestId("solve-follow");
+  await expect(follow).toBeVisible();
+  for (let i = 0; i < 40; i++) {
+    if (await page.getByTestId("solve-done").isVisible()) return;
+    const play = page.getByRole("button", { name: "Do this step" });
+    if (await play.isVisible()) await play.click();
+    else await page.getByRole("button", { name: /^Next|^Turn the whole cube/ }).click();
+  }
+  await expect(page.getByTestId("solve-done")).toBeVisible();
+}
+
+for (const method of ["Beginner", "2-Look CFOP", "Full CFOP", "Shortest found"]) {
+  test(`solves a mixed-up cube with ${method} and follows along to solved`, async ({ page }) => {
+    test.setTimeout(60_000);
+    const { cube, errors } = await openSolve(page);
+    await page.getByLabel("Type some moves").fill("R U F' L2 D B' R2 U' F2 L D' B2 R' U2 F L' x y");
+    await page.getByRole("button", { name: "Do them" }).click();
+    await page.getByLabel(method, { exact: true }).check();
+    await page.getByRole("button", { name: "Solve it" }).click();
+    await playAll(page);
+    expect(looksSolved((await cube.getAttribute("data-facelets"))!)).toBe(true);
+    expect(errors).toEqual([]);
+  });
+}
+
+test("steps forward and back with buttons and arrow keys, and jumps between steps", async ({
+  page,
+}) => {
+  const { cube, errors } = await openSolve(page);
+  await page.getByLabel("Type some moves").fill("R U R' F2 D L'");
+  await page.getByRole("button", { name: "Do them" }).click();
+  const start = await cube.getAttribute("data-facelets");
+  await page.getByLabel("Full CFOP", { exact: true }).check();
+  await page.getByRole("button", { name: "Solve it" }).click();
+
+  const progress = page.getByTestId("solve-progress");
+  await expect(progress).toContainText("Move 1 of");
+  await expect(page.getByTestId("solve-follow")).toContainText(/on top and .* facing you/);
+  await page.getByRole("button", { name: /^Next|^Turn the whole cube/ }).click();
+  await expect(progress).toContainText("Move 2 of");
+  await page.keyboard.press("ArrowRight");
+  await expect(progress).toContainText("Move 3 of");
+  await page.keyboard.press("ArrowLeft");
+  await page.getByRole("button", { name: "Back" }).click();
+  await expect(progress).toContainText("Move 1 of");
+  await expect(cube).toHaveAttribute("data-facelets", start!);
+
+  // Jump to the last step, then back to the first.
+  const steps = page.getByRole("navigation", { name: "Steps" }).getByRole("button");
+  await steps.last().click();
+  await expect(steps.last()).toHaveAttribute("aria-current", "step");
+  await steps.first().click();
+  await expect(cube).toHaveAttribute("data-facelets", start!);
+  expect(errors).toEqual([]);
+});
+
+test("patterns page lists 15 patterns and makes one", async ({ page }) => {
+  test.setTimeout(60_000);
+  const errors: string[] = [];
+  page.on("pageerror", (e) => errors.push(e.message));
+  await page.goto("patterns");
+  await expect(page.getByTestId("pattern-card")).toHaveCount(15);
+  await page.getByRole("link", { name: "Make it: Checkerboard" }).click();
+  await expect(page.getByTestId("solve-goal")).toHaveText("Pattern: Checkerboard");
+  const cube = page.getByTestId("cube-view");
+  await expect(cube).toHaveAttribute("data-ready", "true");
+  await page.getByLabel("Shortest found", { exact: true }).check();
+  await page.getByRole("button", { name: "Solve it" }).click();
+  await playAll(page);
+  await expect(page.getByText("Pattern made! Nice.")).toBeVisible();
+  const f = (await cube.getAttribute("data-facelets"))!;
+  // A checkerboard: every face alternates two colors.
+  for (let face = 0; face < 6; face++) {
+    const s = f.slice(face * 9, face * 9 + 9);
+    expect(new Set(s).size).toBe(2);
+    expect(s[0]).toBe(s[4]);
+    expect(s[1]).not.toBe(s[4]);
+  }
+  expect(errors).toEqual([]);
+});
+
+test("benchmark runs and shows times for every method", async ({ page }, testInfo) => {
+  test.skip(testInfo.project.name !== "chromium", "One browser is enough for the benchmark.");
+  test.setTimeout(120_000);
+  await page.goto("benchmark");
+  await page.getByRole("button", { name: "Run the test" }).click();
+  const result = page.getByTestId("benchmark-result");
+  await expect(result).toBeVisible({ timeout: 100_000 });
+  for (const name of ["Beginner", "2-Look CFOP", "Full CFOP"]) {
+    await expect(result.getByRole("rowheader", { name, exact: true })).toBeVisible();
+  }
+});

@@ -1,0 +1,945 @@
+[
+  {
+    "id": "f2l.1",
+    "set": "f2l",
+    "name": "1",
+    "group": "Free Pairs",
+    "setup": "F R' F' R",
+    "picture": null,
+    "algs": [
+      {
+        "moves": "U R U' R'",
+        "source": "https://speedcubedb.com/a/3x3/F2L",
+        "default": true
+      },
+      {
+        "moves": "R' F R F'",
+        "source": "https://speedcubedb.com/a/3x3/F2L"
+      },
+      {
+        "moves": "y' r' U' R U M'",
+        "source": "https://speedcubedb.com/a/3x3/F2L"
+      }
+    ]
+  },
+  {
+    "id": "f2l.2",
+    "set": "f2l",
+    "name": "2",
+    "group": "Free Pairs",
+    "setup": "R' F R F'",
+    "picture": null,
+    "algs": [
+      {
+        "moves": "F R' F' R",
+        "source": "https://speedcubedb.com/a/3x3/F2L",
+        "default": true
+      },
+      {
+        "moves": "y' U' R' U R",
+        "source": "https://speedcubedb.com/a/3x3/F2L"
+      },
+      {
+        "moves": "U' F' U F",
+        "source": "https://speedcubedb.com/a/3x3/F2L"
+      }
+    ]
+  },
+  {
+    "id": "f2l.3",
+    "set": "f2l",
+    "name": "3",
+    "group": "Free Pairs",
+    "setup": "F' U F",
+    "picture": null,
+    "algs": [
+      {
+        "moves": "F' U' F",
+        "source": "https://speedcubedb.com/a/3x3/F2L",
+        "default": true
+      },
+      {
+        "moves": "y' R' U' R",
+        "source": "https://speedcubedb.com/a/3x3/F2L"
+      },
+      {
+        "moves": "y L' U' L",
+        "source": "https://speedcubedb.com/a/3x3/F2L"
+      }
+    ]
+  },
+  {
+    "id": "f2l.4",
+    "set": "f2l",
+    "name": "4",
+    "group": "Free Pairs",
+    "setup": "R U' R'",
+    "picture": null,
+    "algs": [
+      {
+        "moves": "R U R'",
+        "source": "https://speedcubedb.com/a/3x3/F2L",
+        "default": true
+      },
+      {
+        "moves": "y' f R f'",
+        "source": "https://speedcubedb.com/a/3x3/F2L"
+      },
+      {
+        "moves": "y F U F'",
+        "source": "https://speedcubedb.com/a/3x3/F2L"
+      }
+    ]
+  },
+  {
+    "id": "f2l.5",
+    "set": "f2l",
+    "name": "5",
+    "group": "Disconnected Pairs",
+    "setup": "R U R' U2 R U' R' U",
+    "picture": null,
+    "algs": [
+      {
+        "moves": "U' R U R' U2 R U' R'",
+        "source": "https://speedcubedb.com/a/3x3/F2L",
+        "default": true
+      },
+      {
+        "moves": "F2 L' U' L U F2",
+        "source": "https://speedcubedb.com/a/3x3/F2L"
+      },
+      {
+        "moves": "U' R U R' U' R U2 R'",
+        "source": "https://speedcubedb.com/a/3x3/F2L"
+      }
+    ]
+  },
+  {
+    "id": "f2l.6",
+    "set": "f2l",
+    "name": "6",
+    "group": "Disconnected Pairs",
+    "setup": "F' U' F U2 F' U F U'",
+    "picture": null,
+    "algs": [
+      {
+        "moves": "U' r U' R' U R U r'",
+        "source": "https://speedcubedb.com/a/3x3/F2L",
+        "default": true
+      },
+      {
+        "moves": "y' U R' U' R U2 R' U R",
+        "source": "https://speedcubedb.com/a/3x3/F2L"
+      },
+      {
+        "moves": "d R' U' R U2 R' U R",
+        "source": "https://speedcubedb.com/a/3x3/F2L"
+      }
+    ]
+  },
+  {
+    "id": "f2l.7",
+    "set": "f2l",
+    "name": "7",
+    "group": "Disconnected Pairs",
+    "setup": "R U R' U2 R U2 R' U",
+    "picture": null,
+    "algs": [
+      {
+        "moves": "U' R U2 R' U' R U2 R'",
+        "source": "https://speedcubedb.com/a/3x3/F2L",
+        "default": true
+      },
+      {
+        "moves": "M' U' M U2 r U' r'",
+        "source": "https://speedcubedb.com/a/3x3/F2L"
+      },
+      {
+        "moves": "U' R U2 R' U2 R U' R'",
+        "source": "https://speedcubedb.com/a/3x3/F2L"
+      }
+    ]
+  },
+  {
+    "id": "f2l.8",
+    "set": "f2l",
+    "name": "8",
+    "group": "Disconnected Pairs",
+    "setup": "r' U' R2 U' R2 U2 r",
+    "picture": null,
+    "algs": [
+      {
+        "moves": "r' U2 R2 U R2 U r",
+        "source": "https://speedcubedb.com/a/3x3/F2L",
+        "default": true
+      },
+      {
+        "moves": "d R' U2 R U R' U2 R",
+        "source": "https://speedcubedb.com/a/3x3/F2L"
+      },
+      {
+        "moves": "y' U R' U2 R U2 R' U R",
+        "source": "https://speedcubedb.com/a/3x3/F2L"
+      }
+    ]
+  },
+  {
+    "id": "f2l.9",
+    "set": "f2l",
+    "name": "9",
+    "group": "Disconnected Pairs",
+    "setup": "F' U F U' R U R' U",
+    "picture": null,
+    "algs": [
+      {
+        "moves": "U' R U' R' U F' U' F",
+        "source": "https://speedcubedb.com/a/3x3/F2L",
+        "default": true
+      },
+      {
+        "moves": "F R U R' U' F' R U' R'",
+        "source": "https://speedcubedb.com/a/3x3/F2L"
+      },
+      {
+        "moves": "U' R U' R' d R' U' R",
+        "source": "https://speedcubedb.com/a/3x3/F2L"
+      }
+    ]
+  },
+  {
+    "id": "f2l.10",
+    "set": "f2l",
+    "name": "10",
+    "group": "Disconnected Pairs",
+    "setup": "R U' R' U' R U' R' U",
+    "picture": null,
+    "algs": [
+      {
+        "moves": "U' R U R' U R U R'",
+        "source": "https://speedcubedb.com/a/3x3/F2L",
+        "default": true
+      },
+      {
+        "moves": "U2 R U' R' U' R U R'",
+        "source": "https://speedcubedb.com/a/3x3/F2L"
+      },
+      {
+        "moves": "d R' U R d' R U R'",
+        "source": "https://speedcubedb.com/a/3x3/F2L"
+      }
+    ]
+  },
+  {
+    "id": "f2l.11",
+    "set": "f2l",
+    "name": "11",
+    "group": "Connected Pairs",
+    "setup": "F' U F U' R U2 R' U",
+    "picture": null,
+    "algs": [
+      {
+        "moves": "U' R U2 R' U F' U' F",
+        "source": "https://speedcubedb.com/a/3x3/F2L",
+        "default": true
+      },
+      {
+        "moves": "y' R U2 R2 U' R2 U' R'",
+        "source": "https://speedcubedb.com/a/3x3/F2L"
+      },
+      {
+        "moves": "U' R U2 R' d R' U' R",
+        "source": "https://speedcubedb.com/a/3x3/F2L"
+      }
+    ]
+  },
+  {
+    "id": "f2l.12",
+    "set": "f2l",
+    "name": "12",
+    "group": "Connected Pairs",
+    "setup": "R U R' U2 R U R' U' R U R'",
+    "picture": null,
+    "algs": [
+      {
+        "moves": "R U' R' U R U' R' U2 R U' R'",
+        "source": "https://speedcubedb.com/a/3x3/F2L",
+        "default": true
+      },
+      {
+        "moves": "R' U2 R2 U R2 U R",
+        "source": "https://speedcubedb.com/a/3x3/F2L"
+      },
+      {
+        "moves": "U F' U2 F U' R U R'",
+        "source": "https://speedcubedb.com/a/3x3/F2L"
+      }
+    ]
+  },
+  {
+    "id": "f2l.13",
+    "set": "f2l",
+    "name": "13",
+    "group": "Connected Pairs",
+    "setup": "r U2 R' U R U' R' U M",
+    "picture": null,
+    "algs": [
+      {
+        "moves": "y' U R' U R U' R' U' R",
+        "source": "https://speedcubedb.com/a/3x3/F2L",
+        "default": true
+      },
+      {
+        "moves": "M' U' R U R' U2 R U' r'",
+        "source": "https://speedcubedb.com/a/3x3/F2L"
+      },
+      {
+        "moves": "d R' U R U' R' U' R",
+        "source": "https://speedcubedb.com/a/3x3/F2L"
+      }
+    ]
+  },
+  {
+    "id": "f2l.14",
+    "set": "f2l",
+    "name": "14",
+    "group": "Connected Pairs",
+    "setup": "R U' R' U' R U R' U",
+    "picture": null,
+    "algs": [
+      {
+        "moves": "U' R U' R' U R U R'",
+        "source": "https://speedcubedb.com/a/3x3/F2L",
+        "default": true
+      },
+      {
+        "moves": "R U2 R' U2 R U R' U2 R U' R'",
+        "source": "https://speedcubedb.com/a/3x3/F2L"
+      },
+      {
+        "moves": "U' R2 D R' U R D' R2",
+        "source": "https://speedcubedb.com/a/3x3/F2L"
+      }
+    ]
+  },
+  {
+    "id": "f2l.15",
+    "set": "f2l",
+    "name": "15",
+    "group": "Connected Pairs",
+    "setup": "R U R' U' R U R' U2 R U' R'",
+    "picture": null,
+    "algs": [
+      {
+        "moves": "M U r U' r' U' M'",
+        "source": "https://speedcubedb.com/a/3x3/F2L",
+        "default": true
+      },
+      {
+        "moves": "R U R' U2 R U' R' U R U' R'",
+        "source": "https://speedcubedb.com/a/3x3/F2L"
+      },
+      {
+        "moves": "R' D' R U' R' D R U R U' R'",
+        "source": "https://speedcubedb.com/a/3x3/F2L"
+      }
+    ]
+  },
+  {
+    "id": "f2l.16",
+    "set": "f2l",
+    "name": "16",
+    "group": "Connected Pairs",
+    "setup": "F' U F U2 R U R'",
+    "picture": null,
+    "algs": [
+      {
+        "moves": "R U' R' U2 F' U' F",
+        "source": "https://speedcubedb.com/a/3x3/F2L",
+        "default": true
+      },
+      {
+        "moves": "R U' R' U2 y' R' U' R",
+        "source": "https://speedcubedb.com/a/3x3/F2L"
+      },
+      {
+        "moves": "U M' U R U' r' U' R U R'",
+        "source": "https://speedcubedb.com/a/3x3/F2L"
+      }
+    ]
+  },
+  {
+    "id": "f2l.17",
+    "set": "f2l",
+    "name": "17",
+    "group": "Connected Pairs",
+    "setup": "R U' R' U R U2 R'",
+    "picture": null,
+    "algs": [
+      {
+        "moves": "R U2 R' U' R U R'",
+        "source": "https://speedcubedb.com/a/3x3/F2L",
+        "default": true
+      },
+      {
+        "moves": "y2 L U2 L' U' L U L'",
+        "source": "https://speedcubedb.com/a/3x3/F2L"
+      },
+      {
+        "moves": "R U R' U' R U2 R' U2 R U R'",
+        "source": "https://speedcubedb.com/a/3x3/F2L"
+      }
+    ]
+  },
+  {
+    "id": "f2l.18",
+    "set": "f2l",
+    "name": "18",
+    "group": "Connected Pairs",
+    "setup": "R U R' U' R U R' F R' F' R",
+    "picture": null,
+    "algs": [
+      {
+        "moves": "y' R' U2 R U R' U' R",
+        "source": "https://speedcubedb.com/a/3x3/F2L",
+        "default": true
+      },
+      {
+        "moves": "y L' U2 L U L' U' L",
+        "source": "https://speedcubedb.com/a/3x3/F2L"
+      },
+      {
+        "moves": "F' U2 F U F' U' F",
+        "source": "https://speedcubedb.com/a/3x3/F2L"
+      }
+    ]
+  },
+  {
+    "id": "f2l.19",
+    "set": "f2l",
+    "name": "19",
+    "group": "Disconnected Pairs",
+    "setup": "R U R' U' R U2 R' U'",
+    "picture": null,
+    "algs": [
+      {
+        "moves": "U R U2 R' U R U' R'",
+        "source": "https://speedcubedb.com/a/3x3/F2L",
+        "default": true
+      },
+      {
+        "moves": "U R U2 R2 F R F'",
+        "source": "https://speedcubedb.com/a/3x3/F2L"
+      },
+      {
+        "moves": "d f R2 f' U f R' f'",
+        "source": "https://speedcubedb.com/a/3x3/F2L"
+      }
+    ]
+  },
+  {
+    "id": "f2l.20",
+    "set": "f2l",
+    "name": "20",
+    "group": "Disconnected Pairs",
+    "setup": "R U R' F R' F' R2 U R' U",
+    "picture": null,
+    "algs": [
+      {
+        "moves": "y' U' R' U2 R U' R' U R",
+        "source": "https://speedcubedb.com/a/3x3/F2L",
+        "default": true
+      },
+      {
+        "moves": "U' R U' R2 F R F' R U' R'",
+        "source": "https://speedcubedb.com/a/3x3/F2L"
+      },
+      {
+        "moves": "y U' L' U2 L U' L' U L",
+        "source": "https://speedcubedb.com/a/3x3/F2L"
+      }
+    ]
+  },
+  {
+    "id": "f2l.21",
+    "set": "f2l",
+    "name": "21",
+    "group": "Disconnected Pairs",
+    "setup": "R U' R' U2 R U R'",
+    "picture": null,
+    "algs": [
+      {
+        "moves": "U2 R U R' U R U' R'",
+        "source": "https://speedcubedb.com/a/3x3/F2L",
+        "default": true
+      },
+      {
+        "moves": "R U' R' U2 R U R'",
+        "source": "https://speedcubedb.com/a/3x3/F2L"
+      },
+      {
+        "moves": "R B U2 B' R'",
+        "source": "https://speedcubedb.com/a/3x3/F2L"
+      }
+    ]
+  },
+  {
+    "id": "f2l.22",
+    "set": "f2l",
+    "name": "22",
+    "group": "Disconnected Pairs",
+    "setup": "F' L' U2 L F",
+    "picture": null,
+    "algs": [
+      {
+        "moves": "r U' r' U2 r U r'",
+        "source": "https://speedcubedb.com/a/3x3/F2L",
+        "default": true
+      },
+      {
+        "moves": "F' L' U2 L F",
+        "source": "https://speedcubedb.com/a/3x3/F2L"
+      },
+      {
+        "moves": "y' U2 R' U' R U' R' U R",
+        "source": "https://speedcubedb.com/a/3x3/F2L"
+      }
+    ]
+  },
+  {
+    "id": "f2l.23",
+    "set": "f2l",
+    "name": "23",
+    "group": "Connected Pairs",
+    "setup": "R U' R' U R U' R' U2 R U' R'",
+    "picture": null,
+    "algs": [
+      {
+        "moves": "U R U' R' U' R U' R' U R U' R'",
+        "source": "https://speedcubedb.com/a/3x3/F2L",
+        "default": true
+      },
+      {
+        "moves": "R U R' U2 R U R' U' R U R'",
+        "source": "https://speedcubedb.com/a/3x3/F2L"
+      },
+      {
+        "moves": "U2 R2 U2 R' U' R U' R2",
+        "source": "https://speedcubedb.com/a/3x3/F2L"
+      }
+    ]
+  },
+  {
+    "id": "f2l.24",
+    "set": "f2l",
+    "name": "24",
+    "group": "Connected Pairs",
+    "setup": "R U R' F R U R' U' F'",
+    "picture": null,
+    "algs": [
+      {
+        "moves": "F U R U' R' F' R U' R'",
+        "source": "https://speedcubedb.com/a/3x3/F2L",
+        "default": true
+      },
+      {
+        "moves": "U' R U R2 F R F' R U' R'",
+        "source": "https://speedcubedb.com/a/3x3/F2L"
+      },
+      {
+        "moves": "y' R' U' R U2 R' U' R U R' U' R",
+        "source": "https://speedcubedb.com/a/3x3/F2L"
+      }
+    ]
+  },
+  {
+    "id": "f2l.25",
+    "set": "f2l",
+    "name": "25",
+    "group": "Corner In Slot",
+    "setup": "F' R U R' U' R' F R",
+    "picture": null,
+    "algs": [
+      {
+        "moves": "U' R' F R F' R U R'",
+        "source": "https://speedcubedb.com/a/3x3/F2L",
+        "default": true
+      },
+      {
+        "moves": "R' F' R U R U' R' F",
+        "source": "https://speedcubedb.com/a/3x3/F2L"
+      },
+      {
+        "moves": "U' F' U F U R U' R'",
+        "source": "https://speedcubedb.com/a/3x3/F2L"
+      }
+    ]
+  },
+  {
+    "id": "f2l.26",
+    "set": "f2l",
+    "name": "26",
+    "group": "Corner In Slot",
+    "setup": "F' U' F U R U R' U'",
+    "picture": null,
+    "algs": [
+      {
+        "moves": "U R U' R' F R' F' R",
+        "source": "https://speedcubedb.com/a/3x3/F2L",
+        "default": true
+      },
+      {
+        "moves": "R S' R' U R S R'",
+        "source": "https://speedcubedb.com/a/3x3/F2L"
+      },
+      {
+        "moves": "U R U R' U' y L' U' L",
+        "source": "https://speedcubedb.com/a/3x3/F2L"
+      }
+    ]
+  },
+  {
+    "id": "f2l.27",
+    "set": "f2l",
+    "name": "27",
+    "group": "Corner In Slot",
+    "setup": "R U R' U' R U R'",
+    "picture": null,
+    "algs": [
+      {
+        "moves": "R U' R' U R U' R'",
+        "source": "https://speedcubedb.com/a/3x3/F2L",
+        "default": true
+      },
+      {
+        "moves": "F' U' F U2 R U' R'",
+        "source": "https://speedcubedb.com/a/3x3/F2L"
+      },
+      {
+        "moves": "y' f R' f' U f R' f'",
+        "source": "https://speedcubedb.com/a/3x3/F2L"
+      }
+    ]
+  },
+  {
+    "id": "f2l.28",
+    "set": "f2l",
+    "name": "28",
+    "group": "Corner In Slot",
+    "setup": "R' F R F' U R U' R'",
+    "picture": null,
+    "algs": [
+      {
+        "moves": "R U R' U' F R' F' R",
+        "source": "https://speedcubedb.com/a/3x3/F2L",
+        "default": true
+      },
+      {
+        "moves": "y L' U L U' L' U L",
+        "source": "https://speedcubedb.com/a/3x3/F2L"
+      },
+      {
+        "moves": "F' U F U' F' U F",
+        "source": "https://speedcubedb.com/a/3x3/F2L"
+      }
+    ]
+  },
+  {
+    "id": "f2l.29",
+    "set": "f2l",
+    "name": "29",
+    "group": "Corner In Slot",
+    "setup": "F R' F' R F R' F' R",
+    "picture": null,
+    "algs": [
+      {
+        "moves": "R' F R F' U R U' R'",
+        "source": "https://speedcubedb.com/a/3x3/F2L",
+        "default": true
+      },
+      {
+        "moves": "y L' U' L U L' U' L",
+        "source": "https://speedcubedb.com/a/3x3/F2L"
+      },
+      {
+        "moves": "y' R' U' R U R' U' R",
+        "source": "https://speedcubedb.com/a/3x3/F2L"
+      }
+    ]
+  },
+  {
+    "id": "f2l.30",
+    "set": "f2l",
+    "name": "30",
+    "group": "Corner In Slot",
+    "setup": "R U' R' U R U' R'",
+    "picture": null,
+    "algs": [
+      {
+        "moves": "R U R' U' R U R'",
+        "source": "https://speedcubedb.com/a/3x3/F2L",
+        "default": true
+      },
+      {
+        "moves": "U' R U2 R' U2 R U R'",
+        "source": "https://speedcubedb.com/a/3x3/F2L"
+      },
+      {
+        "moves": "U' F R' F' R2 U R'",
+        "source": "https://speedcubedb.com/a/3x3/F2L"
+      }
+    ]
+  },
+  {
+    "id": "f2l.31",
+    "set": "f2l",
+    "name": "31",
+    "group": "Edge In Slot",
+    "setup": "R U R' F R' F' R U",
+    "picture": null,
+    "algs": [
+      {
+        "moves": "U' R' F R F' R U' R'",
+        "source": "https://speedcubedb.com/a/3x3/F2L",
+        "default": true
+      },
+      {
+        "moves": "R U' R' U y' R' U R",
+        "source": "https://speedcubedb.com/a/3x3/F2L"
+      },
+      {
+        "moves": "F' U F R U2 R'",
+        "source": "https://speedcubedb.com/a/3x3/F2L"
+      }
+    ]
+  },
+  {
+    "id": "f2l.32",
+    "set": "f2l",
+    "name": "32",
+    "group": "Edge In Slot",
+    "setup": "R U' R' U R U' R' U R U' R'",
+    "picture": null,
+    "algs": [
+      {
+        "moves": "U R U' R' U R U' R' U R U' R'",
+        "source": "https://speedcubedb.com/a/3x3/F2L",
+        "default": true
+      },
+      {
+        "moves": "R U R' U' R U R' U' R U R'",
+        "source": "https://speedcubedb.com/a/3x3/F2L"
+      },
+      {
+        "moves": "R2 U R2 U R2 U2 R2",
+        "source": "https://speedcubedb.com/a/3x3/F2L"
+      }
+    ]
+  },
+  {
+    "id": "f2l.33",
+    "set": "f2l",
+    "name": "33",
+    "group": "Edge In Slot",
+    "setup": "R U R' U2 R U R' U",
+    "picture": null,
+    "algs": [
+      {
+        "moves": "U' R U' R' U2 R U' R'",
+        "source": "https://speedcubedb.com/a/3x3/F2L",
+        "default": true
+      },
+      {
+        "moves": "y R' D R U' R' D' R",
+        "source": "https://speedcubedb.com/a/3x3/F2L"
+      },
+      {
+        "moves": "R U R' U' R U' R' U R U' R'",
+        "source": "https://speedcubedb.com/a/3x3/F2L"
+      }
+    ]
+  },
+  {
+    "id": "f2l.34",
+    "set": "f2l",
+    "name": "34",
+    "group": "Edge In Slot",
+    "setup": "R U' R' U2 R U' R' U'",
+    "picture": null,
+    "algs": [
+      {
+        "moves": "U R U R' U2 R U R'",
+        "source": "https://speedcubedb.com/a/3x3/F2L",
+        "default": true
+      },
+      {
+        "moves": "U' R U2 R' U R U R'",
+        "source": "https://speedcubedb.com/a/3x3/F2L"
+      },
+      {
+        "moves": "U R' D' R U' R' D R",
+        "source": "https://speedcubedb.com/a/3x3/F2L"
+      }
+    ]
+  },
+  {
+    "id": "f2l.35",
+    "set": "f2l",
+    "name": "35",
+    "group": "Edge In Slot",
+    "setup": "F' U F U' R U' R' U",
+    "picture": null,
+    "algs": [
+      {
+        "moves": "U' R U R' U F' U' F",
+        "source": "https://speedcubedb.com/a/3x3/F2L",
+        "default": true
+      },
+      {
+        "moves": "U' R U R' d R' U' R",
+        "source": "https://speedcubedb.com/a/3x3/F2L"
+      },
+      {
+        "moves": "U2 R U R' F R' F' R",
+        "source": "https://speedcubedb.com/a/3x3/F2L"
+      }
+    ]
+  },
+  {
+    "id": "f2l.36",
+    "set": "f2l",
+    "name": "36",
+    "group": "Edge In Slot",
+    "setup": "R U' R' U2 F R' F' R U2",
+    "picture": null,
+    "algs": [
+      {
+        "moves": "U F' U' F U' R U R'",
+        "source": "https://speedcubedb.com/a/3x3/F2L",
+        "default": true
+      },
+      {
+        "moves": "U2 R' F R F' U2 R U R'",
+        "source": "https://speedcubedb.com/a/3x3/F2L"
+      },
+      {
+        "moves": "R U R' U R U R' U' F' U' F",
+        "source": "https://speedcubedb.com/a/3x3/F2L"
+      }
+    ]
+  },
+  {
+    "id": "f2l.37",
+    "set": "f2l",
+    "name": "37",
+    "group": "Pieces In Slot",
+    "setup": "R U' R U2 F R2 F' U2 R2",
+    "picture": null,
+    "algs": [
+      {
+        "moves": "R2 U2 F R2 F' U2 R' U R'",
+        "source": "https://speedcubedb.com/a/3x3/F2L",
+        "default": true
+      },
+      {
+        "moves": "R' F R F' R U' R' U R U' R' U2 R U' R'",
+        "source": "https://speedcubedb.com/a/3x3/F2L"
+      },
+      {
+        "moves": "R U2 R' U R U2 R' U F' U' F",
+        "source": "https://speedcubedb.com/a/3x3/F2L"
+      }
+    ]
+  },
+  {
+    "id": "f2l.38",
+    "set": "f2l",
+    "name": "38",
+    "group": "Pieces In Slot",
+    "setup": "R U' R' U R U2 R' U R U' R'",
+    "picture": null,
+    "algs": [
+      {
+        "moves": "R U' R' U' R U R' U2 R U' R'",
+        "source": "https://speedcubedb.com/a/3x3/F2L",
+        "default": true
+      },
+      {
+        "moves": "R U R' U' R U2 R' U' R U R'",
+        "source": "https://speedcubedb.com/a/3x3/F2L"
+      },
+      {
+        "moves": "R2 U2 R' U' R U' R' U2 R'",
+        "source": "https://speedcubedb.com/a/3x3/F2L"
+      }
+    ]
+  },
+  {
+    "id": "f2l.39",
+    "set": "f2l",
+    "name": "39",
+    "group": "Pieces In Slot",
+    "setup": "R U' R' U' R U R' U2 R U' R'",
+    "picture": null,
+    "algs": [
+      {
+        "moves": "R U' R' U R U2 R' U R U' R'",
+        "source": "https://speedcubedb.com/a/3x3/F2L",
+        "default": true
+      },
+      {
+        "moves": "R U2 R U R' U R U2 R2",
+        "source": "https://speedcubedb.com/a/3x3/F2L"
+      },
+      {
+        "moves": "R U R' U2 R U' R' U R U R'",
+        "source": "https://speedcubedb.com/a/3x3/F2L"
+      }
+    ]
+  },
+  {
+    "id": "f2l.40",
+    "set": "f2l",
+    "name": "40",
+    "group": "Pieces In Slot",
+    "setup": "R U R' F U R U' R' F' R U R'",
+    "picture": null,
+    "algs": [
+      {
+        "moves": "r U' r' U2 r U r' R U R'",
+        "source": "https://speedcubedb.com/a/3x3/F2L",
+        "default": true
+      },
+      {
+        "moves": "F' L' U2 L F R U R'",
+        "source": "https://speedcubedb.com/a/3x3/F2L"
+      },
+      {
+        "moves": "R U' R' F R U R' U' F' R U' R'",
+        "source": "https://speedcubedb.com/a/3x3/F2L"
+      }
+    ]
+  },
+  {
+    "id": "f2l.41",
+    "set": "f2l",
+    "name": "41",
+    "group": "Pieces In Slot",
+    "setup": "R F U R U' R' F' U' R'",
+    "picture": null,
+    "algs": [
+      {
+        "moves": "R U' R' r U' r' U2 r U r'",
+        "source": "https://speedcubedb.com/a/3x3/F2L",
+        "default": true
+      },
+      {
+        "moves": "R U' R' F' L' U2 L F",
+        "source": "https://speedcubedb.com/a/3x3/F2L"
+      },
+      {
+        "moves": "R U R' U' y M U' R' F R U M'",
+        "source": "https://speedcubedb.com/a/3x3/F2L"
+      }
+    ]
+  }
+]

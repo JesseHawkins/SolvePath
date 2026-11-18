@@ -1,0 +1,118 @@
+{
+  "about": "2-look OLL and PLL (PLAN.md 6.4). Edge orientation and corner permutation have their own cases; the other two looks use full OLL and PLL cases, named here by id.",
+  "edgeOrientation": [
+    {
+      "id": "eo.line",
+      "name": "I-Shape",
+      "moves": "F R U R' U' F'",
+      "source": "https://jperm.net/algs/2look/oll"
+    },
+    {
+      "id": "eo.l",
+      "name": "L-Shape",
+      "moves": "f R U R' U' f'",
+      "source": "https://jperm.net/algs/2look/oll"
+    },
+    {
+      "id": "eo.dot",
+      "name": "Dot Shape",
+      "moves": "F R U R' U' F' f R U R' U' f'",
+      "source": "https://jperm.net/algs/2look/oll"
+    }
+  ],
+  "cornerOrientation": [
+    {
+      "name": "H",
+      "oll": "oll.21",
+      "moves": "R U R' U R U' R' U R U2 R'",
+      "source": "https://jperm.net/algs/2look/oll",
+      "id": "ocll.21"
+    },
+    {
+      "name": "Pi",
+      "oll": "oll.22",
+      "moves": "R U2 (R2 U' R2 U' R2) U2 R",
+      "source": "https://jperm.net/algs/2look/oll",
+      "id": "ocll.22"
+    },
+    {
+      "name": "U",
+      "oll": "oll.23",
+      "moves": "R2 D R' U2 R D' R' U2 R'",
+      "source": "https://jperm.net/algs/2look/oll",
+      "id": "ocll.23"
+    },
+    {
+      "name": "T",
+      "oll": "oll.24",
+      "moves": "r U R' U' r' F R F'",
+      "source": "https://jperm.net/algs/2look/oll",
+      "id": "ocll.24"
+    },
+    {
+      "name": "L",
+      "oll": "oll.25",
+      "moves": "F R' F' r U R U' r'",
+      "source": "https://jperm.net/algs/2look/oll",
+      "id": "ocll.25"
+    },
+    {
+      "name": "Antisune",
+      "oll": "oll.26",
+      "moves": "R U2 R' U' R U' R'",
+      "source": "https://jperm.net/algs/2look/oll",
+      "id": "ocll.26"
+    },
+    {
+      "name": "Sune",
+      "oll": "oll.27",
+      "moves": "R U R' U R U2 R'",
+      "source": "https://jperm.net/algs/2look/oll",
+      "id": "ocll.27"
+    }
+  ],
+  "cornerPermutation": [
+    {
+      "id": "cp.adjacent",
+      "name": "Headlights",
+      "moves": "R U R' U' R' F R2 U' R' U' R U R' F'",
+      "source": "https://jperm.net/algs/2look/pll"
+    },
+    {
+      "id": "cp.diagonal",
+      "name": "Diagonal",
+      "moves": "F R U' R' U' R U R' F' R U R' U' R' F R F'",
+      "source": "https://jperm.net/algs/2look/pll"
+    }
+  ],
+  "edgePermutation": [
+    {
+      "name": "PLL (H)",
+      "pll": "pll.h",
+      "moves": "M2 U M2 U2 M2 U M2",
+      "source": "https://jperm.net/algs/2look/pll",
+      "id": "epll.h"
+    },
+    {
+      "name": "PLL (Z)",
+      "pll": "pll.z",
+      "moves": "M' U (M2 U M2 U) M' U2 M2",
+      "source": "https://jperm.net/algs/2look/pll",
+      "id": "epll.z"
+    },
+    {
+      "name": "PLL (Ua)",
+      "pll": "pll.ua",
+      "moves": "R U' (R U R U) R U' R' U' R2",
+      "source": "https://jperm.net/algs/2look/pll",
+      "id": "epll.ua"
+    },
+    {
+      "name": "PLL (Ub)",
+      "pll": "pll.ub",
+      "moves": "R2 U (R U R' U') R' U' R' U R'",
+      "source": "https://jperm.net/algs/2look/pll",
+      "id": "epll.ub"
+    }
+  ]
+}

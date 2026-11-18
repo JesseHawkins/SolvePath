@@ -24,6 +24,12 @@ test("scans a cube from the camera, in a worker, and gets it right", async ({ pa
   // The clip starts with the cube held the standard way, so the scan is exactly the scramble.
   const want = faceletString(applyMoves(solvedState(), parseAlg(FAKE_CAMERA_SCRAMBLE)));
   await expect(result).toHaveAttribute("data-facelets", want);
+
+  // The scanned cube can go straight to the Solve page.
+  await page.getByRole("button", { name: "Solve this cube" }).click();
+  await expect(page.getByRole("heading", { level: 1, name: "Solve" })).toBeVisible();
+  await page.getByRole("button", { name: "Use my scanned cube" }).click();
+  await expect(page.getByTestId("cube-view")).toHaveAttribute("data-facelets", want);
   expect(errors).toEqual([]);
 });
 

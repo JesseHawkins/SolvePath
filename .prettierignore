@@ -8,3 +8,4 @@ LICENSE
 SOLVEPATH_SPEC.md
 # Written by npm run vision:report
 docs/vision-accuracy.md
+packages/solvers/vendor/
