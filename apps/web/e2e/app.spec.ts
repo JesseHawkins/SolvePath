@@ -60,3 +60,17 @@ for (const theme of THEMES) {
     }
   });
 }
+
+test("fonts load as files, never inlined (the deploy's security policy blocks inlined fonts)", async ({
+  page,
+  request,
+}) => {
+  await page.goto("./");
+  const sheets = await page
+    .locator('link[rel="stylesheet"]')
+    .evaluateAll((links) => links.map((l) => (l as HTMLLinkElement).href));
+  expect(sheets.length).toBeGreaterThan(0);
+  for (const href of sheets) {
+    expect(await (await request.get(href)).text()).not.toContain("data:font");
+  }
+});

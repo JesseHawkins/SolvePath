@@ -62,6 +62,9 @@ export default defineConfig({
     // Don't add <link rel="modulepreload"> for lazy chunks: the helper that does
     // it needs `document`, which cubing.js's search worker doesn't have.
     modulePreload: false,
+    // Never inline fonts as data: URLs. The deploy's Content Security Policy only
+    // allows fonts from our own site (font-src 'self'), so an inlined font is blocked.
+    assetsInlineLimit: (file) => (/\.(woff2?|ttf|otf)$/.test(file) ? false : undefined),
     // three.js plus react-three-fiber is about 930 kB before gzip (about 250 kB
     // gzipped), because react-three-fiber pulls in all of three.js. It only
     // loads on the cube pages, so we allow it here.
