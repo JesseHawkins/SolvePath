@@ -410,3 +410,27 @@ test("the owner's six-sides scan after a dark corner: sure and right", () => {
   expect(result.ok && !result.unsure && result.doubtful.length === 0).toBe(true);
   if (result.ok) expect(facelets(result.state).join("")).toBe(data.confirmed);
 });
+
+test("the owner's top-light scan: right from the corners, sure after the extra sides", () => {
+  const file = path.resolve(DIR, "../scans/top-light.json");
+  const data = JSON.parse(fs.readFileSync(file, "utf8")) as {
+    confirmed: string;
+    mirrored: boolean | "unknown";
+    corners: [CornerReading, CornerReading];
+    extras: ExtraReading[];
+  };
+  expect(
+    data.corners.some((c) => [0, 1, 2].some((f) => tooDark(c.normal.slice(f * 9, f * 9 + 9)))),
+  ).toBe(false);
+  for (const extras of [[], data.extras]) {
+    const result = assembleTwoCorners({
+      corners: data.corners,
+      extras,
+      mirrored: data.mirrored,
+      knownColors: KNOWN,
+    });
+    expect(result.ok).toBe(true);
+    if (result.ok) expect(facelets(result.state).join("")).toBe(data.confirmed);
+    if (extras.length > 0) expect(result.ok && result.unsure).toBe(false);
+  }
+});
