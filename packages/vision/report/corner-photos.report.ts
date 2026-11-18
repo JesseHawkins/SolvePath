@@ -18,6 +18,7 @@ import { nameScannedColors } from "../src/check";
 import { CornerScanSession, EXTRA_SHARE, tooDark } from "../src/cornersession";
 import { toLab } from "../src/image";
 import {
+  assembleSixFaces,
   assembleTwoCorners,
   TOP_NEIGHBOR,
   type CornerReading,
@@ -389,4 +390,23 @@ test("too dark: switches to six sides, asks for each by its colors, and gets the
   if (!result?.ok) return;
   const names = nameScannedColors(result.faceColors);
   expect(facelets(result.state).map((l) => names[l])).toEqual(truth);
+});
+
+test("the owner's six-sides scan after a dark corner: sure and right", () => {
+  const file = path.resolve(DIR, "../scans/six-sides-after-dark.json");
+  const data = JSON.parse(fs.readFileSync(file, "utf8")) as {
+    confirmed: string;
+    mirrored: boolean | "unknown";
+    corners: CornerReading[];
+    faces: Record<Face, (Lab | null)[]>;
+  };
+  const first = data.corners[0]!.normal;
+  expect([0, 1, 2].some((f) => tooDark(first.slice(f * 9, f * 9 + 9)))).toBe(true);
+  const result = assembleSixFaces({
+    faces: data.faces,
+    mirrored: data.mirrored,
+    knownColors: KNOWN,
+  });
+  expect(result.ok && !result.unsure && result.doubtful.length === 0).toBe(true);
+  if (result.ok) expect(facelets(result.state).join("")).toBe(data.confirmed);
 });
