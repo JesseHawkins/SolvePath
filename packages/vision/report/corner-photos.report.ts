@@ -434,3 +434,18 @@ test("the owner's top-light scan: right from the corners, sure after the extra s
     if (extras.length > 0) expect(result.ok && result.unsure).toBe(false);
   }
 });
+
+test("a moving phone light (bad on purpose): not sure, with many doubtful stickers", () => {
+  const file = path.resolve(DIR, "../scans/moving-phone-light.json");
+  const data = JSON.parse(fs.readFileSync(file, "utf8")) as {
+    mirrored: boolean | "unknown";
+    faces: Record<Face, (Lab | null)[]>;
+  };
+  const result = assembleSixFaces({
+    faces: data.faces,
+    mirrored: data.mirrored,
+    knownColors: KNOWN,
+  });
+  expect(result.ok && result.unsure).toBe(true);
+  expect(result.ok && result.doubtful.length).toBeGreaterThan(4);
+});
