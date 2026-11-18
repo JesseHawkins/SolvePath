@@ -7,7 +7,7 @@ import { expect, test } from "vitest";
 import { cornerTemplate, fitCorner, sampleCorner, upsideDown, type Point } from "../src/corner";
 import { CornerScanSession } from "../src/cornersession";
 import { toLab } from "../src/image";
-import { assembleTwoCorners, type CornerReading } from "../src/twocorner";
+import { assembleTwoCorners, type CornerReading, type ExtraReading } from "../src/twocorner";
 
 const KNOWN = Object.fromEntries(
   FACES.map((f) => [f, hexToOklab(DEFAULT_PROFILE.displayColors[DEFAULT_PROFILE.scheme[f]])]),
@@ -229,4 +229,27 @@ test("a scan with fingers and washed-out light is not called sure", () => {
   expect(result.unsure).toBe(true);
   expect(result.doubtful.length).toBeGreaterThan(4);
   expect(result.askFace).not.toBeNull();
+});
+
+test("side light: unsure from the corners, sure and right after the extra sides", () => {
+  const file = path.resolve(DIR, "../scans/side-light-extras.json");
+  const data = JSON.parse(fs.readFileSync(file, "utf8")) as {
+    confirmed: string;
+    mirrored: boolean | "unknown";
+    corners: [CornerReading, CornerReading];
+    extras: ExtraReading[];
+  };
+  const corners = data.corners;
+  const before = assembleTwoCorners({ corners, mirrored: data.mirrored, knownColors: KNOWN });
+  expect(before.ok && before.unsure).toBe(true);
+  const after = assembleTwoCorners({
+    corners,
+    extras: data.extras,
+    mirrored: data.mirrored,
+    knownColors: KNOWN,
+  });
+  expect(after.ok).toBe(true);
+  if (!after.ok) return;
+  expect(after.unsure).toBe(false);
+  expect(facelets(after.state).join("")).toBe(data.confirmed);
 });
