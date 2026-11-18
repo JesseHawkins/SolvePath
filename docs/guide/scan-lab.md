@@ -31,6 +31,12 @@ To keep your fingers out of the way, hold the cube from behind, by the corner th
 
 **When we're not sure.** After the scan, squares with a dashed outline in "What we read" are ones whose color didn't fit well: a finger over them, a shadow, or a side washed out by a bright light. Then we say we're not sure, and we ask for one more side (the one with the most doubtful squares), up to three. Even light, without a lamp shining straight at one side, works best.
 
+## When it's too dark {#scan.low-light}
+
+In a dim room, the screen may be the only light. In a corner picture, the top side faces the ceiling, so it gets almost none, and its colors are too dark to read. When we see that, we tell you and switch to **one side at a time**: six pictures, each side straight on toward the screen, where it gets the most light.
+
+For each side, the square grid shows the color of the center in the middle (with its letter), and a bar above the grid shows the color of the side that goes **at the top**. Turn the cube until both match. If you can, turn on a light instead: corners are faster.
+
 ## Testing: always ask for one more side {#settings.scan.always-extra}
 
 The extra side picture only comes up when we're not sure, so it's hard to try on purpose. Turn on **For testing: always ask for one more side** (under "How to scan") to get one on every two-corner scan.

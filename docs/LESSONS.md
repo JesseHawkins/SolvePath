@@ -139,6 +139,7 @@ A candid log, updated at the end of every milestone. It's the raw material for t
 
 - **"Sure" needs two checks.** Beating the runner-up isn't enough: when the colors are bad, every answer is bad, and the best can still win clearly. Also check that the colors fit the answer: a sticker given a color clearly farther away than another one means the colors and the cube disagree.
 - **Washed-out pictures can't be fixed afterward.** When the camera maxes out, pale yellow, white, and salmon look the same. Ask for better light or another picture instead of trying to correct the colors.
+- **A screen lights what faces it.** In a room lit only by the screen, a corner picture's top face points at the dark ceiling and comes out grey. The faces toward the screen were fine. So the fix was a different way to hold the cube, not better color math.
 - **Read the data before changing code.** Scan Lab's swatches carry the measured colors, which was enough to replay a bad scan exactly. Two "obvious" fixes (leaving out odd stickers, evening out each side) looked right and made things worse on real data.
 
 **Do differently next time**

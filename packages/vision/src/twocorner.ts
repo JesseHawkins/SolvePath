@@ -18,6 +18,7 @@ import {
   applyMoves,
   CENTER_STICKERS,
   CORNER_STICKERS,
+  EDGE_STICKERS,
   FACES,
   facelets,
   ORIENTATIONS,
@@ -114,23 +115,20 @@ const centerFace = (moved: ArrayLike<number>, at: Face): Face =>
   FACES[Math.floor(moved[CENTER_STICKERS[at]]! / 9)]!;
 
 /**
- * The colors to show in the guide for the second picture, as [top, lower
- * right, lower left] (the order the corner faces are read in), or null.
- *
- * `centers` are the first picture's three center colors (top, lower right,
- * lower left). We find which of the 24 ways of holding a standard cube fits
- * them best. A real cube's colors always go round a corner the same way, so
- * even if red and orange look alike, the other two colors settle which is
- * which. Then we show the opposite corner turned so the face opposite the
- * first top is on top.
+ * The color of every face's center, for a cube held so the first picture's
+ * corner is UFR. `centers` are the first picture's three center colors (top,
+ * lower right, lower left). We find which of the 24 ways of holding a
+ * standard cube fits them best. A real cube's colors always go round a
+ * corner the same way, so even if one center is hard to read (red and orange
+ * look alike, a dark top), the other two settle it.
  *
  * `known` is each standard face's usual color; `names` its color name.
  */
-export function secondCornerColors<N>(
+export function heldColors<N>(
   centers: readonly [Lab, Lab, Lab],
   known: Readonly<Record<Face, Lab>>,
   names: Readonly<Record<Face, N>>,
-): [N, N, N] {
+): Record<Face, N> {
   const spots: Face[] = ["U", "R", "F"];
   let best = ORIENTATIONS[0]!;
   let bestCost = Infinity;
@@ -146,10 +144,37 @@ export function secondCornerColors<N>(
     }
   }
   const held = applyMoves(solvedState(), best.rotation);
-  // The turn for the second picture that puts the face opposite the first top on top.
-  const view = SECOND_VIEWS.find((v) => centerFace(v, "U") === "D")!;
-  return spots.map((spot) => names[centerFace(held, centerFace(view, spot))]) as [N, N, N];
+  return Object.fromEntries(FACES.map((f) => [f, names[centerFace(held, f)]])) as Record<Face, N>;
 }
+
+/**
+ * The colors to show in the guide for the second picture, as [top, lower
+ * right, lower left] (the order the corner faces are read in): the opposite
+ * corner, turned so the face opposite the first top is on top.
+ */
+export function secondCornerColors<N>(
+  centers: readonly [Lab, Lab, Lab],
+  known: Readonly<Record<Face, Lab>>,
+  names: Readonly<Record<Face, N>>,
+): [N, N, N] {
+  const colors = heldColors(centers, known, names);
+  const view = SECOND_VIEWS.find((v) => centerFace(v, "U") === "D")!;
+  return (["U", "R", "F"] as const).map((spot) => colors[centerFace(view, spot)]) as [N, N, N];
+}
+
+/**
+ * For each face, the face whose side is at the top when you look straight
+ * at it the way its stickers are numbered (sticker 0 top left, row by row).
+ * Worked out from the cube model: the top-middle sticker's edge piece.
+ */
+export const TOP_NEIGHBOR: Readonly<Record<Face, Face>> = Object.fromEntries(
+  FACES.map((f, i) => {
+    const topMiddle = i * 9 + 1;
+    const edge = EDGE_STICKERS.find((e) => e.includes(topMiddle))!;
+    const other = edge.find((p) => p !== topMiddle)!;
+    return [f, FACES[Math.floor(other / 9)]!];
+  }),
+) as Record<Face, Face>;
 
 /** A face turned a quarter turn clockwise (camera order). */
 const turned = <T>(f: readonly T[]): T[] => [6, 3, 0, 7, 4, 1, 8, 5, 2].map((i) => f[i]!);
@@ -218,64 +243,98 @@ interface Answer {
 
 export function assembleTwoCorners(input: TwoCornerInput): TwoCornerResult {
   const mirrorOptions = input.mirrored === "unknown" ? [false, true] : [input.mirrored];
-  const answers: Answer[] = [];
-
+  const placements: Placement[] = [];
   for (const mirrored of mirrorOptions) {
-    // The colors are the same set whichever way the second picture is turned,
-    // so the groups only depend on the flip setting.
-    let centers: Lab[] | null = null;
     for (const view of SECOND_VIEWS) {
       const all = placeSamples(input, mirrored, view);
       addExtras(all, input.extras ?? [], mirrored);
-      if (!centers) {
-        // Sort the non-center stickers into 6 groups of 8 (fewer if some couldn't be read).
-        const samples = all.map((c, i) => (IS_CENTER.has(i) ? null : c));
-        const seen = samples.filter((c) => c !== null).length;
-        const sizes = [8, 8, 8, 8, 8, 8];
-        for (let g = 0, extra = 48 - seen; extra > 0; g = (g + 1) % 6, extra--) sizes[g]!--;
-        centers = balancedClusters({ samples, fixed: [], sizes }).centers;
-      }
-      const groups = centers;
-      const placed = all;
-      // Match the six centers to the six groups, all at once.
-      const table = CENTERS.map((pos) =>
-        groups.map((g) => {
-          const c = placed[pos];
-          return c ? colorDistance(c, g) : 0;
-        }),
-      );
-      const groupOfFace = assign(table);
-      const centerCost = CENTERS.reduce(
-        (sum, pos, f) => sum + fitCost(placed[pos] ?? null, groups[groupOfFace[f]!]!),
-        0,
-      );
-      const costs = placed.map((c, pos) =>
-        IS_CENTER.has(pos)
-          ? FACES.map(() => 0)
-          : FACES.map((_, f) => fitCost(c, groups[groupOfFace[f]!]!)),
-      );
-      const fit = bestValidCube(costs);
-      let possible = true;
-      if (input.knownColors && mirrorOptions.length > 1) {
-        // Name the groups with the usual colors (best match overall), then check the centers
-        // sit the way a real cube's do. A flipped picture gives a mirror-image arrangement.
-        const known = input.knownColors;
-        const naming = assign(groups.map((g) => FACES.map((f) => colorDistance(g, known[f]))));
-        const centerColor = {} as Record<Face, Face>;
-        FACES.forEach((f, i) => (centerColor[f] = FACES[naming[groupOfFace[i]!]!]!));
-        possible = centersPossible(centerColor);
-      }
-      answers.push({
-        cost: fit.cost + centerCost,
-        state: stickersFromCubie(fit.cubie),
-        cubie: fit.cubie,
-        groupOfFace,
-        centers: groups,
-        all: placed,
-        mirrored,
-        possible,
-      });
+      placements.push({ all, mirrored });
     }
+  }
+  return solve(placements, input.knownColors ?? null, mirrorOptions.length > 1, [
+    ...(input.extras ?? []).map((e) => e.face),
+  ]);
+}
+
+/** Six faces, each shown straight on with its top neighbor (TOP_NEIGHBOR) at the top. */
+export interface SixFacesInput {
+  faces: Readonly<Record<Face, Reading>>;
+  mirrored: boolean | "unknown";
+  knownColors?: Readonly<Record<Face, Lab>> | null;
+}
+
+/**
+ * Puts a cube together from six faces shown straight on (the low-light way:
+ * each face toward the screen gets its light). Each face was held the way
+ * we asked, so its stickers go straight into place.
+ */
+export function assembleSixFaces(input: SixFacesInput): TwoCornerResult {
+  const mirrorOptions = input.mirrored === "unknown" ? [false, true] : [input.mirrored];
+  const placements = mirrorOptions.map((mirrored) => ({
+    all: FACES.flatMap((f) => (mirrored ? mirroredGrid(input.faces[f]) : [...input.faces[f]])),
+    mirrored,
+  }));
+  return solve(placements, input.knownColors ?? null, mirrorOptions.length > 1, [...FACES]);
+}
+
+/** One way the readings could sit on the cube. */
+interface Placement {
+  all: (Lab | null)[];
+  mirrored: boolean;
+}
+
+/** The most likely real cube over all the ways the readings could sit on it. */
+function solve(
+  placements: readonly Placement[],
+  knownColors: Readonly<Record<Face, Lab>> | null,
+  mirrorUnknown: boolean,
+  asked: readonly Face[],
+): TwoCornerResult {
+  const answers: Answer[] = [];
+  for (const { all, mirrored } of placements) {
+    // Sort the non-center stickers into 6 groups of 8 (fewer if some couldn't be read).
+    const samples = all.map((c, i) => (IS_CENTER.has(i) ? null : c));
+    const seen = samples.filter((c) => c !== null).length;
+    const sizes = [8, 8, 8, 8, 8, 8];
+    for (let g = 0, extra = 48 - seen; extra > 0; g = (g + 1) % 6, extra--) sizes[g]!--;
+    const groups = balancedClusters({ samples, fixed: [], sizes }).centers;
+    // Match the six centers to the six groups, all at once.
+    const table = CENTERS.map((pos) =>
+      groups.map((g) => {
+        const c = all[pos];
+        return c ? colorDistance(c, g) : 0;
+      }),
+    );
+    const groupOfFace = assign(table);
+    const centerCost = CENTERS.reduce(
+      (sum, pos, f) => sum + fitCost(all[pos] ?? null, groups[groupOfFace[f]!]!),
+      0,
+    );
+    const costs = all.map((c, pos) =>
+      IS_CENTER.has(pos)
+        ? FACES.map(() => 0)
+        : FACES.map((_, f) => fitCost(c, groups[groupOfFace[f]!]!)),
+    );
+    const fit = bestValidCube(costs);
+    let possible = true;
+    if (knownColors && mirrorUnknown) {
+      // Name the groups with the usual colors (best match overall), then check the centers
+      // sit the way a real cube's do. A flipped picture gives a mirror-image arrangement.
+      const naming = assign(groups.map((g) => FACES.map((f) => colorDistance(g, knownColors[f]))));
+      const centerColor = {} as Record<Face, Face>;
+      FACES.forEach((f, i) => (centerColor[f] = FACES[naming[groupOfFace[i]!]!]!));
+      possible = centersPossible(centerColor);
+    }
+    answers.push({
+      cost: fit.cost + centerCost,
+      state: stickersFromCubie(fit.cubie),
+      cubie: fit.cubie,
+      groupOfFace,
+      centers: groups,
+      all,
+      mirrored,
+      possible,
+    });
   }
 
   // With known colors, a mirror-image arrangement is ruled out (unless nothing else is left).
@@ -302,7 +361,6 @@ export function assembleTwoCorners(input: TwoCornerInput): TwoCornerResult {
 
   // Which face to show again: where the two best answers disagree most, or else
   // the one with the most doubtful stickers. Never one we already asked for.
-  const asked = new Set(input.extras?.map((e) => e.face));
   const score = (f: Face) => {
     const base = FACES.indexOf(f) * 9;
     let n = doubtful.filter((p) => p >= base && p < base + 9).length;
@@ -316,7 +374,7 @@ export function assembleTwoCorners(input: TwoCornerInput): TwoCornerResult {
   if (unsure) {
     let most = 0;
     for (const f of FACES) {
-      if (asked.has(f)) continue;
+      if (asked.includes(f)) continue;
       const n = score(f);
       if (n > most) {
         most = n;

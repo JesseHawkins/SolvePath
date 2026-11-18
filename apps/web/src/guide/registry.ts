@@ -27,6 +27,7 @@ export const SETTINGS_KEYS = [
   "settings.scan.always-extra",
   "scan.data",
   "scan.corners",
+  "scan.low-light",
   "settings.scan.flip",
   "settings.scan.mirror-preview",
 ] as const;

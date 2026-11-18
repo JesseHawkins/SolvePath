@@ -220,7 +220,8 @@ export function ScanLab() {
             colors: colors.slice(k * 9, k * 9 + 9),
           }));
         } else {
-          shot = [{ label: t("scan.corner.extraFace"), colors }];
+          const label = report.lowLight ? "scan.corner.face" : "scan.corner.extraFace";
+          shot = [{ label: t(label), colors }];
         }
         setFaces((f) => [...f, ...shot]);
         setFlashes((n) => n + 1);
@@ -280,8 +281,9 @@ export function ScanLab() {
         letter: t(`scan.colorLetter.${c}`),
       });
       const ask = frame.askColor ? mark(frame.askColor) : null;
+      const top = frame.askTopColor ? mark(frame.askTopColor) : null;
       const wanted = frame.wantColors?.map(mark) ?? null;
-      drawCornerGuide(ctx, frame, ask, wanted, lit, mirrorPreview, tokens);
+      drawCornerGuide(ctx, frame, ask, top, wanted, lit, mirrorPreview, tokens);
       return;
     }
     // The target: where to put the cube. A dark line under a light one shows on any background.
@@ -333,6 +335,7 @@ export function ScanLab() {
   else if (frame?.kind === "corners") {
     hintText = t(`scan.corner.hint.${frame.hint}`, {
       color: frame.askColor ? t(`scan.color.${frame.askColor}`) : "",
+      top: frame.askTopColor ? t(`scan.color.${frame.askTopColor}`) : "",
     });
   }
   const lined =
@@ -415,6 +418,15 @@ export function ScanLab() {
               </div>
             )}
           </div>
+          {frame?.kind === "corners" && frame.lowLight && frame.step !== "done" && (
+            <p
+              role="status"
+              className="rounded-2xl border border-border bg-surface p-3 text-center"
+              data-testid="scan-low-light"
+            >
+              <GuideLink anchor="scan.low-light">{t("scan.corner.lowLight")}</GuideLink>
+            </p>
+          )}
           <p
             aria-live="polite"
             className="text-center text-lg font-semibold"
@@ -471,7 +483,9 @@ export function ScanLab() {
             <p className="text-sm text-muted">
               {frame?.kind === "faces" || (frame === null && method === "faces")
                 ? t("scan.sides", { count: frame?.kind === "faces" ? frame.sides : 0 })
-                : t(`scan.corner.step.${frame?.kind === "corners" ? frame.step : "first"}`)}
+                : t(`scan.corner.step.${frame?.kind === "corners" ? frame.step : "first"}`, {
+                    count: frame?.kind === "corners" ? frame.facesDone + 1 : 1,
+                  })}
               {msAverage !== null && <> · {t("scan.speed", { ms: msAverage.toFixed(0) })}</>}
             </p>
             <div className="mt-2 flex flex-wrap gap-2">
@@ -827,15 +841,29 @@ function drawCornerGuide(
   ctx: CanvasRenderingContext2D,
   frame: CornerWorkerFrame,
   ask: CenterMark | null,
+  topMark: CenterMark | null,
   wanted: CenterMark[] | null,
   lit: boolean,
   mirrored: boolean,
   tokens: Tokens,
 ) {
   const top = lit ? tokens.success : "rgba(255,255,255,0.95)";
-  if (frame.step === "extra") {
+  if (frame.step === "extra" || frame.step === "faces") {
     const tg = frame.extraTarget;
     const cell = tg.width / 3;
+    // Low light: a bar above the square, in the color of the side that goes on top.
+    if (topMark) {
+      const height = cell * 0.36;
+      const y = tg.y - height - cell * 0.05;
+      const bar = [
+        { x: tg.x, y },
+        { x: tg.x + tg.width, y },
+        { x: tg.x + tg.width, y: y + height },
+        { x: tg.x, y: y + height },
+      ];
+      const middle = { x: tg.x + tg.width / 2, y: y + height / 2 };
+      centerMark(ctx, bar, middle, height * 0.8, topMark, mirrored);
+    }
     // The center square shows which side: its color, with a bold black letter.
     if (ask) {
       const x = tg.x + cell;
