@@ -8,10 +8,13 @@
  */
 import {
   applyMoves,
+  CENTER_STICKERS,
+  compose,
   DEFAULT_PROFILE,
   FACES,
   facelets,
   ORIENTATIONS,
+  solvedState,
   type CubeState,
   type Face,
   type StickerColor,
@@ -50,4 +53,30 @@ export function sameCube(
     const held = colorNames(applyMoves(scanned, o.rotation), scannedColors);
     return held.every((c, i) => c === want[i]);
   });
+}
+
+/**
+ * The real cube a scan read, in the usual colors. A scan names each sticker
+ * by the center it matches as held ("the top is U"), with each center's
+ * color on the side. The real cube is that, with a whole-cube turn put back:
+ * the turn whose centers have the scanned colors. Built from real moves
+ * only, and checked sticker by sticker. Null if no turn of a usual-colors
+ * cube has those centers (a cube with other colors).
+ */
+export function realCube(
+  scanned: CubeState,
+  scannedColors: Record<Face, StickerColor>,
+  colorOf: Record<Face, StickerColor> = DEFAULT_PROFILE.scheme,
+): CubeState | null {
+  const want = colorNames(scanned, scannedColors);
+  for (const o of ORIENTATIONS) {
+    const held = applyMoves(solvedState(), o.rotation);
+    const centersMatch = FACES.every(
+      (f) => colorOf[FACES[Math.floor(held[CENTER_STICKERS[f]]! / 9)]!] === scannedColors[f],
+    );
+    if (!centersMatch) continue;
+    const real = compose(held, scanned);
+    if (colorNames(real, colorOf).every((c, i) => c === want[i])) return real;
+  }
+  return null;
 }

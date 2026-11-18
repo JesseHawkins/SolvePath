@@ -19,7 +19,7 @@ import { useCubeSettings } from "../settings/cubeSettings";
 import { CROSS_CHOICES, METHODS, useSolveSettings } from "../settings/solveSettings";
 import { solver } from "../solver/client";
 import { isRotation, stageAt, stageStarts, stateAfter, stepsOf } from "../solver/follow";
-import { caseName, stageText, WHITE_FACE } from "../solver/labels";
+import { caseName, faceColor, stageText, WHITE_FACE } from "../solver/labels";
 
 const button =
   "min-h-11 rounded-xl bg-raised px-4 font-semibold hover:bg-border disabled:opacity-60";
@@ -192,7 +192,12 @@ export function Solve() {
               </div>
               {setup && (
                 <div className="mt-3 text-sm" data-testid="solve-loaded">
-                  <p className="font-medium">{t("solve.loaded")}</p>
+                  <p className="font-medium">
+                    {t("solve.loaded", {
+                      top: t(`colors.${faceColor("U")}`),
+                      front: t(`colors.${faceColor("F")}`),
+                    })}
+                  </p>
                   <p className="mt-1 break-words text-muted">
                     {t("solve.loadedMoves", { moves: setup.text })}
                   </p>

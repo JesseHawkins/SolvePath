@@ -1,8 +1,16 @@
 import fc from "fast-check";
-import { applyMoves, asSeen, isIdentity, solvedState, statesEqual } from "@solvepath/cube-core";
+import {
+  applyMoves,
+  asSeen,
+  isIdentity,
+  normalizeOrientation,
+  ORIENTATIONS,
+  solvedState,
+  statesEqual,
+} from "@solvepath/cube-core";
 import { anyMoves, faceMoves } from "../../cube-core/src/test/arbitraries";
 import { describe, expect, it } from "vitest";
-import { shortestTo } from "./goals";
+import { setupFor, shortestTo } from "./goals";
 import { now } from "./clock";
 import { initShortest, shortestSolution } from "./shortest";
 
@@ -68,3 +76,20 @@ describe("shortest", () => {
 function faceMovesFixed() {
   return fc.sample(faceMoves(60), { seed: 9, numRuns: 1 })[0]!;
 }
+
+describe("setupFor", () => {
+  it("makes the real cube, turned to the usual hold, with its real colors, from any hold", () => {
+    fc.assert(
+      fc.property(anyMoves(40), (moves) => {
+        const real = applyMoves(solvedState(), moves);
+        const made = applyMoves(solvedState(), setupFor(real, { timeMs: 0 }));
+        // The same cube: some whole-cube turn of the real one gives exactly what was made.
+        expect(ORIENTATIONS.some((o) => statesEqual(applyMoves(real, o.rotation), made))).toBe(
+          true,
+        );
+        expect(statesEqual(made, normalizeOrientation(real).state)).toBe(true);
+      }),
+      { numRuns: 200, seed: 21 },
+    );
+  });
+});

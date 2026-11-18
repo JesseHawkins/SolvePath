@@ -167,6 +167,9 @@ A candid log, updated at the end of every milestone. It's the raw material for t
 
 - **Test the deploy, not just the preview.** `vite preview` sends no security headers, so a font the deploy blocks looked fine in every local test. Running the browser tests against the real stack (watching console errors) found it.
 
+- **Names are not colors.** A scan's state names stickers by where centers were held; the colors travel separately. Passing only the names between pages lost the colors, and every test passed because the test cube was always held the usual way. Test hand-offs with the cube held some other way, and compare real colors.
+
 **Do differently next time**
 
-- Look for the source's setups and pictures first. They are the best checks and were there all along.
+- Look for the source's setups and pictures first.
+- When the owner says "it doesn't match", reproduce it in the browser with a cube held the way a person would hold it, and look at the screenshots before guessing. They are the best checks and were there all along.

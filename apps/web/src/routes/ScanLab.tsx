@@ -18,6 +18,7 @@ import {
   faceMaps,
   hexToOklab,
   nameScannedColors,
+  realCube,
   oklabToHex,
   sameCube,
   type CaptureMode,
@@ -326,6 +327,11 @@ export function ScanLab() {
   // Two-corner scans say which stickers they doubt, and whether they're sure.
   const cornerResult = frame?.kind === "corners" && frame.result?.ok ? frame.result : null;
   const doubtful = cornerResult?.doubtful ?? [];
+  // The real cube, in its real colors (the scan names stickers by where their centers were).
+  const scannedCube = useMemo(
+    () => (result?.ok ? realCube(result.state, nameScannedColors(result.faceColors)) : null),
+    [result],
+  );
   const verdict = useMemo(() => {
     if (!result?.ok || !target) return null;
     return sameCube(result.state, nameScannedColors(result.faceColors), target.state);
@@ -515,7 +521,11 @@ export function ScanLab() {
                   {doubtful.length > 0 && (
                     <p className="text-sm text-muted">{t("scan.doubtful")}</p>
                   )}
-                  <ScanToSolve state={result.state} />
+                  {scannedCube ? (
+                    <ScanToSolve state={scannedCube} />
+                  ) : (
+                    <p className="mt-3 text-sm text-muted">{t("scan.confirm.otherColors")}</p>
+                  )}
                   {verdict !== null && (
                     <p
                       className={

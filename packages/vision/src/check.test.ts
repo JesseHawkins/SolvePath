@@ -5,14 +5,16 @@ import {
   diagnoseFacelets,
   FACES,
   facelets,
+  ORIENTATIONS,
   parseAlg,
   solvedState,
+  statesEqual,
   type CubeState,
   type Face,
 } from "@solvepath/cube-core";
 import { hexToOklab, type Lab } from "./color";
 import { describe, expect, it } from "vitest";
-import { nameScannedColors, sameCube } from "./check";
+import { nameScannedColors, realCube, sameCube } from "./check";
 
 const target = applyMoves(solvedState(), parseAlg("R U2 F' L D B2 R' U"));
 const standardHex = (f: Face) => DEFAULT_PROFILE.displayColors[DEFAULT_PROFILE.scheme[f]];
@@ -56,5 +58,24 @@ describe("sameCube", () => {
     const colors = {} as Record<Face, Lab>;
     for (const f of FACES) colors[f] = camera(standardHex(f));
     expect(nameScannedColors(colors)).toEqual(DEFAULT_PROFILE.scheme);
+  });
+});
+
+describe("realCube", () => {
+  it("gives back the real cube, real colors and hold, however it was held (all 24 ways)", () => {
+    for (const o of ORIENTATIONS) {
+      const rotation = o.rotation.map((m) => m.family + ["", "", "2", "'"][m.amount]).join(" ");
+      const scan = scanOf(target, rotation);
+      const real = realCube(scan.state, nameScannedColors(scan.colors));
+      expect(real && statesEqual(real, applyMoves(target, o.rotation)), rotation).toBe(true);
+    }
+  });
+
+  it("says so when the centers can't be a usual-colors cube", () => {
+    const scan = scanOf(target, "x");
+    const names = nameScannedColors(scan.colors);
+    // Swap two side colors: a mirror-image color layout.
+    const swapped = { ...names, R: names.L, L: names.R };
+    expect(realCube(scan.state, swapped)).toBeNull();
   });
 });

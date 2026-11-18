@@ -1,8 +1,15 @@
 import { expect, test } from "@playwright/test";
-import { applyMoves, faceletString, parseAlg, solvedState } from "@solvepath/cube-core";
-import { FAKE_CAMERA_SCRAMBLE } from "./support/fake-camera";
+import {
+  applyMoves,
+  asSeen,
+  faceletString,
+  normalizeOrientation,
+  parseAlg,
+  solvedState,
+} from "@solvepath/cube-core";
+import { FAKE_CAMERA_CUBE } from "./support/fake-camera";
 
-test("scans a cube from the camera, in a worker, and gets it right", async ({ page }) => {
+test("scans a cube from the camera, in a worker, and gets it right", async ({ page }, testInfo) => {
   test.setTimeout(90_000);
   const errors: string[] = [];
   page.on("pageerror", (e) => errors.push(e.message));
@@ -21,19 +28,30 @@ test("scans a cube from the camera, in a worker, and gets it right", async ({ pa
   await expect(result).toHaveAttribute("data-ok", "true");
   await expect(page.getByTestId("scan-progress").getByRole("img")).toHaveCount(6);
   expect(await page.getByTestId("scan-view").getAttribute("data-step")).toBe("done");
-  // The clip starts with the cube held the standard way, so the scan is exactly the scramble.
-  const want = faceletString(applyMoves(solvedState(), parseAlg(FAKE_CAMERA_SCRAMBLE)));
-  await expect(result).toHaveAttribute("data-facelets", want);
+  // The scan is the real cube, in the hold it was scanned in (turned over and around).
+  const real = applyMoves(solvedState(), parseAlg(FAKE_CAMERA_CUBE));
+  // The raw scan names stickers by where their centers were held ("the top is U")...
+  await expect(result).toHaveAttribute("data-facelets", faceletString(asSeen(real)));
+  // ...and with the scanned colors put back, it's exactly the real cube.
+  await expect(page.getByTestId("scan-confirm")).toHaveAttribute(
+    "data-real-cube",
+    faceletString(real),
+  );
 
   // Confirm the cube, then go straight to Solve with it loaded, and follow it to solved.
   const confirm = page.getByTestId("scan-confirm");
   await expect(confirm).toContainText("Is this your cube?");
+  await page.screenshot({ path: testInfo.outputPath("1-scan-result.png"), fullPage: true });
+  // The Solve page shows the same real cube, real colors, turned to white on top, green in front.
+  const shown = faceletString(normalizeOrientation(real).state);
   const setup = await page.getByTestId("scan-setup").inputValue();
-  expect(faceletString(applyMoves(solvedState(), parseAlg(setup)))).toBe(want);
+  expect(faceletString(applyMoves(solvedState(), parseAlg(setup)))).toBe(shown);
   await confirm.getByRole("button", { name: "Yes, solve it" }).click();
-  await expect(page.getByTestId("solve-loaded")).toBeVisible();
+  await expect(page.getByTestId("solve-loaded")).toContainText("white on top and green facing you");
   const cube = page.getByTestId("cube-view");
-  await expect(cube).toHaveAttribute("data-facelets", want);
+  await expect(cube).toHaveAttribute("data-facelets", shown);
+  await expect(cube).toHaveAttribute("data-ready", "true");
+  await page.screenshot({ path: testInfo.outputPath("2-solve-loaded.png"), fullPage: true });
   await page.getByLabel("Full CFOP", { exact: true }).check();
   await page.getByRole("button", { name: "Solve it" }).click();
   for (let i = 0; i < 30 && !(await page.getByTestId("solve-done").isVisible()); i++) {
