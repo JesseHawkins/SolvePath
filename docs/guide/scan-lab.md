@@ -33,9 +33,7 @@ To keep your fingers out of the way, hold the cube from behind, by the corner th
 
 ## When it's too dark {#scan.low-light}
 
-In a dim room, the screen may be the only light. In a corner picture, the top side faces the ceiling, so it gets almost none, and its colors are too dark to read. When we see that, we tell you and switch to **one side at a time**: six pictures, each side straight on toward the screen, where it gets the most light.
-
-For each side, the square grid shows the color of the center in the middle (with its letter), and a bar above the grid shows the color of the side that goes **at the top**. Turn the cube until both match. If you can, turn on a light instead: corners are faster.
+In a dim room, the screen may be the only light. In a corner picture, the top side faces the ceiling, so it gets almost none, and its colors are too dark to read. When we see that, we tell you and switch to [six sides](#feature.scan-six-sides): each side straight on toward the screen, where it gets the most light. It's exactly the same as picking **Six sides** at the start. If you can, turn on a light instead: corners are faster.
 
 ## Testing: always ask for one more side {#settings.scan.always-extra}
 
@@ -47,7 +45,9 @@ After a two-corner scan, **Scan data** shows the colors the scan measured, as nu
 
 ## Scanning with six sides {#feature.scan-six-sides}
 
-A **grid** sits in the middle of the picture. Hold the cube so one side fills the grid, square by square. That puts the cube at the right distance, with room around it. We take a side when it's lined up, straight toward the camera, and still.
+We ask for the sides one at a time, by color: green, red, blue, orange, white, then yellow. These are the same steps we switch to [when it's too dark](#scan.low-light).
+
+For each side, a square **grid** in the middle of the picture shows the color of the center we want (with its letter), and a bar above the grid shows the color of the side that goes **at the top**. Turn the cube until both match, and hold it so the side fills the grid, square by square. We take the side when it's lined up, straight toward the camera, and still. The progress box counts the sides: "Side 1 of 6", and so on.
 
 ## Taking pictures: automatic or manual {#settings.scan.capture-mode}
 
@@ -56,14 +56,10 @@ A **grid** sits in the middle of the picture. Hold the cube so one side fills th
 
 ## How to hold and turn the cube {#scan.grip}
 
-Keep your fingers off the side you're showing. The easy rule: **hold the two faces the cube turns around.**
+Keep your fingers off the side you're showing.
 
-1. Hold the cube with one finger on the middle of the top and your thumb on the middle of the bottom. Show one side in the grid until it's taken.
-2. Spin the cube a quarter turn between your fingers, always the same way, and line up the next side. Do this until all four sides are taken.
-3. Now hold the cube by its left and right sides instead. Tip the top toward the camera and line it up.
-4. Tip the bottom toward the camera and line it up.
-
-It's fine if you show a side twice: we notice and skip it.
+- **Corners:** hold the cube from behind, by the corner that points away from the camera.
+- **Sides:** hold the cube by its back, or by the edges of the sides you aren't showing. Between pictures, turn the cube any way you like to find the next color, then match the top bar.
 
 ## Checking a scan {#scan.check}
 

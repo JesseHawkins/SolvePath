@@ -1,16 +1,18 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Link, useSearchParams } from "react-router";
 import { patternById } from "@solvepath/algs";
 import {
   applyMoves,
+  formatAlg,
   formatMove,
   invertMove,
   parseAlg,
   solvedState,
   type CubeState,
+  type Move,
 } from "@solvepath/cube-core";
-import type { SolvePlan } from "@solvepath/solvers";
+import type { GoalId, SolvePlan } from "@solvepath/solvers";
 import { CubeThumb } from "../components/CubeThumb";
 import { CubeView } from "../cube3d/CubeView";
 import { createCubeStore } from "../cube3d/store";
@@ -18,7 +20,9 @@ import { GuideLink } from "../guide/GuideLink";
 import { useCubeSettings } from "../settings/cubeSettings";
 import { CROSS_CHOICES, METHODS, useSolveSettings } from "../settings/solveSettings";
 import { solver } from "../solver/client";
-import { isRotation, stageAt, stageStarts, stateAfter, stepsOf } from "../solver/follow";
+import { isRotation, stageAt, stageStarts, stepsOf } from "../solver/follow";
+import { useSavedCube } from "../solver/savedCube";
+import { stageMarks } from "../solver/stageMarks";
 import { caseName, faceColor, stageText, WHITE_FACE } from "../solver/labels";
 
 const button =
@@ -29,35 +33,50 @@ const panel = "rounded-2xl border border-border bg-surface p-4";
 
 interface Following {
   start: CubeState;
+  /** Moves from solved to `start`. */
+  startMoves: Move[];
   plan: SolvePlan;
+}
+
+function restoreFollow(goal: GoalId): Following | null {
+  const f = useSavedCube.getState().follow;
+  if (!f || f.plan.goal !== goal) return null;
+  const startMoves = parseAlg(f.start);
+  return { start: applyMoves(solvedState(), startMoves), startMoves, plan: f.plan };
 }
 
 export function Solve() {
   const { t } = useTranslation();
-  const [params] = useSearchParams();
+  const [params, setParams] = useSearchParams();
   const patternKey = params.get("pattern");
   const pattern = patternKey ? patternById(`pattern.${patternKey}`) : undefined;
-  // A link like solve?setup=R%20U%20F' (from the Scan Lab) starts with that cube.
-  const setup = useMemo(() => {
-    const text = params.get("setup");
-    if (text === null) return null;
-    try {
-      return { text, moves: parseAlg(text) };
-    } catch {
-      return null;
+  const goal: GoalId = pattern ? `pattern:${pattern.id}` : "solved";
+  const [store] = useState(() => {
+    // A link like solve?setup=R%20U%20F' (from the Scan Lab) loads that cube.
+    const linked = params.get("setup");
+    if (linked !== null) {
+      try {
+        useSavedCube.getState().loadScan(linked);
+      } catch {
+        // Not moves we can read: keep the saved cube.
+      }
     }
-  }, [params]);
-  const store = useMemo(
-    () => createCubeStore(setup ? applyMoves(solvedState(), setup.moves) : solvedState()),
-    [setup],
-  );
+    return createCubeStore(applyMoves(solvedState(), parseAlg(useSavedCube.getState().moves)));
+  });
+  // The moves from solved at the last time the cube was set; turns since are the store's history.
+  const base = useRef<Move[]>(parseAlg(useSavedCube.getState().moves));
+  const fromScan = useSavedCube((s) => s.fromScan);
   const method = useSolveSettings((s) => s.method);
   const setMethod = useSolveSettings((s) => s.setMethod);
   const cross = useSolveSettings((s) => s.cross);
   const setCross = useSolveSettings((s) => s.setCross);
   const arrowStyle = useCubeSettings((s) => s.arrowStyle);
-  const [following, setFollowing] = useState<Following | null>(null);
-  const [cursor, setCursor] = useState(0);
+  const [followingState, setFollowing] = useState<Following | null>(() => restoreFollow(goal));
+  // A plan made for a different goal (another pattern, or solved) isn't used.
+  const following = followingState?.plan.goal === goal ? followingState : null;
+  const [cursor, setCursorState] = useState(() =>
+    following ? (useSavedCube.getState().follow?.cursor ?? 0) : 0,
+  );
   const [status, setStatus] = useState<"idle" | "solving" | "failed">("idle");
   const [scrambling, setScrambling] = useState(false);
   const [text, setText] = useState("");
@@ -66,19 +85,59 @@ export function Solve() {
   // Start the solver now, so its tables are ready by the time someone presses Solve.
   useEffect(() => void solver(), []);
 
+  // The setup link has done its job: tidy it away, so a reload keeps later changes.
+  useEffect(() => {
+    if (params.get("setup") === null) return;
+    const next = new URLSearchParams(params);
+    next.delete("setup");
+    setParams(next, { replace: true });
+  }, [params, setParams]);
+
+  // Remember every change to the cube.
+  useEffect(
+    () =>
+      store.subscribe((now, before) => {
+        if (now.history !== before.history) {
+          useSavedCube.getState().setMoves([...base.current, ...now.history]);
+        }
+      }),
+    [store],
+  );
+
+  /** Sets the cube to these moves from solved. */
+  const setCube = (moves: Move[]) => {
+    base.current = moves;
+    store.getState().setState(applyMoves(solvedState(), moves));
+    useSavedCube.getState().setMoves(moves);
+  };
+  const setCursor = (c: number) => {
+    setCursorState(c);
+    useSavedCube.getState().setCursor(c);
+  };
+
   const steps = useMemo(() => (following ? stepsOf(following.plan) : []), [following]);
   const next = steps[cursor]?.move;
+  // Mark the pieces the current step works on, for the whole step.
+  const stageIndex = following ? stageAt(following.plan, cursor) : -1;
+  const autoMarks = useMemo(
+    () =>
+      following && cursor < steps.length
+        ? stageMarks(following.start, following.plan, stageIndex)
+        : undefined,
+    [following, stageIndex, cursor, steps.length],
+  );
+  const markedCount = autoMarks ? Object.keys(autoMarks).length : 0;
 
   const forward = () => {
     if (!next) return;
     store.getState().doMoves([next]);
-    setCursor((c) => c + 1);
+    setCursor(cursor + 1);
   };
   const back = () => {
     const last = steps[cursor - 1]?.move;
     if (!last) return;
     store.getState().doMoves([invertMove(last)]);
-    setCursor((c) => c - 1);
+    setCursor(cursor - 1);
   };
 
   useEffect(() => {
@@ -102,8 +161,7 @@ export function Solve() {
     setScrambling(true);
     try {
       const { randomScrambleForEvent } = await import("cubing/scramble");
-      const alg = (await randomScrambleForEvent("333")).toString();
-      store.getState().setState(applyMoves(solvedState(), parseAlg(alg)));
+      setCube(parseAlg((await randomScrambleForEvent("333")).toString()));
     } finally {
       setScrambling(false);
     }
@@ -113,16 +171,17 @@ export function Solve() {
     setStatus("solving");
     try {
       const start = store.getState().state;
+      const startMoves = parseAlg(useSavedCube.getState().moves);
       const cfop = method === "cfop" || method === "cfop2";
       const plan = await solver().solve(start, {
         method,
-        goal: pattern ? `pattern:${pattern.id}` : "solved",
+        goal,
         startFace: cfop && cross === "any" ? "any" : WHITE_FACE,
         timeMs: 500,
       });
-      store.getState().setState(start);
-      setFollowing({ start, plan });
-      setCursor(0);
+      setFollowing({ start, startMoves, plan });
+      setCursorState(0);
+      useSavedCube.getState().setFollow({ start: formatAlg(startMoves), plan, cursor: 0 });
       setStatus("idle");
     } catch {
       setStatus("failed");
@@ -131,7 +190,8 @@ export function Solve() {
 
   const stopFollowing = () => {
     setFollowing(null);
-    setCursor(0);
+    setCursorState(0);
+    useSavedCube.getState().setFollow(null);
   };
 
   const patternName = pattern ? t(`patterns.names.${patternKey as "superflip"}`) : null;
@@ -154,6 +214,7 @@ export function Solve() {
             arrow={following ? (next ?? null) : null}
             arrowStyle={arrowStyle}
             highlightMove={following ? (next ?? null) : null}
+            {...(autoMarks ? { autoMarks } : {})}
           />
         </div>
 
@@ -161,6 +222,7 @@ export function Solve() {
           <FollowPanel
             following={following}
             cursor={cursor}
+            marked={markedCount > 0}
             onNext={forward}
             onBack={back}
             onPlayStage={(end) => {
@@ -168,7 +230,7 @@ export function Solve() {
               setCursor(end);
             }}
             onJump={(to) => {
-              store.getState().setState(stateAfter(following.start, following.plan, to));
+              setCube([...following.startMoves, ...steps.slice(0, to).map((x) => x.move)]);
               setCursor(to);
             }}
             onRestart={stopFollowing}
@@ -186,11 +248,11 @@ export function Solve() {
                 >
                   {scrambling ? t("cube.scrambling") : t("cube.scramble")}
                 </button>
-                <button type="button" className={button} onClick={() => store.getState().reset()}>
+                <button type="button" className={button} onClick={() => setCube([])}>
                   {t("cube.reset")}
                 </button>
               </div>
-              {setup && (
+              {fromScan !== null && (
                 <div className="mt-3 text-sm" data-testid="solve-loaded">
                   <p className="font-medium">
                     {t("solve.loaded", {
@@ -199,7 +261,7 @@ export function Solve() {
                     })}
                   </p>
                   <p className="mt-1 break-words text-muted">
-                    {t("solve.loadedMoves", { moves: setup.text })}
+                    {t("solve.loadedMoves", { moves: fromScan })}
                   </p>
                 </div>
               )}
@@ -349,9 +411,12 @@ function FollowPanel({
   onPlayStage,
   onJump,
   onRestart,
+  marked,
 }: {
   following: Following;
   cursor: number;
+  /** True if the cube shows marks on the pieces this step works on. */
+  marked: boolean;
   onNext: () => void;
   onBack: () => void;
   onPlayStage: (end: number) => void;
@@ -424,6 +489,11 @@ function FollowPanel({
               <GuideLink anchor="solve.follow">{text.title}</GuideLink>
             </h2>
             <p className="mt-1">{text.purpose}</p>
+            {marked && (
+              <p className="mt-1 text-sm text-muted" data-testid="solve-marked">
+                <GuideLink anchor="solve.marks">{t("solve.marked")}</GuideLink>
+              </p>
+            )}
             {stage.caseId && (
               <p className="mt-1 text-sm text-muted">
                 {t("solve.case", { name: caseName(t, stage.caseId) })}

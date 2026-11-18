@@ -23,7 +23,8 @@ http://:8081 {
 		Referrer-Policy "no-referrer"
 		X-Frame-Options "DENY"
 		Cross-Origin-Opener-Policy "same-origin"
-		Permissions-Policy "camera=(self), microphone=(), geolocation=(), payment=(), usb=()"
+		# Camera for scans; microphone and screen sharing only for the UV look's sound (opt-in, on the device).
+		Permissions-Policy "camera=(self), microphone=(self), display-capture=(self), geolocation=(), payment=(), usb=()"
 		# 'wasm-unsafe-eval': cubing.js uses WebAssembly for some searches.
 		# 'unsafe-inline' styles: the theme injects its color variables at startup.
 		Content-Security-Policy "default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; worker-src 'self' blob:; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self'; media-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'"

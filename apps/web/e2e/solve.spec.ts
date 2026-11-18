@@ -89,6 +89,43 @@ test("a moves link loads that cube, and it survives a reload", async ({ page }) 
   expect(errors).toEqual([]);
 });
 
+test("remembers the cube across pages and reloads until you change it", async ({ page }) => {
+  // The owner's path: a scanned cube, then Patterns, pick one, back on Solve.
+  const { cube, errors } = await openSolve(
+    page,
+    "solve?setup=" + encodeURIComponent("R U F' D2 L"),
+  );
+  const scanned = (await cube.getAttribute("data-facelets"))!;
+  await expect(page).not.toHaveURL(/setup=/);
+  await page
+    .getByRole("navigation", { name: "Main" })
+    .getByRole("link", { name: "Patterns" })
+    .click();
+  await page.getByRole("link", { name: "Make it: Checkerboard" }).click();
+  await expect(page.getByTestId("solve-goal")).toHaveText("Pattern: Checkerboard");
+  await expect(cube).toHaveAttribute("data-facelets", scanned);
+  await expect(page.getByTestId("solve-loaded")).toBeVisible();
+
+  // Follow a few moves, reload: the cube and the place in the plan are kept.
+  await page.getByLabel("Full CFOP", { exact: true }).check();
+  await page.getByRole("button", { name: "Solve it" }).click();
+  await expect(page.getByTestId("solve-progress")).toContainText("Move 1 of");
+  await page.keyboard.press("ArrowRight");
+  await page.keyboard.press("ArrowRight");
+  await expect(page.getByTestId("solve-progress")).toContainText("Move 3 of");
+  const partway = (await cube.getAttribute("data-facelets"))!;
+  await page.reload();
+  await expect(cube).toHaveAttribute("data-facelets", partway);
+  await expect(page.getByTestId("solve-progress")).toContainText("Move 3 of");
+
+  // Only a change made on purpose replaces it.
+  await page.getByRole("button", { name: "Start over" }).click();
+  await page.getByRole("button", { name: "Reset" }).click();
+  await page.reload();
+  expect(looksSolved((await cube.getAttribute("data-facelets"))!)).toBe(true);
+  expect(errors).toEqual([]);
+});
+
 test("patterns page lists 15 patterns and makes one", async ({ page }) => {
   test.setTimeout(60_000);
   const errors: string[] = [];

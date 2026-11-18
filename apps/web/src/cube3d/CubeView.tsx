@@ -3,6 +3,8 @@
  *
  * Draws a cube from a store (store.ts), plays each turn as a short
  * animation, and can highlight a face and show a "turn this way" arrow.
+ * Marks (marks.ts) ride on the pieces, and the cube can be drawn in a few
+ * looks (cubeSettings.ts), one of which moves to music (sound.ts).
  * When `interactive`, you can turn it by swiping (swipe.ts) or with the
  * keyboard (keys.ts).
  *
@@ -31,6 +33,9 @@ import {
   type Move,
   type Vec3,
 } from "@solvepath/cube-core";
+import { GuideLink } from "../guide/GuideLink";
+import { CUBE_LOOKS, useCubeSettings, type CubeLook } from "../settings/cubeSettings";
+import { CUBE_DRAWING } from "../theme/tokens";
 import { useThemeTokens } from "../theme/useThemeTokens";
 import {
   arcDirection,
@@ -42,6 +47,17 @@ import {
   type FaceArrow,
 } from "./arrow";
 import { loadKeyMoves } from "./keys";
+import {
+  MARK_COLORS,
+  MARK_PATTERNS,
+  MARK_TARGETS,
+  markColorHex,
+  markedPlaces,
+  useMarks,
+  type Mark,
+  type Marks,
+} from "./marks";
+import { BAND_COUNT, canShareSound, canUseMic, readBands, useSound, holdSound } from "./sound";
 import { RotationIcon } from "./RotationIcon";
 import type { CubeStore } from "./store";
 import { moveForSwipe } from "./swipe";
@@ -75,6 +91,8 @@ export interface CubeViewProps {
   arrowStyle?: ArrowStyle;
   /** Lets the user turn the cube by swiping or with the keyboard. */
   interactive?: boolean;
+  /** Marks shown on top of the user's own, like the pieces a solve step works on. */
+  autoMarks?: Marks;
 }
 
 interface Bridge {
@@ -82,6 +100,8 @@ interface Bridge {
   project: (point: Vec3) => { x: number; y: number };
   /** Spins the view (not the cube) by a drag of dx, dy pixels. */
   rotateView: (dx: number, dy: number) => void;
+  /** The cube as drawn right now (it can be a turn behind the store). */
+  shown: () => CubeState;
 }
 
 function hasWebGL(): boolean {
@@ -106,12 +126,26 @@ export function CubeView({
   arrow = null,
   arrowStyle = "section",
   interactive = false,
+  autoMarks,
 }: CubeViewProps) {
   const [webgl] = useState(hasWebGL);
   const bridge = useRef<Bridge | null>(null);
-  const swipe = useRef<{ id: number; x: number; y: number; sticker: number | null; done: boolean }>(
-    null,
-  );
+  const swipe = useRef<{
+    id: number;
+    x: number;
+    y: number;
+    startX: number;
+    startY: number;
+    sticker: number | null;
+    done: boolean;
+    moved: boolean;
+  }>(null);
+  // Mark mode: a tap marks a piece instead of a swipe turning a layer.
+  const [marking, setMarking] = useState(false);
+  const look = useCubeSettings((s) => s.look);
+  const userMarks = useMarks((s) => s.marks);
+  const marks = useMemo(() => ({ ...userMarks, ...autoMarks }), [userMarks, autoMarks]);
+  const marked = useStore(store, (s) => markedPlaces(s.state, marks).join(" "));
   // Every finger (or mouse) touching the cube, by pointer id.
   const fingers = useRef(new Set<number>());
   // Inspect mode: dragging spins the view freely. Moves still use the normal view.
@@ -146,7 +180,7 @@ export function CubeView({
 
   const onPointerDown = (e: React.PointerEvent) => {
     if (!bridge.current) return;
-    if (!inspecting && (!interactive || !viewHome)) return;
+    if (!marking && !inspecting && (!interactive || !viewHome)) return;
     e.currentTarget.setPointerCapture(e.pointerId);
     fingers.current.add(e.pointerId);
     if (fingers.current.size > 1) {
@@ -155,14 +189,25 @@ export function CubeView({
       return;
     }
     // Only layers turn by swiping. Whole-cube turns are the buttons at the bottom.
-    const sticker = inspecting ? null : bridge.current.pick(e.clientX, e.clientY);
+    // While marking, a tap can mark any sticker you can see, even while inspecting.
+    const sticker = inspecting && !marking ? null : bridge.current.pick(e.clientX, e.clientY);
     if (!inspecting && sticker === null) return;
-    swipe.current = { id: e.pointerId, x: e.clientX, y: e.clientY, sticker, done: false };
+    swipe.current = {
+      id: e.pointerId,
+      x: e.clientX,
+      y: e.clientY,
+      startX: e.clientX,
+      startY: e.clientY,
+      sticker,
+      done: false,
+      moved: false,
+    };
   };
 
   const onPointerMove = (e: React.PointerEvent) => {
     const s = swipe.current;
     if (!s || s.done || s.id !== e.pointerId || !bridge.current) return;
+    if (Math.hypot(e.clientX - s.startX, e.clientY - s.startY) >= SWIPE_PX) s.moved = true;
     if (inspecting) {
       bridge.current.rotateView(e.clientX - s.x, e.clientY - s.y);
       s.x = e.clientX;
@@ -172,66 +217,252 @@ export function CubeView({
     const drag = { x: e.clientX - s.x, y: e.clientY - s.y };
     if (s.sticker === null || Math.hypot(drag.x, drag.y) < SWIPE_PX) return;
     s.done = true;
+    // While marking, a drag does nothing (so a slip never turns the cube).
+    if (marking) return;
     store.getState().doMoves([moveForSwipe(s.sticker, drag, bridge.current.project)]);
   };
 
   const endSwipe = (e: React.PointerEvent) => {
     fingers.current.delete(e.pointerId);
-    if (swipe.current?.id === e.pointerId) swipe.current = null;
+    const s = swipe.current;
+    if (s?.id !== e.pointerId) return;
+    swipe.current = null;
+    if (e.type === "pointerup" && marking && !s.moved && s.sticker !== null && bridge.current) {
+      useMarks.getState().tap(bridge.current.shown(), s.sticker);
+    }
   };
 
   return (
-    // role="application" is the ARIA role for a custom widget that handles its own keys
-    // and pointer gestures. jsx-a11y doesn't count it as interactive, so we tell it.
-    // eslint-disable-next-line jsx-a11y/no-noninteractive-element-interactions
-    <div
-      role="application"
-      aria-label={label}
-      aria-describedby={describedBy}
-      // eslint-disable-next-line jsx-a11y/no-noninteractive-tabindex
-      tabIndex={interactive ? 0 : -1}
-      data-testid="cube-view"
-      data-facelets={facelets}
-      data-ready={ready}
-      data-inspecting={inspecting}
-      data-view-home={viewHome}
-      onKeyDown={onKeyDown}
-      onPointerDown={onPointerDown}
-      onPointerMove={onPointerMove}
-      onPointerUp={endSwipe}
-      onPointerCancel={endSwipe}
-      className={`relative aspect-square w-full touch-none select-none rounded-3xl outline-none focus-visible:ring-4 focus-visible:ring-focus ${
-        inspecting ? "cursor-grab active:cursor-grabbing" : ""
-      }`}
-    >
-      {webgl ? (
-        <Canvas
-          frameloop="demand"
-          dpr={[1, 2]}
-          camera={{ position: [...CAMERA_POSITION], fov: 32 }}
-          gl={{ antialias: true, powerPreference: "high-performance" }}
+    <div>
+      {/* role="application" is the ARIA role for a custom widget that handles its own keys
+        and pointer gestures. jsx-a11y doesn't count it as interactive, so we tell it. */}
+      {/* eslint-disable-next-line jsx-a11y/no-noninteractive-element-interactions */}
+      <div
+        role="application"
+        aria-label={label}
+        aria-describedby={describedBy}
+        // eslint-disable-next-line jsx-a11y/no-noninteractive-tabindex
+        tabIndex={interactive ? 0 : -1}
+        data-testid="cube-view"
+        data-facelets={facelets}
+        data-ready={ready}
+        data-inspecting={inspecting}
+        data-view-home={viewHome}
+        data-look={look}
+        data-marking={marking}
+        data-marked={marked}
+        onKeyDown={onKeyDown}
+        onPointerDown={onPointerDown}
+        onPointerMove={onPointerMove}
+        onPointerUp={endSwipe}
+        onPointerCancel={endSwipe}
+        className={`relative aspect-square w-full touch-none select-none rounded-3xl outline-none focus-visible:ring-4 focus-visible:ring-focus ${
+          inspecting ? "cursor-grab active:cursor-grabbing" : marking ? "cursor-crosshair" : ""
+        }`}
+      >
+        {webgl ? (
+          <Canvas
+            frameloop="demand"
+            dpr={[1, 2]}
+            camera={{ position: [...CAMERA_POSITION], fov: 32 }}
+            gl={{ antialias: true, powerPreference: "high-performance" }}
+          >
+            <CubeScene
+              store={store}
+              profile={profile}
+              highlightMove={highlightMove}
+              arrow={arrow}
+              arrowStyle={arrowStyle}
+              bridgeRef={bridge}
+              onReady={setReady}
+              inspecting={inspecting}
+              onViewHome={setViewHome}
+              marks={marks}
+              look={look}
+            />
+          </Canvas>
+        ) : (
+          <NoWebGL />
+        )}
+        {webgl && ready && (
+          <InspectControls inspecting={inspecting} onToggle={() => setInspecting((v) => !v)} />
+        )}
+        {webgl && ready && interactive && (
+          <WholeCubeBar onMove={(move) => store.getState().doMoves([move])} />
+        )}
+      </div>
+      {webgl && <CubeTools marking={marking} onMarking={setMarking} look={look} />}
+    </div>
+  );
+}
+
+const toolButton = "min-h-11 rounded-xl px-3 font-semibold";
+const toolOff = "border border-border bg-raised text-text hover:bg-border";
+const toolOn = "bg-accent text-on-accent";
+
+/** Under the cube: Mark pieces, the look, and (for the UV look) the sound. */
+function CubeTools({
+  marking,
+  onMarking,
+  look,
+}: {
+  marking: boolean;
+  onMarking: (on: boolean) => void;
+  look: CubeLook;
+}) {
+  const { t } = useTranslation();
+  const setLook = useCubeSettings((s) => s.setLook);
+  return (
+    <div className="flex flex-col gap-2 p-2">
+      <div className="flex flex-wrap items-center gap-2">
+        <button
+          type="button"
+          aria-pressed={marking}
+          onClick={() => onMarking(!marking)}
+          className={`${toolButton} ${marking ? toolOn : toolOff}`}
         >
-          <CubeScene
-            store={store}
-            profile={profile}
-            highlightMove={highlightMove}
-            arrow={arrow}
-            arrowStyle={arrowStyle}
-            bridgeRef={bridge}
-            onReady={setReady}
-            inspecting={inspecting}
-            onViewHome={setViewHome}
+          {t("cube.marks.button")}
+        </button>
+        <label className="flex items-center gap-2 text-sm">
+          <span className="font-semibold">
+            <GuideLink anchor="settings.cube.look">{t("cube.look.label")}</GuideLink>
+          </span>
+          <select
+            value={look}
+            onChange={(e) => setLook(e.target.value as CubeLook)}
+            className="min-h-11 rounded-xl border border-border bg-raised px-2"
+          >
+            {CUBE_LOOKS.map((l) => (
+              <option key={l} value={l}>
+                {t(`cube.look.${l}`)}
+              </option>
+            ))}
+          </select>
+        </label>
+      </div>
+      {marking && <MarkBar />}
+      {look === "uv" && <SoundBar />}
+    </div>
+  );
+}
+
+function MarkBar() {
+  const { t } = useTranslation();
+  const { color, pattern, target, setColor, setPattern, setTarget, clear } = useMarks();
+  const count = useMarks((s) => Object.keys(s.marks).length);
+  const group = "flex flex-wrap items-center gap-1.5";
+  return (
+    <div
+      className="flex flex-col gap-2 rounded-2xl border border-border bg-bg p-3 text-sm"
+      data-testid="mark-bar"
+    >
+      <p>
+        {t("cube.marks.hint")} <GuideLink anchor="feature.marks">{t("nav.guide")}</GuideLink>
+      </p>
+      <div role="group" aria-label={t("cube.marks.what")} className={group}>
+        <span className="font-semibold">{t("cube.marks.what")}</span>
+        {MARK_TARGETS.map((x) => (
+          <button
+            key={x}
+            type="button"
+            aria-pressed={target === x}
+            onClick={() => setTarget(x)}
+            className={`${toolButton} ${target === x ? toolOn : toolOff}`}
+          >
+            {t(`cube.marks.target.${x}`)}
+          </button>
+        ))}
+      </div>
+      <div role="group" aria-label={t("cube.marks.color")} className={group}>
+        <span className="font-semibold">{t("cube.marks.color")}</span>
+        {MARK_COLORS.map((c) => (
+          <button
+            key={c}
+            type="button"
+            aria-pressed={color === c}
+            aria-label={t(`cube.marks.colors.${c}`)}
+            title={t(`cube.marks.colors.${c}`)}
+            onClick={() => setColor(c)}
+            className={`size-11 rounded-full border-4 ${color === c ? "border-focus" : "border-border"}`}
+            style={{ background: markColorHex(c) }}
           />
-        </Canvas>
-      ) : (
-        <NoWebGL />
-      )}
-      {webgl && ready && (
-        <InspectControls inspecting={inspecting} onToggle={() => setInspecting((v) => !v)} />
-      )}
-      {webgl && ready && interactive && (
-        <WholeCubeBar onMove={(move) => store.getState().doMoves([move])} />
-      )}
+        ))}
+      </div>
+      <div role="group" aria-label={t("cube.marks.pattern")} className={group}>
+        <span className="font-semibold">{t("cube.marks.pattern")}</span>
+        {MARK_PATTERNS.map((x) => (
+          <button
+            key={x}
+            type="button"
+            aria-pressed={pattern === x}
+            onClick={() => setPattern(x)}
+            className={`${toolButton} ${pattern === x ? toolOn : toolOff}`}
+          >
+            {t(`cube.marks.patterns.${x}`)}
+          </button>
+        ))}
+      </div>
+      <div>
+        <button
+          type="button"
+          onClick={clear}
+          disabled={count === 0}
+          className={`${toolButton} ${toolOff} disabled:opacity-60`}
+        >
+          {t("cube.marks.clear")}
+        </button>
+      </div>
+    </div>
+  );
+}
+
+function SoundBar() {
+  const { t } = useTranslation();
+  const { source, problem, listen, stop } = useSound();
+  // Stop listening when no cube is on screen any more.
+  useEffect(() => holdSound(), []);
+  return (
+    <div
+      className="flex flex-col gap-2 rounded-2xl border border-border bg-bg p-3 text-sm"
+      data-testid="sound-bar"
+    >
+      <p className="font-semibold">
+        <GuideLink anchor="cube.sound">{t("cube.sound.title")}</GuideLink>
+      </p>
+      <div className="flex flex-wrap gap-2">
+        {canUseMic() && (
+          <button
+            type="button"
+            aria-pressed={source === "mic"}
+            onClick={() => void listen("mic")}
+            className={`${toolButton} ${source === "mic" ? toolOn : toolOff}`}
+          >
+            {t("cube.sound.mic")}
+          </button>
+        )}
+        {canShareSound() && (
+          <button
+            type="button"
+            aria-pressed={source === "shared"}
+            onClick={() => void listen("shared")}
+            className={`${toolButton} ${source === "shared" ? toolOn : toolOff}`}
+          >
+            {t("cube.sound.shared")}
+          </button>
+        )}
+        {source !== "off" && (
+          <button type="button" onClick={stop} className={`${toolButton} ${toolOff}`}>
+            {t("cube.sound.stop")}
+          </button>
+        )}
+      </div>
+      <p aria-live="polite" className="text-muted">
+        {problem
+          ? t(`cube.sound.problem.${problem}`)
+          : source === "off"
+            ? t("cube.sound.off")
+            : t(`cube.sound.on.${source}`)}
+      </p>
     </div>
   );
 }
@@ -320,6 +551,301 @@ interface SceneProps {
   onReady: (ready: boolean) => void;
   inspecting: boolean;
   onViewHome: (home: boolean) => void;
+  marks: Marks;
+  look: CubeLook;
+}
+
+/** Draws one mark (a ring, stripes, or a dot) as a picture to lay on a sticker. */
+function markTexture(mark: Mark): THREE.CanvasTexture {
+  const size = 128;
+  const canvas = document.createElement("canvas");
+  canvas.width = size;
+  canvas.height = size;
+  const ctx = canvas.getContext("2d")!;
+  const color = markColorHex(mark.color);
+  const edge = mark.color === "black" ? CUBE_DRAWING.markEdgeLight : CUBE_DRAWING.markEdge;
+  const box = (inset: number) => {
+    ctx.beginPath();
+    ctx.roundRect(inset, inset, size - 2 * inset, size - 2 * inset, 22);
+  };
+  const ringWidth = mark.pattern === "ring" ? 18 : 11;
+  box(4 + ringWidth / 2);
+  ctx.lineWidth = ringWidth + 8;
+  ctx.strokeStyle = edge;
+  ctx.stroke();
+  ctx.lineWidth = ringWidth;
+  ctx.strokeStyle = color;
+  ctx.stroke();
+  if (mark.pattern === "stripes") {
+    ctx.save();
+    box(14);
+    ctx.clip();
+    for (let k = -size; k < size * 2; k += 30) {
+      ctx.beginPath();
+      ctx.moveTo(k, 0);
+      ctx.lineTo(k - size, size);
+      ctx.lineWidth = 14;
+      ctx.strokeStyle = edge;
+      ctx.stroke();
+      ctx.lineWidth = 8;
+      ctx.strokeStyle = color;
+      ctx.stroke();
+    }
+    ctx.restore();
+  } else if (mark.pattern === "dot") {
+    ctx.beginPath();
+    ctx.arc(size / 2, size / 2, 26, 0, Math.PI * 2);
+    ctx.fillStyle = edge;
+    ctx.fill();
+    ctx.beginPath();
+    ctx.arc(size / 2, size / 2, 21, 0, Math.PI * 2);
+    ctx.fillStyle = color;
+    ctx.fill();
+  }
+  const texture = new THREE.CanvasTexture(canvas);
+  texture.colorSpace = THREE.SRGBColorSpace;
+  return texture;
+}
+
+/** A rounded outline the size of a sticker, for the wireframe look. */
+function roundedOutline(size: number, radius: number, width: number): THREE.ShapeGeometry {
+  const path = (h: number, r: number) => {
+    const shape = new THREE.Shape();
+    shape.moveTo(-h + r, -h);
+    shape.lineTo(h - r, -h);
+    shape.quadraticCurveTo(h, -h, h, -h + r);
+    shape.lineTo(h, h - r);
+    shape.quadraticCurveTo(h, h, h - r, h);
+    shape.lineTo(-h + r, h);
+    shape.quadraticCurveTo(-h, h, -h, h - r);
+    shape.lineTo(-h, -h + r);
+    shape.quadraticCurveTo(-h, -h, -h + r, -h);
+    return shape;
+  };
+  const outer = path(size / 2, radius);
+  outer.holes.push(path(size / 2 - width, Math.max(0.01, radius - width)));
+  return new THREE.ShapeGeometry(outer, 4);
+}
+
+/** The UV look: which sound band lights each side (low notes on U, high on B). */
+const SIDE_BANDS = [2, 7, 13, 20, 28, 37];
+const RING_BARS = BAND_COUNT * 2;
+const BAR_RADIUS = 2.3;
+const BAR_LONGEST = 0.65;
+
+/** The cube's three.js objects: 26 plastic bodies and 54 stickers, each with a home transform. */
+function buildCube() {
+  const group = new THREE.Group();
+  const bodyGeometry = new THREE.BoxGeometry(0.97, 0.97, 0.97);
+  const bodyMaterial = new THREE.MeshStandardMaterial({ color: CUBE_BODY_COLOR, roughness: 0.7 });
+  const bodies: THREE.Mesh[] = [];
+  for (let x = -1; x <= 1; x++) {
+    for (let y = -1; y <= 1; y++) {
+      for (let z = -1; z <= 1; z++) {
+        if (x === 0 && y === 0 && z === 0) continue;
+        const mesh = new THREE.Mesh(bodyGeometry, bodyMaterial);
+        mesh.position.set(x, y, z);
+        mesh.userData = {
+          cubie: [x, y, z],
+          home: mesh.position.clone(),
+          homeQ: new THREE.Quaternion(),
+        };
+        bodies.push(mesh);
+        group.add(mesh);
+      }
+    }
+  }
+  // Edges of each piece, for the glass, wireframe, and UV looks. They ride with the piece.
+  const edgeGeometry = new THREE.EdgesGeometry(bodyGeometry);
+  const edgeMaterial = new THREE.LineBasicMaterial({ transparent: true });
+  for (const body of bodies) {
+    const lines = new THREE.LineSegments(edgeGeometry, edgeMaterial);
+    lines.visible = false;
+    body.add(lines);
+  }
+  const stickerGeometry = roundedSquare(0.86, 0.13);
+  const outlineGeometry = roundedOutline(0.86, 0.13, 0.09);
+  const markGeometry = new THREE.PlaneGeometry(0.98, 0.98);
+  const stickers = STICKERS.map((s) => {
+    const material = new THREE.MeshStandardMaterial({ roughness: 0.45 });
+    const mesh = new THREE.Mesh(stickerGeometry, material);
+    // The mark on this sticker (if any), just above it.
+    const mark = new THREE.Mesh(
+      markGeometry,
+      new THREE.MeshBasicMaterial({ transparent: true, depthWrite: false }),
+    );
+    mark.position.z = 0.006;
+    mark.visible = false;
+    mark.renderOrder = 2;
+    mesh.add(mark);
+    const n = new THREE.Vector3(...s.normal);
+    mesh.position.set(...s.cubie).addScaledVector(n, 0.488);
+    mesh.quaternion.setFromUnitVectors(Z, n);
+    mesh.userData = {
+      sticker: s.index,
+      cubie: s.cubie,
+      home: mesh.position.clone(),
+      homeQ: mesh.quaternion.clone(),
+    };
+    group.add(mesh);
+    return mesh;
+  });
+  // The UV look's ring of sound bars, around the cube and facing the camera.
+  const bars = new THREE.InstancedMesh(
+    new THREE.BoxGeometry(1, 1, 0.02),
+    new THREE.MeshBasicMaterial({ toneMapped: false }),
+    RING_BARS,
+  );
+  const barColor = new THREE.Color();
+  for (let i = 0; i < RING_BARS; i++) {
+    bars.setColorAt(i, barColor.setHSL((i / RING_BARS + 0.75) % 1, 1, 0.55));
+  }
+  bars.visible = false;
+  return {
+    group,
+    bodies,
+    stickers,
+    bars,
+    bodyGeometry,
+    bodyMaterial,
+    edgeGeometry,
+    edgeMaterial,
+    stickerGeometry,
+    outlineGeometry,
+    markGeometry,
+  };
+}
+type CubeParts = ReturnType<typeof buildCube>;
+
+/** One picture per kind of mark, made when first needed. */
+function markTextureFrom(textures: Map<string, THREE.CanvasTexture>, mark: Mark) {
+  const key = `${mark.color}/${mark.pattern}`;
+  const known = textures.get(key);
+  if (known) return known;
+  const made = markTexture(mark);
+  textures.set(key, made);
+  return made;
+}
+
+/** Sets what the plastic, the stickers, and the edges are made of. */
+function applyLook(cube: CubeParts, look: CubeLook) {
+  const body = cube.bodyMaterial;
+  const showBodies =
+    look === "standard" || look === "white-core" || look === "glass" || look === "uv";
+  body.color.set(
+    look === "white-core"
+      ? CUBE_DRAWING.whiteCore
+      : look === "glass"
+        ? CUBE_DRAWING.glass
+        : look === "uv"
+          ? CUBE_DRAWING.uvBody
+          : CUBE_BODY_COLOR,
+  );
+  body.transparent = look === "glass";
+  body.opacity = look === "glass" ? 0.14 : 1;
+  body.depthWrite = look !== "glass";
+  body.roughness = look === "glass" ? 0.05 : look === "white-core" ? 0.5 : 0.7;
+  body.needsUpdate = true;
+  const edges = look === "glass" || look === "wireframe" || look === "uv";
+  cube.edgeMaterial.color.set(
+    look === "glass"
+      ? CUBE_DRAWING.glassEdge
+      : look === "uv"
+        ? CUBE_DRAWING.uvEdge
+        : CUBE_DRAWING.wire,
+  );
+  cube.edgeMaterial.opacity = look === "glass" ? 0.35 : 0.85;
+  for (const b of cube.bodies) {
+    b.visible = showBodies || edges;
+    // Without a core, only the edge lines of a piece are drawn.
+    b.material = showBodies ? body : [];
+    (b.children[0] as THREE.LineSegments).visible = edges;
+  }
+  for (const sticker of cube.stickers) {
+    const m = sticker.material;
+    sticker.geometry = look === "wireframe" ? cube.outlineGeometry : cube.stickerGeometry;
+    // Through glass and wire you see the far stickers from behind, so draw both sides.
+    // With no plastic, only their fronts: the far side stays clear.
+    m.side = look === "glass" || look === "wireframe" ? THREE.DoubleSide : THREE.FrontSide;
+    m.transparent = look === "glass";
+    m.opacity = look === "glass" ? 0.85 : 1;
+    m.roughness = look === "glass" ? 0.1 : 0.45;
+    m.needsUpdate = true;
+  }
+  cube.bars.visible = look === "uv";
+  if (look !== "uv") {
+    cube.group.scale.setScalar(1);
+    useSound.getState().stop();
+  }
+}
+
+/** Colors every sticker for this state, and puts each mark on its sticker. */
+function paint(
+  cube: CubeParts,
+  shown: CubeState,
+  profile: CubeProfile,
+  highlighted: ((cubie: Vec3) => boolean) | null,
+  marks: Marks,
+  look: CubeLook,
+  textureFor: (mark: Mark) => THREE.CanvasTexture,
+) {
+  const color = new THREE.Color();
+  for (const mesh of cube.stickers) {
+    const { sticker, cubie } = mesh.userData as { sticker: number; cubie: Vec3 };
+    const face = colorAt(shown, sticker);
+    color.set(profile.displayColors[profile.scheme[face]]);
+    if (highlighted && !highlighted(cubie)) color.multiplyScalar(DIM);
+    // The UV look: dark stickers that glow in their own color.
+    mesh.material.color.copy(color).multiplyScalar(look === "uv" ? 0.15 : 1);
+    mesh.material.emissive.copy(look === "uv" ? color : new THREE.Color(0, 0, 0));
+    // The mark belongs to the sticker now here (its number), so it moves with the piece.
+    const mark = marks[shown[sticker]!];
+    const overlay = mesh.children[0] as THREE.Mesh<THREE.PlaneGeometry, THREE.MeshBasicMaterial>;
+    overlay.visible = mark !== undefined;
+    if (mark) {
+      const tx = textureFor(mark);
+      if (overlay.material.map !== tx) {
+        overlay.material.map = tx;
+        overlay.material.needsUpdate = true;
+      }
+    }
+  }
+}
+
+const BAR_MATRIX = new THREE.Matrix4();
+/** One frame of the UV look. True if it should keep moving. */
+function animateUv(cube: CubeParts, bands: Float32Array, facing: THREE.Quaternion, time: number) {
+  const listening = readBands(bands);
+  const still = prefersReducedMotion();
+  if (!listening) {
+    // No sound: a slow, gentle wave (or none, for reduced motion).
+    for (let b = 0; b < BAND_COUNT; b++) {
+      bands[b] = still ? 0.25 : 0.25 + 0.2 * Math.sin(time * 1.3 + b * 0.35);
+    }
+  }
+  const bass = (bands[0]! + bands[1]! + bands[2]! + bands[3]!) / 4;
+  cube.group.scale.setScalar(still ? 1 : 1 + 0.05 * bass);
+  for (const mesh of cube.stickers) {
+    const { sticker } = mesh.userData as { sticker: number };
+    mesh.material.emissiveIntensity = 0.3 + 1.4 * bands[SIDE_BANDS[Math.floor(sticker / 9)]!]!;
+  }
+  // Bars all the way round: low notes at the bottom, going up both sides.
+  cube.bars.quaternion.copy(facing);
+  for (let i = 0; i < RING_BARS; i++) {
+    const side = i < BAND_COUNT ? 1 : -1;
+    const band = i < BAND_COUNT ? i : i - BAND_COUNT;
+    const length = 0.04 + BAR_LONGEST * bands[band]!;
+    const angle = -Math.PI / 2 + side * (band + 0.5) * (Math.PI / BAND_COUNT);
+    const r = BAR_RADIUS + length / 2;
+    BAR_MATRIX.compose(
+      new THREE.Vector3(Math.cos(angle) * r, Math.sin(angle) * r, 0),
+      new THREE.Quaternion().setFromAxisAngle(Z, angle - Math.PI / 2),
+      new THREE.Vector3(0.07, length, 1),
+    );
+    cube.bars.setMatrixAt(i, BAR_MATRIX);
+  }
+  cube.bars.instanceMatrix.needsUpdate = true;
+  return listening || !still;
 }
 
 /** Radians of view spin per pixel dragged in Inspect mode. */
@@ -364,60 +890,47 @@ function CubeScene({
   onReady,
   inspecting,
   onViewHome,
+  marks,
+  look,
 }: SceneProps) {
   const { camera, gl, invalidate } = useThree();
   const tokens = useThemeTokens();
 
-  // Build the cube once: 26 dark plastic bodies and 54 stickers, each with a home transform.
-  const cube = useMemo(() => {
-    const group = new THREE.Group();
-    const bodyGeometry = new THREE.BoxGeometry(0.97, 0.97, 0.97);
-    const bodyMaterial = new THREE.MeshStandardMaterial({ color: CUBE_BODY_COLOR, roughness: 0.7 });
-    const bodies: THREE.Mesh[] = [];
-    for (let x = -1; x <= 1; x++) {
-      for (let y = -1; y <= 1; y++) {
-        for (let z = -1; z <= 1; z++) {
-          if (x === 0 && y === 0 && z === 0) continue;
-          const mesh = new THREE.Mesh(bodyGeometry, bodyMaterial);
-          mesh.position.set(x, y, z);
-          mesh.userData = {
-            cubie: [x, y, z],
-            home: mesh.position.clone(),
-            homeQ: new THREE.Quaternion(),
-          };
-          bodies.push(mesh);
-          group.add(mesh);
-        }
-      }
-    }
-    const stickerGeometry = roundedSquare(0.86, 0.13);
-    const stickers = STICKERS.map((s) => {
-      const material = new THREE.MeshStandardMaterial({ roughness: 0.45 });
-      const mesh = new THREE.Mesh(stickerGeometry, material);
-      const n = new THREE.Vector3(...s.normal);
-      mesh.position.set(...s.cubie).addScaledVector(n, 0.488);
-      mesh.quaternion.setFromUnitVectors(Z, n);
-      mesh.userData = {
-        sticker: s.index,
-        cubie: s.cubie,
-        home: mesh.position.clone(),
-        homeQ: mesh.quaternion.clone(),
-      };
-      group.add(mesh);
-      return mesh;
-    });
-    return { group, bodies, stickers, bodyGeometry, bodyMaterial, stickerGeometry };
-  }, []);
+  // Build the cube once: 26 plastic bodies and 54 stickers, each with a home transform.
+  const cube = useMemo(() => buildCube(), []);
 
   useEffect(
     () => () => {
       cube.bodyGeometry.dispose();
       cube.bodyMaterial.dispose();
+      cube.edgeGeometry.dispose();
+      cube.edgeMaterial.dispose();
       cube.stickerGeometry.dispose();
-      for (const s of cube.stickers) (s.material as THREE.Material).dispose();
+      cube.outlineGeometry.dispose();
+      cube.markGeometry.dispose();
+      cube.bars.geometry.dispose();
+      (cube.bars.material as THREE.Material).dispose();
+      for (const s of cube.stickers) {
+        (s.material as THREE.Material).dispose();
+        ((s.children[0] as THREE.Mesh).material as THREE.Material).dispose();
+      }
     },
     [cube],
   );
+
+  // One picture per kind of mark, made when first needed.
+  const markTextures = useMemo(() => new Map<string, THREE.CanvasTexture>(), []);
+  useEffect(() => () => markTextures.forEach((tx) => tx.dispose()), [markTextures]);
+  const textureFor = useMemo(
+    () => (mark: Mark) => markTextureFrom(markTextures, mark),
+    [markTextures],
+  );
+
+  // The look: what the plastic, the stickers, and the edges are made of.
+  useEffect(() => {
+    applyLook(cube, look);
+    invalidate();
+  }, [cube, look, invalidate]);
 
   const displayed = useRef<CubeState>(store.getState().state);
   /** Holds the cube and its arrows, so Inspect mode can spin them together. */
@@ -439,17 +952,10 @@ function CubeScene({
 
   const recolor = useMemo(
     () => () => {
-      const color = new THREE.Color();
-      for (const mesh of cube.stickers) {
-        const { sticker, cubie } = mesh.userData as { sticker: number; cubie: Vec3 };
-        const face = colorAt(displayed.current, sticker);
-        color.set(profile.displayColors[profile.scheme[face]]);
-        if (highlighted && !highlighted(cubie)) color.multiplyScalar(DIM);
-        mesh.material.color.copy(color);
-      }
+      paint(cube, displayed.current, profile, highlighted, marks, look, textureFor);
       invalidate();
     },
-    [cube, profile, highlighted, invalidate],
+    [cube, profile, highlighted, invalidate, marks, textureFor, look],
   );
   useEffect(recolor, [recolor]);
 
@@ -487,6 +993,7 @@ function CubeScene({
         const v = new THREE.Vector3(...point).project(camera);
         return { x: ((v.x + 1) / 2) * rect.width, y: ((1 - v.y) / 2) * rect.height };
       },
+      shown: () => displayed.current,
       rotateView: (dx, dy) => {
         const length = Math.hypot(dx, dy);
         if (length === 0 || !view.current) return;
@@ -515,6 +1022,12 @@ function CubeScene({
     camera.lookAt(0, -0.45, 0);
     invalidate();
   }, [camera, invalidate]);
+
+  const bands = useMemo(() => new Float32Array(BAND_COUNT), []);
+  useFrame(({ clock }) => {
+    if (look !== "uv") return;
+    if (animateUv(cube, bands, camera.quaternion, clock.getElapsedTime())) invalidate();
+  });
 
   useFrame((_, delta) => {
     if (glow.current)
@@ -590,6 +1103,7 @@ function CubeScene({
       <ambientLight intensity={1.4} />
       <directionalLight position={[3, 6, 5]} intensity={1.6} />
       <directionalLight position={[-4, -2, -3]} intensity={0.5} />
+      <primitive object={cube.bars} />
       <group ref={view}>
         <primitive object={cube.group} />
         {highlightMove && <LayerGlow ref={glow} move={highlightMove} color={tokens.accent} />}

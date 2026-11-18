@@ -4,6 +4,7 @@ import {
   asSeen,
   faceletString,
   normalizeOrientation,
+  ORIENTATIONS,
   parseAlg,
   solvedState,
 } from "@solvepath/cube-core";
@@ -28,15 +29,16 @@ test("scans a cube from the camera, in a worker, and gets it right", async ({ pa
   await expect(result).toHaveAttribute("data-ok", "true");
   await expect(page.getByTestId("scan-progress").getByRole("img")).toHaveCount(6);
   expect(await page.getByTestId("scan-view").getAttribute("data-step")).toBe("done");
-  // The scan is the real cube, in the hold it was scanned in (turned over and around).
+  // "Six sides" asks for each side by color, so the cube ends in whatever hold that makes.
+  // The scan must be the real cube in one of those holds...
   const real = applyMoves(solvedState(), parseAlg(FAKE_CAMERA_CUBE));
-  // The raw scan names stickers by where their centers were held ("the top is U")...
-  await expect(result).toHaveAttribute("data-facelets", faceletString(asSeen(real)));
-  // ...and with the scanned colors put back, it's exactly the real cube.
-  await expect(page.getByTestId("scan-confirm")).toHaveAttribute(
-    "data-real-cube",
-    faceletString(real),
+  const realCube = (await page.getByTestId("scan-confirm").getAttribute("data-real-cube"))!;
+  const held = ORIENTATIONS.map((o) => applyMoves(real, o.rotation)).find(
+    (s) => faceletString(s) === realCube,
   );
+  expect(held).toBeDefined();
+  // ...and the raw scan names stickers by where their centers were held ("the top is U").
+  await expect(result).toHaveAttribute("data-facelets", faceletString(asSeen(held!)));
 
   // Confirm the cube, then go straight to Solve with it loaded, and follow it to solved.
   const confirm = page.getByTestId("scan-confirm");

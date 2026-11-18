@@ -53,6 +53,40 @@ You can still make moves while inspecting, with the keys or the buttons. Swipes 
 
 Press **Inspect** again (or **Esc**) to go back. The cube glides back to the normal view.
 
+## Marking pieces {#feature.marks}
+
+Marks help you watch where pieces go. Press **Mark pieces** under the cube, then tap a piece. A colored mark goes on it and stays on it as it moves, through every turn, until you take it off.
+
+- **Mark:** a **whole piece** (all of its stickers), **one sticker**, or **a side** (the nine stickers on that side right now; they'll split up as you turn).
+- **Color:** pink, teal, purple, or black.
+- **Pattern:** a ring around the sticker, stripes, or a dot in the middle.
+
+Tap a marked piece again (with the same color and pattern) to take its mark off, or press **Take off all marks**. While **Mark pieces** is on, swiping doesn't turn the cube, so you can't turn it by accident. Turn it with the buttons or keys, or press **Mark pieces** again to go back to swiping. You can mark the hidden sides too: press [Inspect](#feature.inspect), spin the cube around, and tap.
+
+Your marks are saved on this device. They show on every cube in the app, on the same pieces, even after you close the page.
+
+## How the cube looks {#settings.cube.look}
+
+Pick a **Look** under the cube:
+
+- **Classic:** black plastic, like most cubes.
+- **White plastic:** like a cube with a white body.
+- **No plastic:** just the stickers, floating. You can see right through the middle.
+- **Glass:** a clear cube, so you can see the stickers on the far sides.
+- **Wireframe:** just the outlines of the pieces and stickers.
+- **UV glow:** a dark cube with glowing stickers and colored bars around it. It can [move to music](#cube.sound).
+
+Your choice is saved on this device and used for every cube in the app.
+
+## Moving to music {#cube.sound}
+
+With the **UV glow** look, the cube pulses and the bars around it jump along to music. Pick where the sound comes from:
+
+- **Use the microphone:** it hears music playing in the room.
+- **Use sound from a tab or this computer:** for music already playing on this device. Your browser asks what to share. Pick the tab with your music and turn on sharing its sound (or pick your whole screen and share its sound). This works in Chrome and Edge on a computer. iPhones and iPads can't share sound this way, so use the microphone there.
+
+Before you press one of these buttons, nothing listens. The sound is only measured, inside your device, to move the cube. It is never recorded, saved, or sent anywhere. Press **Stop listening** to stop. It also stops when you pick another look or leave the page. See [Privacy](#privacy.microphone).
+
 ## Trying moves {#cube.tryMoves}
 
 Type some moves in the box, like `R U R' U'`, then press **Do them**. To learn what the letters mean, see [Moves and notation](#glossary.notation).

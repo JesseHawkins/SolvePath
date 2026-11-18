@@ -94,3 +94,28 @@ export function themeStylesheet(): string {
 export function isThemeId(value: unknown): value is ThemeId {
   return typeof value === "string" && (THEME_IDS as readonly string[]).includes(value);
 }
+
+/**
+ * Colors drawn on the 3D cube itself, the same in every theme (the cube is
+ * a real object, not part of the page). The sticker colors come from the
+ * cube's color profile; these are everything else.
+ */
+export const CUBE_DRAWING = {
+  /** Mark colors: bright, and far from every usual sticker color. */
+  marks: {
+    pink: "#ff3fb4",
+    teal: "#00d1c1",
+    violet: "#9a6bff",
+    black: "#111111",
+  },
+  /** The dark edge around a mark, so it shows on any sticker. */
+  markEdge: "#000000",
+  /** The light edge around a black mark. */
+  markEdgeLight: "#ffffff",
+  whiteCore: "#ecebe6",
+  glass: "#cfe6ff",
+  glassEdge: "#ffffff",
+  wire: "#9aa6b8",
+  uvBody: "#06060a",
+  uvEdge: "#7a3cff",
+} as const;

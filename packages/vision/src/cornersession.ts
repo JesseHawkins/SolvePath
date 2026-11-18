@@ -105,6 +105,12 @@ export interface CornerSessionOptions {
   mode?: CaptureMode;
   /** For testing: always ask for one extra face picture, even when sure. */
   alwaysAskExtra?: boolean;
+  /**
+   * "faces" starts with the six faces straight on (the "Six sides" choice): the
+   * same steps as the switch for low light, asking for each side by its usual
+   * color. Needs knownColors. The default starts with two corners.
+   */
+  start?: "corners" | "faces";
 }
 
 /** Lined up: the corner points are this close to the guide's (share of an edge). */
@@ -133,7 +139,8 @@ const GAIN_SPEED = 0.1;
  */
 const DARK_BRIGHTEST = 0.8;
 /** The order to ask for faces in low light: the four sides, then top and bottom. */
-const FACE_ORDER: readonly Face[] = ["F", "R", "B", "L", "U", "D"];
+/** The order "Six sides" (and low light) asks for the faces in. */
+export const FACE_ORDER: readonly Face[] = ["F", "R", "B", "L", "U", "D"];
 
 /** True if a face read from a corner picture got too little light to read well. */
 export function tooDark(face: readonly (Lab | null)[]): boolean {
@@ -251,6 +258,14 @@ export class CornerScanSession {
   constructor(options: CornerSessionOptions) {
     this.options = options;
     this.gate = new CaptureGate(options.mode ?? "auto");
+    if (options.start === "faces") {
+      if (!options.knownColors) throw new Error("Six sides needs the usual colors.");
+      // No corner picture to learn the hold from: ask for each side by its usual color.
+      this.allColors = { ...DEFAULT_PROFILE.scheme };
+      this.step = "faces";
+      this.faceQueue = [...FACE_ORDER];
+      this.askNextFace();
+    }
   }
 
   get mode(): CaptureMode {

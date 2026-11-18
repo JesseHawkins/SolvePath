@@ -66,6 +66,57 @@ export const en = {
       "This browser can't draw 3D right now. Try turning on hardware acceleration, or use a different browser.",
     inspect: "Inspect",
     inspectHint: "Drag to look around.",
+    marks: {
+      button: "Mark pieces",
+      hint: "Tap a piece to mark it. Tap it again to take the mark off. Marks stay on the piece as it moves, until you take them off.",
+      what: "Mark:",
+      target: {
+        piece: "Whole piece",
+        sticker: "One sticker",
+        side: "A side",
+      },
+      color: "Color:",
+      colors: {
+        pink: "Pink",
+        teal: "Teal",
+        violet: "Purple",
+        black: "Black",
+      },
+      pattern: "Pattern:",
+      patterns: {
+        ring: "Ring",
+        stripes: "Stripes",
+        dot: "Dot",
+      },
+      clear: "Take off all marks",
+    },
+    look: {
+      label: "Look:",
+      standard: "Classic (black plastic)",
+      "white-core": "White plastic",
+      "no-core": "No plastic (just stickers)",
+      glass: "Glass",
+      wireframe: "Wireframe",
+      uv: "UV glow (moves to music)",
+    },
+    sound: {
+      title: "Make it move to music",
+      mic: "Use the microphone",
+      shared: "Use sound from a tab or this computer",
+      stop: "Stop listening",
+      off: "Not listening. The cube glows on its own.",
+      on: {
+        mic: "Listening with the microphone. The sound stays on this device.",
+        shared: "Listening to the shared sound. The sound stays on this device.",
+      },
+      problem: {
+        denied:
+          "We couldn't listen. You can allow it in your browser's settings, or try the other way.",
+        "no-sound":
+          "No sound was shared. Try again, pick the tab with your music, and turn on sharing its sound (or share your whole screen with its sound).",
+        unsupported: "This browser can't do that one. Try the microphone instead.",
+      },
+    },
     solved: "Solved!",
     notSolved: "Not solved yet",
     moveCount_one: "{{count}} move",
@@ -345,6 +396,8 @@ export const en = {
     cp: { adjacent: "Headlights", diagonal: "Diagonal" },
   },
   solve: {
+    marked:
+      "The pieces this step works on are marked with colored rings, so you can watch them move.",
     heading: "Solve",
     intro:
       "Mix up the cube, or use the cube you scanned. Pick a way to solve it, then follow along one move at a time.",

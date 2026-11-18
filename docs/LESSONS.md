@@ -169,6 +169,11 @@ A candid log, updated at the end of every milestone. It's the raw material for t
 
 - **Names are not colors.** A scan's state names stickers by where centers were held; the colors travel separately. Passing only the names between pages lost the colors, and every test passed because the test cube was always held the usual way. Test hand-offs with the cube held some other way, and compare real colors.
 
+- **Save the cube as moves, not stickers.** Keeping the Solve cube as "moves from solved" made remembering it easy and kept Rule 3: a saved cube can only ever be one that legal moves make.
+- **Two ways to do one thing drift apart.** "Six sides" and the low-light switch were two different flows. Starting the same session in a different step made them one, and halved what to test.
+- **Marks belong to stickers, not places.** A state already says which sticker sits where, so a mark keyed by the sticker's own number follows the piece for free, through turns, jumps, reloads, and other pages.
+- **Wait for the page, not the clock.** A test pressed arrow keys before the plan showed up and only passed by luck of timing. Wait for the thing the keys act on.
+
 **Do differently next time**
 
 - Look for the source's setups and pictures first.
