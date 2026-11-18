@@ -126,23 +126,19 @@ const SAME_FACE = 0.05;
 const GAIN_SPEED = 0.1;
 /**
  * A face in a corner picture is too dark when even its brightest sticker is
- * below this, and its stickers show little color. Measured on the owner's
- * scans: lit by just the screen, a corner's top face reached 0.64 to 0.73
- * with color strength 0.07 to 0.09; every face in good or side light
+ * below this. Measured on the owner's scans: the top face of a corner lit
+ * mostly from the front (a screen, a window) reached only 0.64 to 0.73, and
+ * its colors were wrong as well as dark; every face of the good scans
  * reached at least 0.86.
  */
 const DARK_BRIGHTEST = 0.8;
-const DARK_COLOR = 0.1;
 /** The order to ask for faces in low light: the four sides, then top and bottom. */
 const FACE_ORDER: readonly Face[] = ["F", "R", "B", "L", "U", "D"];
 
 /** True if a face read from a corner picture got too little light to read well. */
 export function tooDark(face: readonly (Lab | null)[]): boolean {
   const seen = face.filter((c): c is Lab => c !== null);
-  if (seen.length === 0) return true;
-  const brightest = Math.max(...seen.map((c) => c[0]));
-  const strength = [...seen.map((c) => Math.hypot(c[1], c[2]))].sort((a, b) => a - b);
-  return brightest < DARK_BRIGHTEST && strength[Math.floor(strength.length / 2)]! < DARK_COLOR;
+  return seen.length === 0 || Math.max(...seen.map((c) => c[0])) < DARK_BRIGHTEST;
 }
 
 /** One frame's reading of a corner view. */
