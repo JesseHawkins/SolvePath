@@ -64,10 +64,15 @@ export type TwoCornerResult =
       cost: number;
       /** Cost of the best different answer. */
       runnerUp: number;
-      /** True if the best answer isn't clearly better than the next one. */
+      /**
+       * True if we're not sure: the best answer isn't clearly better than the
+       * next one, or some stickers fit no color well (a finger, a shadow).
+       */
       unsure: boolean;
       /** If unsure: the face to show in one more picture. */
       askFace: Face | null;
+      /** Positions (0..53) given a color clearly farther away than another one. */
+      doubtful: number[];
       faceColors: Record<Face, Lab>;
       mirrored: boolean;
     }
@@ -75,6 +80,13 @@ export type TwoCornerResult =
 
 /** How much better the best answer must be to count as sure. */
 export const SURE_MARGIN = 10;
+/**
+ * A sticker is doubtful when the color it was given is this much farther
+ * away than its nearest color. Measured on the owner's scans: a good scan's
+ * stickers are at most 0.02 farther, a scan with fingers and glare had ten
+ * at 0.05 to 0.30.
+ */
+export const DOUBT_MARGIN = 0.04;
 
 const NOISE = 0.03;
 const CAP = 16;
@@ -197,6 +209,9 @@ interface Answer {
   state: CubeState;
   cubie: CubieState;
   groupOfFace: number[];
+  centers: Lab[];
+  /** The readings placed on the cube. */
+  all: (Lab | null)[];
   mirrored: boolean;
   possible: boolean;
 }
@@ -204,38 +219,40 @@ interface Answer {
 export function assembleTwoCorners(input: TwoCornerInput): TwoCornerResult {
   const mirrorOptions = input.mirrored === "unknown" ? [false, true] : [input.mirrored];
   const answers: Answer[] = [];
-  let groups: Lab[] | null = null;
 
   for (const mirrored of mirrorOptions) {
+    // The colors are the same set whichever way the second picture is turned,
+    // so the groups only depend on the flip setting.
+    let centers: Lab[] | null = null;
     for (const view of SECOND_VIEWS) {
       const all = placeSamples(input, mirrored, view);
       addExtras(all, input.extras ?? [], mirrored);
-      // Sort the non-center stickers into 6 groups of 8. The colors are the same set
-      // whichever way we place them, so this only needs doing once per flip setting.
-      if (!groups || mirrorOptions.length > 1 || (input.extras?.length ?? 0) > 0) {
+      if (!centers) {
+        // Sort the non-center stickers into 6 groups of 8 (fewer if some couldn't be read).
         const samples = all.map((c, i) => (IS_CENTER.has(i) ? null : c));
-        const seen = samples.filter((s) => s !== null).length;
+        const seen = samples.filter((c) => c !== null).length;
         const sizes = [8, 8, 8, 8, 8, 8];
         for (let g = 0, extra = 48 - seen; extra > 0; g = (g + 1) % 6, extra--) sizes[g]!--;
-        groups = balancedClusters({ samples, fixed: [], sizes }).centers;
+        centers = balancedClusters({ samples, fixed: [], sizes }).centers;
       }
-      const centers = groups;
+      const groups = centers;
+      const placed = all;
       // Match the six centers to the six groups, all at once.
       const table = CENTERS.map((pos) =>
-        centers.map((g) => {
-          const c = all[pos];
+        groups.map((g) => {
+          const c = placed[pos];
           return c ? colorDistance(c, g) : 0;
         }),
       );
       const groupOfFace = assign(table);
       const centerCost = CENTERS.reduce(
-        (sum, pos, f) => sum + fitCost(all[pos] ?? null, centers[groupOfFace[f]!]!),
+        (sum, pos, f) => sum + fitCost(placed[pos] ?? null, groups[groupOfFace[f]!]!),
         0,
       );
-      const costs = all.map((c, pos) =>
+      const costs = placed.map((c, pos) =>
         IS_CENTER.has(pos)
           ? FACES.map(() => 0)
-          : FACES.map((_, f) => fitCost(c, centers[groupOfFace[f]!]!)),
+          : FACES.map((_, f) => fitCost(c, groups[groupOfFace[f]!]!)),
       );
       const fit = bestValidCube(costs);
       let possible = true;
@@ -243,7 +260,7 @@ export function assembleTwoCorners(input: TwoCornerInput): TwoCornerResult {
         // Name the groups with the usual colors (best match overall), then check the centers
         // sit the way a real cube's do. A flipped picture gives a mirror-image arrangement.
         const known = input.knownColors;
-        const naming = assign(centers.map((g) => FACES.map((f) => colorDistance(g, known[f]))));
+        const naming = assign(groups.map((g) => FACES.map((f) => colorDistance(g, known[f]))));
         const centerColor = {} as Record<Face, Face>;
         FACES.forEach((f, i) => (centerColor[f] = FACES[naming[groupOfFace[i]!]!]!));
         possible = centersPossible(centerColor);
@@ -253,6 +270,8 @@ export function assembleTwoCorners(input: TwoCornerInput): TwoCornerResult {
         state: stickersFromCubie(fit.cubie),
         cubie: fit.cubie,
         groupOfFace,
+        centers: groups,
+        all: placed,
         mirrored,
         possible,
       });
@@ -263,32 +282,49 @@ export function assembleTwoCorners(input: TwoCornerInput): TwoCornerResult {
   const allowed = answers.some((a) => a.possible) ? answers.filter((a) => a.possible) : answers;
   allowed.sort((a, b) => a.cost - b.cost);
   const best = allowed[0];
-  if (!best || !groups) return { ok: false, reason: "impossible-colors" };
+  if (!best) return { ok: false, reason: "impossible-colors" };
   const other = allowed.find((a) => a.state.some((v, i) => v !== best.state[i]));
   const runnerUp = other?.cost ?? Infinity;
-  const unsure = runnerUp - best.cost < SURE_MARGIN;
 
-  // Which face to show again: the one where the two best answers disagree most.
+  const faceColors = {} as Record<Face, Lab>;
+  FACES.forEach((f, i) => (faceColors[f] = best.centers[best.groupOfFace[i]!]!));
+  // Doubtful stickers: the cube's rules gave them a color clearly farther away than
+  // another one (the colors and the cube disagree: a finger, a shadow, bad light).
+  const labels = facelets(best.state);
+  const doubtful = best.all.flatMap((c, pos) => {
+    if (IS_CENTER.has(pos) || !c) return [];
+    const given = colorDistance(c, faceColors[labels[pos]!]);
+    const nearest = Math.min(...FACES.map((f) => colorDistance(c, faceColors[f])));
+    return given - nearest > DOUBT_MARGIN ? [pos] : [];
+  });
+  const close = runnerUp - best.cost < SURE_MARGIN;
+  const unsure = close || doubtful.length > 0;
+
+  // Which face to show again: where the two best answers disagree most, or else
+  // the one with the most doubtful stickers. Never one we already asked for.
+  const asked = new Set(input.extras?.map((e) => e.face));
+  const score = (f: Face) => {
+    const base = FACES.indexOf(f) * 9;
+    let n = doubtful.filter((p) => p >= base && p < base + 9).length;
+    if (close && other) {
+      const b = facelets(other.state);
+      for (let i = 0; i < 9; i++) if (labels[base + i] !== b[base + i]) n += 10;
+    }
+    return n;
+  };
   let askFace: Face | null = null;
-  if (unsure && other) {
-    const a = facelets(best.state);
-    const b = facelets(other.state);
-    const asked = new Set(input.extras?.map((e) => e.face));
+  if (unsure) {
     let most = 0;
     for (const f of FACES) {
       if (asked.has(f)) continue;
-      const base = FACES.indexOf(f) * 9;
-      let differ = 0;
-      for (let i = 0; i < 9; i++) if (a[base + i] !== b[base + i]) differ++;
-      if (differ > most) {
-        most = differ;
+      const n = score(f);
+      if (n > most) {
+        most = n;
         askFace = f;
       }
     }
   }
 
-  const faceColors = {} as Record<Face, Lab>;
-  FACES.forEach((f, i) => (faceColors[f] = groups[best.groupOfFace[i]!]!));
   return {
     ok: true,
     state: best.state,
@@ -297,7 +333,23 @@ export function assembleTwoCorners(input: TwoCornerInput): TwoCornerResult {
     runnerUp,
     unsure,
     askFace,
+    doubtful,
     faceColors,
     mirrored: best.mirrored,
   };
+}
+
+/**
+ * The face to show in an extra picture when testing (always asking for one):
+ * the one whose readings fit their colors worst.
+ */
+export function worstFace(
+  result: Extract<TwoCornerResult, { ok: true }>,
+  asked: readonly Face[],
+): Face {
+  const counts = FACES.map((f) => {
+    const base = FACES.indexOf(f) * 9;
+    return asked.includes(f) ? -1 : result.doubtful.filter((p) => p >= base && p < base + 9).length;
+  });
+  return FACES[counts.indexOf(Math.max(...counts))]!;
 }

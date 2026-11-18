@@ -89,6 +89,11 @@ const api = {
     return session?.requestCapture() ?? cornerSession?.requestCapture() ?? false;
   },
 
+  /** The last two-corner scan's measured numbers, as JSON text (no pictures). */
+  cornerScanData(): string | null {
+    return cornerSession ? JSON.stringify(cornerSession.data()) : null;
+  },
+
   /** `time` is when the frame was taken, in milliseconds. */
   cornerFrame(bitmap: ImageBitmap, time: number): CornerWorkerFrame | null {
     const start = performance.now();

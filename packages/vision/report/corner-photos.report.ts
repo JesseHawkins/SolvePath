@@ -1,4 +1,5 @@
 import { execFileSync } from "node:child_process";
+import fs from "node:fs";
 import path from "node:path";
 import { DEFAULT_PROFILE, FACES, facelets, type Face } from "@solvepath/cube-core";
 import { hexToOklab, type Lab } from "../src/color";
@@ -184,6 +185,9 @@ test("two real corner photos give the cube the owner sees", { timeout: 120000 },
   const result = assembleTwoCorners({ corners, mirrored: false });
   expect(result.ok).toBe(true);
   if (!result.ok) return;
+  // Sure, with nothing in doubt: these are good pictures.
+  expect(result.unsure).toBe(false);
+  expect(result.doubtful).toEqual([]);
   const letters = facelets(result.state);
   const faces = [0, 1, 2, 3, 4, 5].map((f) => letters.slice(f * 9, f * 9 + 9));
   // Some naming of the 6 color groups must make every face match one of the owner's, up to a turn.
@@ -207,4 +211,22 @@ test("two real corner photos give the cube the owner sees", { timeout: 120000 },
     }),
   );
   expect(match).toBeDefined();
+});
+
+test("a scan with fingers and washed-out light is not called sure", () => {
+  const file = path.resolve(DIR, "../scans/fingers-and-glare.json");
+  const data = JSON.parse(fs.readFileSync(file, "utf8")) as { normal: string[][] };
+  const [first, second] = data.normal.map((r) => r.map(hexToOklab)) as [Lab[], Lab[]];
+  const result = assembleTwoCorners({
+    corners: [
+      { normal: first, flipped: first },
+      { normal: second, flipped: second },
+    ],
+    mirrored: false,
+  });
+  expect(result.ok).toBe(true);
+  if (!result.ok) return;
+  expect(result.unsure).toBe(true);
+  expect(result.doubtful.length).toBeGreaterThan(4);
+  expect(result.askFace).not.toBeNull();
 });

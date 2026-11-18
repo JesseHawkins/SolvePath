@@ -24,6 +24,8 @@ export const SETTINGS_KEYS = [
   "settings.cube.arrows",
   "settings.scan.capture-mode",
   "settings.scan.method",
+  "settings.scan.always-extra",
+  "scan.data",
   "scan.corners",
   "settings.scan.flip",
   "settings.scan.mirror-preview",

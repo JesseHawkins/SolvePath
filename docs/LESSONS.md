@@ -137,6 +137,10 @@ A candid log, updated at the end of every milestone. It's the raw material for t
 - **A corner view looks the same after a third of a turn.** Any of three namings of the faces fits. That's harmless (the second picture's three possible turns cover it), but a check that compares points one by one must allow for it.
 - **Label points the same way everywhere.** The upside-down corner first used the guide turned half a turn with its old point names, so it read faces in the wrong places. A hand-labeled test passed anyway. One helper (`upsideDown`) now does the turn and the renaming, for the finder and the tests.
 
+- **"Sure" needs two checks.** Beating the runner-up isn't enough: when the colors are bad, every answer is bad, and the best can still win clearly. Also check that the colors fit the answer: a sticker given a color clearly farther away than another one means the colors and the cube disagree.
+- **Washed-out pictures can't be fixed afterward.** When the camera maxes out, pale yellow, white, and salmon look the same. Ask for better light or another picture instead of trying to correct the colors.
+- **Read the data before changing code.** Scan Lab's swatches carry the measured colors, which was enough to replay a bad scan exactly. Two "obvious" fixes (leaving out odd stickers, evening out each side) looked right and made things worse on real data.
+
 **Do differently next time**
 
 - Test with the real camera and real cube as early as possible, even roughly. A few photos would have changed the scan design before the synthetic camera was built.

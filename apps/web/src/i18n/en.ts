@@ -196,6 +196,15 @@ export const en = {
     face: { side: "Side", top: "Top", bottom: "Bottom" },
     result: "What we read",
     sure: "We're sure about this one.",
+    doubtful:
+      "The squares with a dashed outline didn't fit their color well. A finger, a shadow, or too much light can do that.",
+    alwaysExtra: "For testing: always ask for one more side",
+    data: {
+      title: "Scan data",
+      help: "The colors this scan measured, as numbers (no pictures). If a scan comes out wrong, copy this and share it, so we can replay the exact scan and fix it.",
+      copy: "Copy scan data",
+      copied: "Copied!",
+    },
     notSure: "We're not sure. Try scanning again in better light.",
     failed: "We couldn't read a real cube from that scan.",
     netLabel: "The scanned cube, laid flat",
