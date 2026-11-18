@@ -4,7 +4,7 @@ Working notes for anyone (human or AI) building SolvePath. Keep this file curren
 
 ## Current milestone
 
-**M2 (vision spike): built, waiting for the owner.** After the first real-camera test, the default scan is now **two corners** (PLAN.md 5.5). The owner tests it in Scan Lab with their webcam and cube. Then we decide go/no-go on the fallbacks (PLAN.md 5.12) together. Do not start M3 until the owner confirms.
+**M2 (vision spike): done (2026-11-17). Next: M3 (solvers and patterns), waiting for the owner's go-ahead.** The scan is two corners by default, switching to six sides straight on when a corner is too dark (PLAN.md 5.5). Go/no-go: go, no fallbacks (PLAN.md 5.12). Follow-ups for M4 are in PLAN.md 12.3. Do not start M3 until the owner says so.
 
 Milestone plan: `docs/PLAN.md` Section 12. **Queued owner requests: `docs/PLAN.md` 12.3. Check it at the start of every build.** Changelogs: `docs/milestones/`. Lessons: `docs/LESSONS.md`.
 

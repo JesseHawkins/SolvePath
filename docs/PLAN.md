@@ -412,6 +412,8 @@ Decided at the end of M2 with data, not guesses:
 2. Lazy-load OpenCV.js (Apache-2.0, several MB, only on the scan screen) for contour-based detection.
 3. One-face-at-a-time scan with on-screen prompts as a permanent alternative mode.
 
+**Decided at the end of M2 (2026-11-17): go, no fallbacks.** Real scans matched in good light, a too-dark corner switches to one side at a time (fallback 3, built), and bad conditions say "not sure". See `docs/milestones/M02.md`.
+
 ---
 
 ## 6. Solver design
@@ -676,9 +678,14 @@ Tests pass, build works, `docs/milestones/MXX.md` changelog, `docs/LESSONS.md` u
 
 Small requests from the owner that wait for a later build. Do each one in the build named, then move it to that milestone's changelog. Done so far: the highlight glow (M2).
 
-| Asked            | Request | Do in |
-| ---------------- | ------- | ----- |
-| (none right now) |         |       |
+| Asked      | Request                                                                                                                                                           | Do in |
+| ---------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----- |
+| 2026-11-17 | Scan speed on the iPhone 14 Pro: measure "ms per picture". The Pixel Pro took 62 ms and the owner finds that plenty fast, so only work on speed if it feels slow. | M4    |
+| 2026-11-17 | Other cubes (the Duncan cube, stickered cubes): run real scans and save their Scan data as tests.                                                                 | M4    |
+| 2026-11-17 | "Too much light" coaching: warn when a side is washed out (stickers read as pure white), as the lighting coach.                                                   | M4    |
+| 2026-11-17 | Extra sides: asking for one on a single doubtful sticker may be too eager (the top-light scan was already right). Look again with more scans.                     | M4    |
+| 2026-11-17 | Checking scans: chain "Give me moves" so a family member can check several scans in a row without solving.                                                        | M4    |
+| 2026-11-17 | Recheck the "Six sides" scan method (the side-spin scan) on the real camera; the two-corner scan replaced it as the default.                                      | M4    |
 
 ---
 
