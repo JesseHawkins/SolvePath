@@ -269,7 +269,7 @@ test("side light: unsure from the corners, sure and right after the extra sides"
   expect(facelets(after.state).join("")).toBe(data.confirmed);
 });
 
-test("too little light is noticed only in the screen-lit scan", () => {
+test("too little light is noticed only in the scans with a dim side", () => {
   const scans = path.resolve(DIR, "../scans");
   const facesOf = (r: readonly (Lab | null)[]) => [r.slice(0, 9), r.slice(9, 18), r.slice(18, 27)];
   const dark = (file: string) => {
@@ -283,6 +283,7 @@ test("too little light is noticed only in the screen-lit scan", () => {
     return readings.some((r) => facesOf(r).some((f) => tooDark(f)));
   };
   expect(dark("screen-light-dim.json")).toBe(true);
+  expect(dark("room-light-dim-top.json")).toBe(true);
   expect(dark("side-light-extras.json")).toBe(false);
   expect(dark("fingers-and-glare.json")).toBe(false);
 });
