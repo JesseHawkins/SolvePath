@@ -1,6 +1,6 @@
 /**
  * Makes a fake camera clip for the scan browser test: a synthetic
- * grip-and-spin scan of a known cube, saved as a .y4m video that Chrome can
+ * "Six sides" scan of a known cube (each side by its color, as the app asks), saved as a .y4m video that Chrome can
  * play as if it were a webcam (--use-file-for-fake-video-capture).
  *
  * The cube comes from solved + a scramble (Rule 3), so the test knows the
@@ -10,7 +10,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import { applyMoves, parseAlg, solvedState } from "@solvepath/cube-core";
-import { DEFAULT_SCENE, gripAndSpin, renderScene } from "@solvepath/vision/synthetic";
+import { DEFAULT_SCENE, renderScene, sixSides } from "@solvepath/vision/synthetic";
 
 export const FAKE_CAMERA_SCRAMBLE = "R U R' F2 D L' B U2 R2 F' L D'";
 /**
@@ -23,7 +23,7 @@ export const FAKE_CAMERA_CUBE = `${FAKE_CAMERA_SCRAMBLE} ${FAKE_CAMERA_HOLD}`;
 export const FAKE_CAMERA_FPS = 15;
 const EMPTY_SECONDS = 3;
 /** Bump this when the clip's content changes, so the cached file is rebuilt. */
-const VERSION = 3;
+const VERSION = 4;
 
 export const FAKE_CAMERA_FILE = path.resolve(
   import.meta.dirname,
@@ -74,7 +74,7 @@ export function makeFakeCameraClip(): string {
   if (fs.existsSync(FAKE_CAMERA_FILE)) return FAKE_CAMERA_FILE;
   fs.mkdirSync(path.dirname(FAKE_CAMERA_FILE), { recursive: true });
   const state = applyMoves(solvedState(), parseAlg(FAKE_CAMERA_CUBE));
-  const script = gripAndSpin(state, { seed: 11, fps: FAKE_CAMERA_FPS });
+  const script = sixSides(state, { seed: 11, fps: FAKE_CAMERA_FPS });
   const { width, height } = DEFAULT_SCENE;
   const out = fs.openSync(`${FAKE_CAMERA_FILE}.part`, "w");
   fs.writeSync(out, `YUV4MPEG2 W${width} H${height} F${FAKE_CAMERA_FPS}:1 Ip A1:1 C420jpeg\n`);
@@ -86,7 +86,6 @@ export function makeFakeCameraClip(): string {
   const empty = renderScene({ ...script.frames[0]!.scene, offset: [0, 0, -1000], fingers: false });
   for (let i = 0; i < EMPTY_SECONDS * FAKE_CAMERA_FPS; i++) write(empty.data);
   for (const frame of script.frames) write(renderScene(frame.scene).data);
-  // Hold the last side a while longer, so the loop doesn't restart mid-capture.
   fs.closeSync(out);
   fs.renameSync(`${FAKE_CAMERA_FILE}.part`, FAKE_CAMERA_FILE);
   return FAKE_CAMERA_FILE;

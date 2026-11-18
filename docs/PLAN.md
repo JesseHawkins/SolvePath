@@ -681,7 +681,7 @@ Tests pass, build works, `docs/milestones/MXX.md` changelog, `docs/LESSONS.md` u
 
 ### 12.3 Owner requests queued for later
 
-Small requests from the owner that wait for a later build. Do each one in the build named, then move it to that milestone's changelog. Done so far: the highlight glow (M2).
+Small requests from the owner that wait for a later build. Do each one in the build named, then move it to that milestone's changelog. Done so far: the highlight glow (M2); remembered Solve cube, one six-sides scan, piece marks, and cube looks (M3).
 
 | Asked      | Request                                                                                                                                                           | Do in |
 | ---------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----- |
@@ -690,7 +690,9 @@ Small requests from the owner that wait for a later build. Do each one in the bu
 | 2026-11-17 | "Too much light" coaching: warn when a side is washed out (stickers read as pure white), as the lighting coach.                                                   | M4    |
 | 2026-11-17 | Extra sides: asking for one on a single doubtful sticker may be too eager (the top-light scan was already right). Look again with more scans.                     | M4    |
 | 2026-11-17 | Checking scans: chain "Give me moves" so a family member can check several scans in a row without solving.                                                        | M4    |
-| 2026-11-17 | Recheck the "Six sides" scan method (the side-spin scan) on the real camera; the two-corner scan replaced it as the default.                                      | M4    |
+| 2026-11-17 | Recheck the "Six sides" scan (now the same as the low-light flow, one side at a time by color) on the real camera.                                                | M4    |
+| 2026-11-18 | Lessons that point at marks ("watch the pink corner and the teal corner over the next 7 moves"): the mark engine is in (M3), the lesson text uses it.             | M7    |
+| 2026-11-18 | Marks by keyboard: marking is tap-only for now. Add a way to pick a piece with the keys.                                                                          | M7    |
 
 ---
 

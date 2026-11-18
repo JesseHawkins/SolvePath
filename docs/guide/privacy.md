@@ -10,6 +10,14 @@ SolvePath uses your camera only to read the colors on your cube.
 - Each camera picture is looked at once, inside your device, and then thrown away.
 - The camera only turns on when you start a scan, and it turns off when you're done.
 
+## The microphone and shared sound {#privacy.microphone}
+
+The [UV glow look](#cube.sound) can move to music. Only if you press a button, it listens to the microphone, or to sound you choose to share from a tab or your computer.
+
+- Sound is **never recorded, saved, or uploaded**.
+- It's only measured (how loud, low notes and high notes), inside your device, to move the cube.
+- It stops when you press **Stop listening**, pick another look, or leave the page.
+
 ## Your data {#privacy.data}
 
 Without an account, everything stays in this browser on this device. Nothing is sent anywhere.

@@ -1,0 +1,124 @@
+import AxeBuilder from "@axe-core/playwright";
+import { expect, test, type Page } from "@playwright/test";
+import { applyMoves, parseAlg, solvedState } from "@solvepath/cube-core";
+
+async function open(page: Page, path: string) {
+  const errors: string[] = [];
+  page.on("pageerror", (e) => errors.push(e.message));
+  page.on("console", (m) => {
+    if (m.type() === "error" && !m.text().includes("Cross-Origin-Opener-Policy")) {
+      errors.push(m.text());
+    }
+  });
+  await page.goto(path);
+  const cube = page.getByTestId("cube-view");
+  await expect(cube).toHaveAttribute("data-ready", "true");
+  return { cube, errors };
+}
+
+const places = async (cube: ReturnType<Page["getByTestId"]>) =>
+  ((await cube.getAttribute("data-marked")) ?? "")
+    .split(" ")
+    .filter(Boolean)
+    .map(Number)
+    .sort((a, b) => a - b);
+
+test("a tapped piece gets a mark that moves with it and is still there after a reload", async ({
+  page,
+}, testInfo) => {
+  const { cube, errors } = await open(page, "cube");
+  await page.getByRole("button", { name: "Mark pieces" }).click();
+  await expect(cube).toHaveAttribute("data-marking", "true");
+  await page.getByRole("button", { name: "Teal" }).click();
+  // Tap the middle of the cube: that's always some piece.
+  // In the middle of the screen, clear of the page header.
+  await cube.evaluate((el) => el.scrollIntoView({ block: "center" }));
+  const box = (await cube.boundingBox())!;
+  await page.mouse.click(box.x + box.width * 0.5, box.y + box.height * 0.42);
+  await expect(cube).not.toHaveAttribute("data-marked", "");
+  const marked = await places(cube);
+  // A whole piece: an edge or a corner (the cube starts solved, so a sticker's number is its place).
+  expect([2, 3]).toContain(marked.length);
+  // A slip of the finger while marking doesn't turn anything.
+  const facelets = await cube.getAttribute("data-facelets");
+  await page.mouse.move(box.x + box.width * 0.5, box.y + box.height * 0.42);
+  await page.mouse.down();
+  await page.mouse.move(box.x + box.width * 0.7, box.y + box.height * 0.42, { steps: 5 });
+  await page.mouse.up();
+  await expect(cube).toHaveAttribute("data-facelets", facelets!);
+
+  // Turn the whole cube: the mark goes where the piece goes.
+  await page.getByRole("button", { name: "Turn x", exact: true }).click();
+  const turned = applyMoves(solvedState(), parseAlg("x"));
+  const expected = Array.from(turned)
+    .flatMap((id, place) => (marked.includes(id) ? [place] : []))
+    .sort((a, b) => a - b);
+  await expect.poll(() => places(cube)).toEqual(expected);
+  await page.screenshot({ path: testInfo.outputPath("marked.png"), fullPage: true });
+
+  // Reload: this page's cube starts solved again, and the mark is on the same piece.
+  await page.reload();
+  await expect(cube).toHaveAttribute("data-ready", "true");
+  await expect.poll(() => places(cube)).toEqual(marked);
+
+  // Take them all off.
+  await page.getByRole("button", { name: "Mark pieces" }).click();
+  const axe = await new AxeBuilder({ page })
+    .withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"])
+    .analyze();
+  expect(axe.violations).toEqual([]);
+  await page.getByRole("button", { name: "Take off all marks" }).click();
+  await expect(cube).toHaveAttribute("data-marked", "");
+  expect(errors).toEqual([]);
+});
+
+test("every look draws, and the choice is kept", async ({ page }, testInfo) => {
+  const { cube, errors } = await open(page, "cube");
+  await page.getByRole("button", { name: "Scramble" }).click();
+  const look = page.getByLabel("Look:");
+  for (const value of ["white-core", "no-core", "glass", "wireframe", "uv", "standard"]) {
+    await look.selectOption(value);
+    await expect(cube).toHaveAttribute("data-look", value);
+    await page.waitForTimeout(150);
+    await cube.screenshot({ path: testInfo.outputPath(`look-${value}.png`) });
+  }
+  // The UV look offers the sound, and nothing listens until you press a button.
+  await look.selectOption("uv");
+  await expect(page.getByTestId("sound-bar")).toContainText("Not listening");
+  await expect(page.getByRole("button", { name: "Use the microphone" })).toBeVisible();
+  // The site's security headers must allow the microphone and sharing (deploy, Caddyfile).
+  const allowed = await page.evaluate(() => {
+    const policy = (
+      document as Document & { featurePolicy?: { allowsFeature: (f: string) => boolean } }
+    ).featurePolicy;
+    return policy ? ["microphone", "display-capture"].every((f) => policy.allowsFeature(f)) : true;
+  });
+  expect(allowed).toBe(true);
+  await page.reload();
+  await expect(page.getByLabel("Look:")).toHaveValue("uv");
+  await expect(cube).toHaveAttribute("data-look", "uv");
+  const axe = await new AxeBuilder({ page })
+    .withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"])
+    .analyze();
+  expect(axe.violations).toEqual([]);
+  expect(errors).toEqual([]);
+});
+
+test("following a solve marks the pieces each step works on", async ({ page }, testInfo) => {
+  test.setTimeout(60_000);
+  const { cube, errors } = await open(
+    page,
+    "solve?setup=" + encodeURIComponent("R U R' F2 D L' B U2 R2 F' L D' B2 U F'"),
+  );
+  await page.getByLabel("Full CFOP", { exact: true }).check();
+  await page.getByRole("button", { name: "Solve it" }).click();
+  await page
+    .getByRole("navigation", { name: "Steps" })
+    .getByRole("button", { name: /^Pair 1/ })
+    .click();
+  await expect(page.getByTestId("solve-marked")).toBeVisible();
+  // A pair: its corner and its edge (or just one, if the other is already in place).
+  expect([2, 3, 5]).toContain((await places(cube)).length);
+  await page.screenshot({ path: testInfo.outputPath("pair-marked.png"), fullPage: true });
+  expect(errors).toEqual([]);
+});

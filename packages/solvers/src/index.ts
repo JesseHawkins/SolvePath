@@ -10,3 +10,4 @@ export * from "./goals";
 export * from "./progress";
 export * from "./solve";
 export * from "./benchmark";
+export { mergeTurns } from "./tracker";

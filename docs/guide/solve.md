@@ -37,6 +37,14 @@ The **Steps** list shows every part of the solve, like "Cross" or "Pair 2". Tap 
 
 The first step tells you how to hold your cube. Do your moves holding it that way, and the real cube will match the one on the screen.
 
+## Marks on the pieces each step works on {#solve.marks}
+
+While you follow along, the pieces a step works on get colored rings (pink, teal, purple, black), like the corner and edge of a pair, or the two corners a step swaps. The rings stay on those pieces for the whole step, so you can watch how they move. Steps that only flip pieces over (like OLL) don't get rings. You can add your own marks too: see [Marking pieces](#feature.marks).
+
+## Your cube is remembered {#solve.remembered}
+
+The Solve page remembers your cube on this device: after a scan, when you go to Patterns and back, or when you close the page. It also remembers where you are when following along. It only changes when you change it: **Scramble**, **Reset**, typed moves, turning it yourself, or a new scan.
+
 ## How to solve it {#settings.solve.method}
 
 - **Beginner:** layer by layer, the way most people learn first. You build a white cross on top, flip the cube over, then finish the white layer, the middle layer, and the yellow side. It takes more moves, but each step is easy to follow.

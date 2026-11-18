@@ -40,7 +40,7 @@ import {
   useFramePump,
   type CameraStatus,
 } from "../vision/camera";
-import type { CornerWorkerFrame, VisionApi, WorkerFrame } from "../vision/worker";
+import type { CornerWorkerFrame, VisionApi } from "../vision/worker";
 
 const button =
   "min-h-11 rounded-xl bg-raised px-4 font-semibold hover:bg-border disabled:opacity-60";
@@ -89,7 +89,7 @@ export function ScanLab() {
   } = useCamera();
   const vision = useVisionWorker();
   const [scanning, setScanning] = useState(false);
-  const [frame, setFrame] = useState<WorkerFrame | CornerWorkerFrame | null>(null);
+  const [frame, setFrame] = useState<CornerWorkerFrame | null>(null);
   const [faces, setFaces] = useState<{ label: string; colors: Lab[] }[]>([]);
   const [alwaysExtra, setAlwaysExtra] = useState(
     () => localStorage.getItem(ALWAYS_EXTRA_KEY) === "true",
@@ -133,9 +133,12 @@ export function ScanLab() {
       knownColors: KNOWN_COLORS,
       mode,
     };
-    if (method === "corners")
-      await vision.startCornerScan({ ...options, alwaysAskExtra: alwaysExtra });
-    else await vision.startScan(options);
+    // Both ways use the same steps: "Six sides" starts where low light switches to.
+    await vision.startCornerScan(
+      method === "corners"
+        ? { ...options, alwaysAskExtra: alwaysExtra }
+        : { ...options, start: "faces" },
+    );
     setScanning(true);
     // In manual mode, Space presses the Take picture button. Move focus there, so
     // Space doesn't press Start scan again.
@@ -203,26 +206,22 @@ export function ScanLab() {
         return;
       }
       const moved = Comlink.transfer(bitmap, [bitmap]);
-      const report =
-        method === "corners"
-          ? await vision.cornerFrame(moved, performance.now())
-          : await vision.scanFrame(moved, performance.now());
+      const report = await vision.cornerFrame(moved, performance.now());
       if (!report) return;
       setFrame(report);
       setMsAverage((m) => (m === null ? report.ms : m * 0.9 + report.ms * 0.1));
       const colors = report.colors;
       if (report.captured && colors) {
         let shot: { label: string; colors: Lab[] }[];
-        if (report.kind === "faces") {
-          shot = [{ label: t(`scan.face.${report.captured}`), colors }];
-        } else if (colors.length === 27) {
+        if (colors.length === 27) {
           // A corner picture: its three faces.
           shot = [0, 1, 2].map((k) => ({
             label: t("scan.corner.face"),
             colors: colors.slice(k * 9, k * 9 + 9),
           }));
         } else {
-          const label = report.lowLight ? "scan.corner.face" : "scan.corner.extraFace";
+          const label =
+            method === "faces" || report.lowLight ? "scan.corner.face" : "scan.corner.extraFace";
           shot = [{ label: t(label), colors }];
         }
         setFaces((f) => [...f, ...shot]);
@@ -232,7 +231,7 @@ export function ScanLab() {
       if (report.aligned) setNotLined(false);
       if (report.step === "done") {
         setScanning(false);
-        if (report.kind === "corners") setScanData(await vision.cornerScanData());
+        setScanData(await vision.cornerScanData());
       }
     },
     [vision, scanning, calibration.step, deviceId, t, method],
@@ -257,7 +256,7 @@ export function ScanLab() {
     return () => clearTimeout(timer);
   }, [calibration, vision]);
 
-  // Draw the target grid, and the face we found (thin outline).
+  // Draw the guide (a corner's hexagon, or a face's square with its top bar).
   useEffect(() => {
     const canvas = overlay.current;
     const ctx = canvas?.getContext("2d");
@@ -265,56 +264,16 @@ export function ScanLab() {
     canvas.width = frame.width;
     canvas.height = frame.height;
     ctx.clearRect(0, 0, canvas.width, canvas.height);
-    const grid = (draw: () => void) => {
-      for (let k = 0; k <= 3; k++) {
-        ctx.beginPath();
-        ctx.moveTo(-0.5 + k / 3, -0.5);
-        ctx.lineTo(-0.5 + k / 3, 0.5);
-        ctx.moveTo(-0.5, -0.5 + k / 3);
-        ctx.lineTo(0.5, -0.5 + k / 3);
-        draw();
-      }
-    };
     const lit = frame.aligned || frame.state === "countdown" || frame.state === "capturing";
-    if (frame.kind === "corners") {
-      // Center squares in the cube's usual colors, each with its color's letter.
-      const mark = (c: StickerColor): CenterMark => ({
-        color: DEFAULT_PROFILE.displayColors[c],
-        letter: t(`scan.colorLetter.${c}`),
-      });
-      const ask = frame.askColor ? mark(frame.askColor) : null;
-      const top = frame.askTopColor ? mark(frame.askTopColor) : null;
-      const wanted = frame.wantColors?.map(mark) ?? null;
-      drawCornerGuide(ctx, frame, ask, top, wanted, lit, mirrorPreview, tokens);
-      return;
-    }
-    // The target: where to put the cube. A dark line under a light one shows on any background.
-    const tg = frame.target;
-    const size = tg.width;
-    ctx.save();
-    ctx.translate(tg.x + size / 2, tg.y + size / 2);
-    ctx.scale(size, size);
-    grid(() => {
-      ctx.lineWidth = 5 / size;
-      ctx.strokeStyle = "rgba(0,0,0,0.55)";
-      ctx.stroke();
-      ctx.lineWidth = 2.5 / size;
-      ctx.strokeStyle = lit ? tokens.success : "rgba(255,255,255,0.95)";
-      ctx.stroke();
+    // Center squares in the cube's usual colors, each with its color's letter.
+    const mark = (c: StickerColor): CenterMark => ({
+      color: DEFAULT_PROFILE.displayColors[c],
+      letter: t(`scan.colorLetter.${c}`),
     });
-    ctx.restore();
-    if (frame.pose && !lit) {
-      const p = frame.pose;
-      ctx.save();
-      ctx.translate(p.cx, p.cy);
-      ctx.rotate(p.angle);
-      ctx.scale(p.size * p.aspect, p.size);
-      ctx.lineWidth = 1.5 / p.size;
-      ctx.strokeStyle = tokens.warning;
-      ctx.setLineDash([4 / p.size, 4 / p.size]);
-      ctx.strokeRect(-0.5, -0.5, 1, 1);
-      ctx.restore();
-    }
+    const ask = frame.askColor ? mark(frame.askColor) : null;
+    const top = frame.askTopColor ? mark(frame.askTopColor) : null;
+    const wanted = frame.wantColors?.map(mark) ?? null;
+    drawCornerGuide(ctx, frame, ask, top, wanted, lit, mirrorPreview, tokens);
   }, [frame, tokens, mirrorPreview, t]);
 
   const newTarget = async () => {
@@ -338,8 +297,7 @@ export function ScanLab() {
   }, [result, target]);
 
   let hintText: string = t("scan.hint.start");
-  if (frame?.kind === "faces") hintText = t(`scan.hint.${frame.hint}`);
-  else if (frame?.kind === "corners") {
+  if (frame?.kind === "corners") {
     hintText = t(`scan.corner.hint.${frame.hint}`, {
       color: frame.askColor ? t(`scan.color.${frame.askColor}`) : "",
       top: frame.askTopColor ? t(`scan.color.${frame.askTopColor}`) : "",
@@ -488,11 +446,12 @@ export function ScanLab() {
               <GuideLink anchor="scan.grip">{t("scan.progress")}</GuideLink>
             </h2>
             <p className="text-sm text-muted">
-              {frame?.kind === "faces" || (frame === null && method === "faces")
-                ? t("scan.sides", { count: frame?.kind === "faces" ? frame.sides : 0 })
-                : t(`scan.corner.step.${frame?.kind === "corners" ? frame.step : "first"}`, {
-                    count: frame?.kind === "corners" ? frame.facesDone + 1 : 1,
-                  })}
+              {t(
+                `scan.corner.step.${
+                  frame?.kind === "corners" ? frame.step : method === "faces" ? "faces" : "first"
+                }`,
+                { count: frame?.kind === "corners" ? frame.facesDone + 1 : 1 },
+              )}
               {msAverage !== null && <> · {t("scan.speed", { ms: msAverage.toFixed(0) })}</>}
             </p>
             <div className="mt-2 flex flex-wrap gap-2">
