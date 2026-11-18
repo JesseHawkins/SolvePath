@@ -156,6 +156,8 @@ export const en = {
           "Not that corner: it still shows a side from the first picture. Match the letters.",
         "show-face":
           "One more picture: show the side with the {{color}} center straight on, filling the square.",
+        "show-face-top":
+          "Show the side with the {{color}} center straight on, filling the square, with {{top}} at the top.",
         done: "All done!",
         rescan: "We couldn't put the cube together. Let's scan again.",
       },
@@ -163,10 +165,13 @@ export const en = {
         first: "Corner 1 of 2",
         second: "Corner 2 of 2",
         extra: "One more side",
+        faces: "Side {{count}} of 6",
         done: "Both corners done",
       },
       face: "Side",
       extraFace: "Extra side",
+      lowLight:
+        "It's too dark for corner pictures, so let's do one side at a time. Each side you show faces the screen, so it gets more light.",
     },
     color: {
       white: "white",

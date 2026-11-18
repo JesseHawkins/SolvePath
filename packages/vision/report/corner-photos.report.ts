@@ -1,13 +1,28 @@
 import { execFileSync } from "node:child_process";
 import fs from "node:fs";
 import path from "node:path";
-import { DEFAULT_PROFILE, FACES, facelets, type Face } from "@solvepath/cube-core";
+import {
+  applyMoves,
+  CENTER_STICKERS,
+  DEFAULT_PROFILE,
+  FACES,
+  facelets,
+  ORIENTATIONS,
+  solvedState,
+  type Face,
+} from "@solvepath/cube-core";
 import { hexToOklab, type Lab } from "../src/color";
 import { expect, test } from "vitest";
 import { cornerTemplate, fitCorner, sampleCorner, upsideDown, type Point } from "../src/corner";
-import { CornerScanSession } from "../src/cornersession";
+import { nameScannedColors } from "../src/check";
+import { CornerScanSession, EXTRA_SHARE, tooDark } from "../src/cornersession";
 import { toLab } from "../src/image";
-import { assembleTwoCorners, type CornerReading, type ExtraReading } from "../src/twocorner";
+import {
+  assembleTwoCorners,
+  TOP_NEIGHBOR,
+  type CornerReading,
+  type ExtraReading,
+} from "../src/twocorner";
 
 const KNOWN = Object.fromEntries(
   FACES.map((f) => [f, hexToOklab(DEFAULT_PROFILE.displayColors[DEFAULT_PROFILE.scheme[f]])]),
@@ -252,4 +267,125 @@ test("side light: unsure from the corners, sure and right after the extra sides"
   if (!after.ok) return;
   expect(after.unsure).toBe(false);
   expect(facelets(after.state).join("")).toBe(data.confirmed);
+});
+
+test("too little light is noticed only in the screen-lit scan", () => {
+  const scans = path.resolve(DIR, "../scans");
+  const facesOf = (r: readonly (Lab | null)[]) => [r.slice(0, 9), r.slice(9, 18), r.slice(18, 27)];
+  const dark = (file: string) => {
+    const data = JSON.parse(fs.readFileSync(path.join(scans, file), "utf8")) as {
+      corners?: CornerReading[];
+      normal?: string[][];
+    };
+    const readings = data.corners
+      ? data.corners.map((c) => c.normal)
+      : data.normal!.map((r) => r.map(hexToOklab));
+    return readings.some((r) => facesOf(r).some((f) => tooDark(f)));
+  };
+  expect(dark("screen-light-dim.json")).toBe(true);
+  expect(dark("side-light-extras.json")).toBe(false);
+  expect(dark("fingers-and-glare.json")).toBe(false);
+});
+
+test("the owner's good photos are not too dark", () => {
+  for (const name of ["corner-1.jpg", "corner-2.jpg"]) {
+    const reading = read(name).normal;
+    for (let f = 0; f < 3; f++) expect(tooDark(reading.slice(f * 9, f * 9 + 9))).toBe(false);
+  }
+});
+
+/** True if p is inside the polygon. */
+function inside(p: Point, poly: readonly Point[]) {
+  let hit = false;
+  for (let i = 0, j = poly.length - 1; i < poly.length; j = i++) {
+    const a = poly[i]!;
+    const b = poly[j]!;
+    if (a.y > p.y !== b.y > p.y && p.x < ((b.x - a.x) * (p.y - a.y)) / (b.y - a.y) + a.x) {
+      hit = !hit;
+    }
+  }
+  return hit;
+}
+
+/** A camera frame showing one face straight on in the square guide (cube body black). */
+function flatFace(colors: readonly string[]) {
+  const W = 480;
+  const H = 270;
+  const data = new Uint8Array(W * H * 4).fill(128);
+  const side = H * EXTRA_SHARE;
+  const x0 = (W - side) / 2;
+  const y0 = (H - side) / 2;
+  const cell = side / 3;
+  for (let y = 0; y < H; y++) {
+    for (let x = 0; x < W; x++) {
+      const u = (x - x0) / cell;
+      const v = (y - y0) / cell;
+      if (u < 0 || v < 0 || u >= 3 || v >= 3) continue;
+      const at = (y * W + x) * 4;
+      const inner = u % 1 > 0.08 && u % 1 < 0.92 && v % 1 > 0.08 && v % 1 < 0.92;
+      const hex = inner ? colors[Math.floor(v) * 3 + Math.floor(u)]! : "#111111";
+      data[at] = parseInt(hex.slice(1, 3), 16);
+      data[at + 1] = parseInt(hex.slice(3, 5), 16);
+      data[at + 2] = parseInt(hex.slice(5, 7), 16);
+      data[at + 3] = 255;
+    }
+  }
+  return { width: W, height: H, data };
+}
+
+test("too dark: switches to six sides, asks for each by its colors, and gets the cube", () => {
+  // The owner's first corner photo with one side lit only a little, as with just a screen.
+  const frame = onGuide("corner-1.jpg");
+  const guide = cornerTemplate(frame.width, frame.height);
+  const dim = [0, 3, 4, 5].map((i) => guide[i]!);
+  for (let y = 0; y < frame.height; y++) {
+    for (let x = 0; x < frame.width; x++) {
+      if (!inside({ x, y }, dim)) continue;
+      const at = (y * frame.width + x) * 4;
+      for (let k = 0; k < 3; k++) frame.data[at + k] = Math.round(frame.data[at + k]! * 0.55);
+    }
+  }
+  const session = new CornerScanSession({ mirrored: false, knownColors: KNOWN });
+  for (let i = 0; i < 25 && session.step === "first"; i++) session.frame(toLab(frame), i * 100);
+  expect(session.step).toBe("faces");
+  expect(session.lowLight).toBe(true);
+
+  // A cube with the centers the session expects: find the hold from the first two it asks for.
+  const scheme = DEFAULT_PROFILE.scheme;
+  const hold = ORIENTATIONS.find((o) => {
+    const held = applyMoves(solvedState(), o.rotation);
+    const color = (f: Face) => scheme[FACES[Math.floor(held[CENTER_STICKERS[f]]! / 9)]!];
+    return color(session.askFace!) === session.askColor && color("U") === session.askTopColor;
+  })!;
+  const cube = applyMoves(applyMoves(solvedState(), hold.rotation), [
+    { family: "R", amount: 1 },
+    { family: "U", amount: 3 },
+    { family: "F", amount: 2 },
+    { family: "L", amount: 1 },
+    { family: "D", amount: 3 },
+  ]);
+  const truth = facelets(cube).map((l) => scheme[l]);
+  const grey = { width: 480, height: 270, data: new Uint8Array(480 * 270 * 4).fill(128) };
+  const asked: Face[] = [];
+  let t = 10000;
+  while (session.step === "faces" && asked.length < 6) {
+    const face = session.askFace!;
+    asked.push(face);
+    // The asked colors are the real cube's: this face's center, and the side at its top.
+    const base = FACES.indexOf(face) * 9;
+    expect(session.askColor).toBe(truth[base + 4]);
+    expect(session.askTopColor).toBe(truth[FACES.indexOf(TOP_NEIGHBOR[face]) * 9 + 4]);
+    const hexes = truth.slice(base, base + 9).map((c) => DEFAULT_PROFILE.displayColors[c]);
+    const image = flatFace(hexes);
+    for (let i = 0; i < 25 && session.askFace === face; i++)
+      session.frame(toLab(image), (t += 100));
+    for (let i = 0; i < 4; i++) session.frame(toLab(grey), (t += 100));
+  }
+  expect([...asked].sort()).toEqual([...FACES].sort());
+  expect(session.step).toBe("done");
+  const result = session.result();
+  expect(result?.ok).toBe(true);
+  if (!result?.ok) return;
+  const names = nameScannedColors(result.faceColors);
+  expect(facelets(result.state).map((l) => names[l])).toEqual(truth);
 });

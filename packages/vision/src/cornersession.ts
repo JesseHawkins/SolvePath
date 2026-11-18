@@ -32,15 +32,22 @@ import { applyGain, exposureGain, type LabImage } from "./image";
 import { GLARE_LIMIT, sampleStickers } from "./sample";
 import { MIN_SCORE } from "./session";
 import {
+  assembleSixFaces,
   assembleTwoCorners,
+  heldColors,
   secondCornerColors,
+  TOP_NEIGHBOR,
   worstFace,
   type CornerReading,
   type ExtraReading,
   type TwoCornerResult,
 } from "./twocorner";
 
-export type CornerStep = "first" | "second" | "extra" | "done";
+/**
+ * "faces": too little light for corner pictures, so each face is shown
+ * straight on, one at a time (the face toward the screen gets its light).
+ */
+export type CornerStep = "first" | "second" | "extra" | "faces" | "done";
 
 /** What to tell the user right now. The app turns these into words. */
 export type CornerHint =
@@ -55,6 +62,7 @@ export type CornerHint =
   | "same-corner"
   | "wrong-corner"
   | "show-face"
+  | "show-face-top"
   | "done"
   | "rescan";
 
@@ -74,6 +82,12 @@ export interface CornerFrameReport {
   /** Extra step: the face to show, and its center's color. */
   askFace: Face | null;
   askColor: StickerColor | null;
+  /** Faces step: the color of the side that goes at the top. */
+  askTopColor: StickerColor | null;
+  /** True once we've switched to faces straight on because of too little light. */
+  lowLight: boolean;
+  /** Faces step: how many faces are done so far (of 6). */
+  facesDone: number;
   /**
    * Second picture: the color for each face of the hexagon, as [top, lower
    * right, lower left], so the user knows which corner to show and how. Null
@@ -110,6 +124,26 @@ const STICKER_DRIFT = 0.2;
 const SAME_FACE = 0.05;
 /** How fast the brightening follows the light (share per frame). */
 const GAIN_SPEED = 0.1;
+/**
+ * A face in a corner picture is too dark when even its brightest sticker is
+ * below this, and its stickers show little color. Measured on the owner's
+ * scans: lit by just the screen, a corner's top face reached 0.64 to 0.73
+ * with color strength 0.07 to 0.09; every face in good or side light
+ * reached at least 0.86.
+ */
+const DARK_BRIGHTEST = 0.8;
+const DARK_COLOR = 0.1;
+/** The order to ask for faces in low light: the four sides, then top and bottom. */
+const FACE_ORDER: readonly Face[] = ["F", "R", "B", "L", "U", "D"];
+
+/** True if a face read from a corner picture got too little light to read well. */
+export function tooDark(face: readonly (Lab | null)[]): boolean {
+  const seen = face.filter((c): c is Lab => c !== null);
+  if (seen.length === 0) return true;
+  const brightest = Math.max(...seen.map((c) => c[0]));
+  const strength = [...seen.map((c) => Math.hypot(c[1], c[2]))].sort((a, b) => a - b);
+  return brightest < DARK_BRIGHTEST && strength[Math.floor(strength.length / 2)]! < DARK_COLOR;
+}
 
 /** One frame's reading of a corner view. */
 interface CornerFrame {
@@ -168,7 +202,7 @@ function sameFace(a: readonly Lab[], b: readonly Lab[]): boolean {
 /** Most brightness change we undo when comparing faces. */
 const MAX_SCALE = 1.6;
 
-const faces3 = (c: readonly Lab[]) => [c.slice(0, 9), c.slice(9, 18), c.slice(18, 27)];
+const faces3 = <T>(c: readonly T[]) => [c.slice(0, 9), c.slice(9, 18), c.slice(18, 27)];
 
 /** The combined reading of the frames gathered for one picture (shiny stickers left out). */
 function combine(frames: readonly { glare: number[] }[], pick: (i: number) => Lab[], size: number) {
@@ -207,6 +241,13 @@ export class CornerScanSession {
   askFace: Face | null = null;
   askColor: StickerColor | null = null;
   wantColors: [StickerColor, StickerColor, StickerColor] | null = null;
+  askTopColor: StickerColor | null = null;
+  /** True once we've switched to faces straight on (too little light). */
+  lowLight = false;
+  /** Low light: each face's center color, from the first corner. */
+  private allColors: Record<Face, StickerColor> | null = null;
+  private faceQueue: Face[] = [];
+  readonly faceShots: Partial<Record<Face, (Lab | null)[]>> = {};
   /** How much the last picture was brightened (1 = not at all). */
   gain = 1;
   private gainSet = false;
@@ -248,6 +289,8 @@ export class CornerScanSession {
         flipped: reading(c.flipped),
       })),
       extras: this.extras.map((e) => ({ face: e.face, samples: reading(e.samples) })),
+      lowLight: this.lowLight,
+      faces: Object.fromEntries(Object.entries(this.faceShots).map(([f, r]) => [f, reading(r)])),
       gain: Math.round(this.gain * 1000) / 1000,
     };
   }
@@ -262,7 +305,7 @@ export class CornerScanSession {
   /** Reads one frame. `time` is when it was taken, in milliseconds. */
   frame(image: LabImage, time: number): CornerFrameReport {
     if (this.step === "done") return this.report("done", null, null, null, false);
-    if (this.step === "extra") return this.extraFrame(image, time);
+    if (this.step === "extra" || this.step === "faces") return this.extraFrame(image, time);
     return this.cornerFrame(image, time);
   }
 
@@ -418,6 +461,13 @@ export class CornerScanSession {
       const normal = combine(corner, (i) => corner.map((f) => f.normal[i]!), 27);
       const flipped = combine(corner, (i) => corner.map((f) => f.flipped[i]!), 27);
       this.corners.push({ normal, flipped });
+      // Too little light on any face (a corner's top gets none from a screen):
+      // switch to showing each face straight on, toward the light.
+      const seen = this.options.mirrored === true ? flipped : normal;
+      if (this.options.knownColors && faces3(seen).some((f) => tooDark(f))) {
+        this.switchToFaces(corner);
+        return normal.map((c, i) => c ?? corner[0]!.normal[i]!);
+      }
       if (this.step === "first") {
         this.firstFaces = faces3(normal.map((c, i) => c ?? corner[0]!.normal[i]!));
         this.wantColors = this.lettersFor(corner);
@@ -430,6 +480,13 @@ export class CornerScanSession {
     }
     const face = frames as FaceFrame[];
     const samples = combine(face, (i) => face.map((f) => f.colors[i]!), 9);
+    if (this.step === "faces") {
+      this.faceShots[this.askFace!] = samples;
+      this.faceQueue.shift();
+      if (this.faceQueue.length > 0) this.askNextFace();
+      else this.assembleFaces();
+      return samples.map((c, i) => c ?? face[0]!.colors[i]!);
+    }
     this.extras.push({ face: this.askFace!, samples });
     this.assemble();
     return samples.map((c, i) => c ?? face[0]!.colors[i]!);
@@ -444,6 +501,50 @@ export class CornerScanSession {
     const pick = (f: CornerFrame) => (this.options.mirrored === true ? f.flipped : f.normal);
     const centers = [4, 13, 22].map((i) => medianLab(frames.map((f) => pick(f)[i]!)));
     return secondCornerColors(centers as [Lab, Lab, Lab], known, DEFAULT_PROFILE.scheme);
+  }
+
+  /** Too little light: ask for all six faces straight on, by their centers' colors. */
+  private switchToFaces(frames: CornerFrame[]) {
+    const pick = (f: CornerFrame) => (this.options.mirrored === true ? f.flipped : f.normal);
+    // The colors come from the first corner (a later corner is turned a way we don't know yet).
+    const first = this.corners[0]!;
+    const fromFirst = this.corners.length === 1;
+    const centers = [4, 13, 22].map((i) =>
+      fromFirst
+        ? medianLab(frames.map((f) => pick(f)[i]!))
+        : ((this.options.mirrored === true ? first.flipped : first.normal)[i] ??
+          medianLab(frames.map((f) => pick(f)[i]!))),
+    ) as [Lab, Lab, Lab];
+    this.allColors = heldColors(centers, this.options.knownColors!, DEFAULT_PROFILE.scheme);
+    this.lowLight = true;
+    this.step = "faces";
+    this.faceQueue = [...FACE_ORDER];
+    this.askNextFace();
+  }
+
+  private askNextFace() {
+    const face = this.faceQueue[0]!;
+    this.askFace = face;
+    this.askColor = this.allColors![face];
+    this.askTopColor = this.allColors![TOP_NEIGHBOR[face]];
+    this.previousPose = null;
+    this.last = null;
+    this.gate.reset();
+  }
+
+  private assembleFaces() {
+    const faces = Object.fromEntries(
+      FACE_ORDER.map((f) => [f, this.faceShots[f] ?? new Array<Lab | null>(9).fill(null)]),
+    ) as Record<Face, (Lab | null)[]>;
+    this.assembled = assembleSixFaces({
+      faces,
+      mirrored: this.options.mirrored,
+      knownColors: this.options.knownColors ?? null,
+    });
+    this.step = "done";
+    this.askFace = null;
+    this.askColor = null;
+    this.askTopColor = null;
   }
 
   private assemble() {
@@ -486,6 +587,7 @@ export class CornerScanSession {
     else if (hint) finalHint = hint;
     else if (this.step === "first") finalHint = "find-corner";
     else if (this.step === "second") finalHint = "turn-over";
+    else if (this.step === "faces") finalHint = "show-face-top";
     else finalHint = "show-face";
     return {
       step: this.step,
@@ -498,6 +600,9 @@ export class CornerScanSession {
       hint: finalHint,
       askFace: this.askFace,
       askColor: this.askColor,
+      askTopColor: this.askTopColor,
+      lowLight: this.lowLight,
+      facesDone: Object.keys(this.faceShots).length,
       wantColors: this.step === "second" ? this.wantColors : null,
       colors: null,
     };

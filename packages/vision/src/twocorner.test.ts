@@ -16,7 +16,14 @@ import {
 import { faceMoves } from "../../cube-core/src/test/arbitraries";
 import { describe, expect, it } from "vitest";
 import { hexToOklab, type Lab } from "./color";
-import { assembleTwoCorners, secondCornerColors, type CornerReading } from "./twocorner";
+import {
+  assembleSixFaces,
+  assembleTwoCorners,
+  heldColors,
+  secondCornerColors,
+  TOP_NEIGHBOR,
+  type CornerReading,
+} from "./twocorner";
 
 const COLOR = Object.fromEntries(
   FACES.map((f) => [f, hexToOklab(DEFAULT_PROFILE.displayColors[DEFAULT_PROFILE.scheme[f]])]),
@@ -159,6 +166,72 @@ describe("assembleTwoCorners", () => {
       expect(secondCornerColors([COLOR.U, red, COLOR.F], COLOR, names)).toEqual(
         secondCornerColors([COLOR.U, COLOR.R, COLOR.F], COLOR, names),
       );
+    });
+  });
+
+  describe("six faces straight on (low light)", () => {
+    it("knows which side is on top of each face, from the cube model", () => {
+      // The usual picture of a cube laid flat: the top's top edge is the back, the
+      // bottom's is the front, and the four sides have the top above them.
+      expect(TOP_NEIGHBOR).toEqual({ U: "B", R: "U", F: "U", D: "F", L: "U", B: "U" });
+    });
+
+    const mirror = <T>(f: readonly T[]) => [2, 1, 0, 5, 4, 3, 8, 7, 6].map((i) => f[i]!);
+    const shown = (state: CubeState, flipped: boolean, seed: number) => {
+      const noise = noisy(seed);
+      const letters = facelets(state);
+      return Object.fromEntries(
+        FACES.map((f, i) => {
+          const face = letters.slice(i * 9, i * 9 + 9).map((l) => noise(COLOR[l]));
+          return [f, flipped ? mirror(face) : face];
+        }),
+      ) as Record<Face, Lab[]>;
+    };
+
+    it("reads back any real cube from six faces", () => {
+      fc.assert(
+        fc.property(faceMoves(), fc.boolean(), fc.integer(), (moves, flipped, seed) => {
+          const state = applyMoves(solvedState(), moves);
+          const result = assembleSixFaces({
+            faces: shown(state, flipped, seed),
+            mirrored: flipped,
+          });
+          expect(result.ok && statesEqual(result.state, state)).toBe(true);
+          expect(result.ok && result.unsure).toBe(false);
+        }),
+        { numRuns: 30 },
+      );
+    });
+
+    it("works out a flipped camera by itself, with the usual colors", () => {
+      const state = applyMoves(solvedState(), [
+        { family: "R", amount: 1 },
+        { family: "U", amount: 2 },
+        { family: "F", amount: 3 },
+      ]);
+      for (const flipped of [false, true]) {
+        const result = assembleSixFaces({
+          faces: shown(state, flipped, 5),
+          mirrored: "unknown",
+          knownColors: COLOR,
+        });
+        expect(result.ok && statesEqual(result.state, state)).toBe(true);
+        expect(result.ok && result.mirrored).toBe(flipped);
+      }
+    });
+
+    it("names every center's color from the first corner's three", () => {
+      for (const o of ORIENTATIONS) {
+        const held = applyMoves(solvedState(), o.rotation);
+        const centerOf = (f: Face) => FACES[Math.floor(held[CENTER_STICKERS[f]]! / 9)]!;
+        const names = Object.fromEntries(FACES.map((f) => [f, f])) as Record<Face, Face>;
+        const colors = heldColors(
+          [COLOR[centerOf("U")], COLOR[centerOf("R")], COLOR[centerOf("F")]],
+          COLOR,
+          names,
+        );
+        for (const f of FACES) expect(colors[f]).toBe(centerOf(f));
+      }
     });
   });
 });
