@@ -13,10 +13,17 @@ import { applyMoves, parseAlg, solvedState } from "@solvepath/cube-core";
 import { DEFAULT_SCENE, gripAndSpin, renderScene } from "@solvepath/vision/synthetic";
 
 export const FAKE_CAMERA_SCRAMBLE = "R U R' F2 D L' B U2 R2 F' L D'";
+/**
+ * How the person holds the cube while scanning: turned over and around, so
+ * white is not on top and green is not in front (like a real person might).
+ */
+export const FAKE_CAMERA_HOLD = "x2 y";
+/** The real cube the clip shows, in the hold it's scanned in. */
+export const FAKE_CAMERA_CUBE = `${FAKE_CAMERA_SCRAMBLE} ${FAKE_CAMERA_HOLD}`;
 export const FAKE_CAMERA_FPS = 15;
 const EMPTY_SECONDS = 3;
 /** Bump this when the clip's content changes, so the cached file is rebuilt. */
-const VERSION = 2;
+const VERSION = 3;
 
 export const FAKE_CAMERA_FILE = path.resolve(
   import.meta.dirname,
@@ -66,7 +73,7 @@ function toYuv(width: number, height: number, rgba: Uint8ClampedArray | Uint8Arr
 export function makeFakeCameraClip(): string {
   if (fs.existsSync(FAKE_CAMERA_FILE)) return FAKE_CAMERA_FILE;
   fs.mkdirSync(path.dirname(FAKE_CAMERA_FILE), { recursive: true });
-  const state = applyMoves(solvedState(), parseAlg(FAKE_CAMERA_SCRAMBLE));
+  const state = applyMoves(solvedState(), parseAlg(FAKE_CAMERA_CUBE));
   const script = gripAndSpin(state, { seed: 11, fps: FAKE_CAMERA_FPS });
   const { width, height } = DEFAULT_SCENE;
   const out = fs.openSync(`${FAKE_CAMERA_FILE}.part`, "w");

@@ -5,6 +5,7 @@
 import * as Comlink from "comlink";
 import {
   runBenchmark,
+  setupFor,
   solve,
   warmUp,
   type BenchmarkOptions,
@@ -14,6 +15,8 @@ import {
 const api = {
   warmUp,
   solve: (state: Uint8Array, options: SolveOptions) => solve(state, options),
+  /** Moves that make this real cube from solved, in the usual hold. */
+  setupFor: (state: Uint8Array) => setupFor(state, { timeMs: 100 }),
   benchmark: (options: BenchmarkOptions) => runBenchmark(options),
 };
 

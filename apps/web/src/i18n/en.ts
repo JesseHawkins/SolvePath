@@ -244,6 +244,8 @@ export const en = {
       yes: "Yes, solve it",
       moves: "Moves that make this cube from a solved one",
       copy: "Copy moves",
+      otherColors:
+        "This cube's colors aren't set up the usual way, so we can't solve it yet. Cubes with other colors come in a later update.",
     },
   },
   colors: {
@@ -348,7 +350,8 @@ export const en = {
       "Mix up the cube, or use the cube you scanned. Pick a way to solve it, then follow along one move at a time.",
     cubeLabel: "Cube to solve",
     setup: "Your cube",
-    loaded: "This is your scanned cube. Pick how to solve it, then press Solve it.",
+    loaded:
+      "This is your scanned cube, shown with {{top}} on top and {{front}} facing you. Hold your real cube the same way and it will match. Then pick how to solve it and press Solve it.",
     loadedMoves: "Made from a solved cube with: {{moves}}",
     method: "How to solve it",
     cross: { legend: "Cross color", white: "Always white", any: "Any color (the quickest one)" },

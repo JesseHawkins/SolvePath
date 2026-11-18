@@ -9,9 +9,9 @@ import { useTranslation } from "react-i18next";
 import { useNavigate } from "react-router";
 import {
   applyMoves,
-  asSeen,
+  faceletString,
   formatAlg,
-  invertMoves,
+  ORIENTATIONS,
   parseAlg,
   solvedState,
   statesEqual,
@@ -20,12 +20,15 @@ import {
 import { GuideLink } from "../guide/GuideLink";
 import { solver } from "./client";
 
-/** Moves that make `state` (as seen) from a solved cube, or null if something went wrong. */
+/**
+ * Moves that make the real cube from a solved one, in the usual hold (white
+ * on top and green in front, in the usual colors), or null if something
+ * went wrong.
+ */
 export async function movesFromSolved(state: CubeState): Promise<string | null> {
-  const plan = await solver().solve(state, { method: "shortest", timeMs: 100 });
-  const setup = formatAlg(invertMoves(plan.stages.flatMap((s) => s.moves)));
+  const setup = formatAlg(await solver().setupFor(state));
   const made = applyMoves(solvedState(), parseAlg(setup));
-  return statesEqual(made, asSeen(state)) ? setup : null;
+  return ORIENTATIONS.some((o) => statesEqual(applyMoves(state, o.rotation), made)) ? setup : null;
 }
 
 export function ScanToSolve({ state }: { state: CubeState }) {
@@ -47,7 +50,11 @@ export function ScanToSolve({ state }: { state: CubeState }) {
   }, [state]);
 
   return (
-    <div className="mt-3 flex flex-col gap-2 rounded-xl bg-raised p-3" data-testid="scan-confirm">
+    <div
+      className="mt-3 flex flex-col gap-2 rounded-xl bg-raised p-3"
+      data-testid="scan-confirm"
+      data-real-cube={faceletString(state)}
+    >
       <h3 className="font-semibold">
         <GuideLink anchor="solve.from-scan">{t("scan.confirm.title")}</GuideLink>
       </h3>
