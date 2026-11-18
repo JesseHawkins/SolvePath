@@ -79,6 +79,16 @@ test("steps forward and back with buttons and arrow keys, and jumps between step
   expect(errors).toEqual([]);
 });
 
+test("a moves link loads that cube, and it survives a reload", async ({ page }) => {
+  const { cube, errors } = await openSolve(page, "solve?setup=" + encodeURIComponent("R U F'"));
+  const want = await cube.getAttribute("data-facelets");
+  expect(looksSolved(want!)).toBe(false);
+  await expect(page.getByTestId("solve-loaded")).toContainText("R U F'");
+  await page.reload();
+  await expect(cube).toHaveAttribute("data-facelets", want!);
+  expect(errors).toEqual([]);
+});
+
 test("patterns page lists 15 patterns and makes one", async ({ page }) => {
   test.setTimeout(60_000);
   const errors: string[] = [];

@@ -19,6 +19,7 @@ export const FEATURE_IDS = [
   "feature.diagnostics",
   "feature.solve",
   "solve.follow",
+  "solve.from-scan",
   "feature.patterns",
   "feature.benchmark",
 ] as const;

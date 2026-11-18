@@ -25,11 +25,21 @@ test("scans a cube from the camera, in a worker, and gets it right", async ({ pa
   const want = faceletString(applyMoves(solvedState(), parseAlg(FAKE_CAMERA_SCRAMBLE)));
   await expect(result).toHaveAttribute("data-facelets", want);
 
-  // The scanned cube can go straight to the Solve page.
-  await page.getByRole("button", { name: "Solve this cube" }).click();
-  await expect(page.getByRole("heading", { level: 1, name: "Solve" })).toBeVisible();
-  await page.getByRole("button", { name: "Use my scanned cube" }).click();
-  await expect(page.getByTestId("cube-view")).toHaveAttribute("data-facelets", want);
+  // Confirm the cube, then go straight to Solve with it loaded, and follow it to solved.
+  const confirm = page.getByTestId("scan-confirm");
+  await expect(confirm).toContainText("Is this your cube?");
+  const setup = await page.getByTestId("scan-setup").inputValue();
+  expect(faceletString(applyMoves(solvedState(), parseAlg(setup)))).toBe(want);
+  await confirm.getByRole("button", { name: "Yes, solve it" }).click();
+  await expect(page.getByTestId("solve-loaded")).toBeVisible();
+  const cube = page.getByTestId("cube-view");
+  await expect(cube).toHaveAttribute("data-facelets", want);
+  await page.getByLabel("Full CFOP", { exact: true }).check();
+  await page.getByRole("button", { name: "Solve it" }).click();
+  for (let i = 0; i < 30 && !(await page.getByTestId("solve-done").isVisible()); i++) {
+    await page.getByRole("button", { name: "Do this step" }).click();
+  }
+  await expect(page.getByTestId("solve-done")).toBeVisible();
   expect(errors).toEqual([]);
 });
 

@@ -20,7 +20,6 @@ import { CROSS_CHOICES, METHODS, useSolveSettings } from "../settings/solveSetti
 import { solver } from "../solver/client";
 import { isRotation, stageAt, stageStarts, stateAfter, stepsOf } from "../solver/follow";
 import { caseName, stageText, WHITE_FACE } from "../solver/labels";
-import { useScannedCube } from "../solver/scannedCube";
 
 const button =
   "min-h-11 rounded-xl bg-raised px-4 font-semibold hover:bg-border disabled:opacity-60";
@@ -38,8 +37,20 @@ export function Solve() {
   const [params] = useSearchParams();
   const patternKey = params.get("pattern");
   const pattern = patternKey ? patternById(`pattern.${patternKey}`) : undefined;
-  const store = useMemo(() => createCubeStore(), []);
-  const scanned = useScannedCube((s) => s.state);
+  // A link like solve?setup=R%20U%20F' (from the Scan Lab) starts with that cube.
+  const setup = useMemo(() => {
+    const text = params.get("setup");
+    if (text === null) return null;
+    try {
+      return { text, moves: parseAlg(text) };
+    } catch {
+      return null;
+    }
+  }, [params]);
+  const store = useMemo(
+    () => createCubeStore(setup ? applyMoves(solvedState(), setup.moves) : solvedState()),
+    [setup],
+  );
   const method = useSolveSettings((s) => s.method);
   const setMethod = useSolveSettings((s) => s.setMethod);
   const cross = useSolveSettings((s) => s.cross);
@@ -178,16 +189,15 @@ export function Solve() {
                 <button type="button" className={button} onClick={() => store.getState().reset()}>
                   {t("cube.reset")}
                 </button>
-                {scanned && (
-                  <button
-                    type="button"
-                    className={button}
-                    onClick={() => store.getState().setState(scanned)}
-                  >
-                    {t("solve.useScan")}
-                  </button>
-                )}
               </div>
+              {setup && (
+                <div className="mt-3 text-sm" data-testid="solve-loaded">
+                  <p className="font-medium">{t("solve.loaded")}</p>
+                  <p className="mt-1 break-words text-muted">
+                    {t("solve.loadedMoves", { moves: setup.text })}
+                  </p>
+                </div>
+              )}
               <form
                 className="mt-3 flex flex-col gap-2"
                 onSubmit={(e) => {
