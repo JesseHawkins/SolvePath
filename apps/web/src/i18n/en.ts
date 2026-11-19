@@ -339,6 +339,14 @@ export const en = {
     blue: "blue",
     red: "red",
     orange: "orange",
+    pink: "pink",
+    purple: "purple",
+    black: "black",
+    gray: "gray",
+    brown: "brown",
+    teal: "teal",
+    sky: "light blue",
+    lime: "lime green",
   },
   methods: {
     shortest: {

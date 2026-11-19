@@ -3,13 +3,8 @@
  * as seen from above the front right corner. Drawn from the cube's state,
  * so it always shows what the moves really make.
  */
-import {
-  CUBE_BODY_COLOR,
-  DEFAULT_PROFILE,
-  facelets,
-  type CubeProfile,
-  type CubeState,
-} from "@solvepath/cube-core";
+import { useActiveProfile } from "../settings/profiles";
+import { CUBE_BODY_COLOR, facelets, type CubeProfile, type CubeState } from "@solvepath/cube-core";
 
 const COS = Math.cos(Math.PI / 6);
 
@@ -64,7 +59,7 @@ const VIEW = (() => {
 export function CubeThumb({
   state,
   label,
-  profile = DEFAULT_PROFILE,
+  profile: profileProp,
   className = "",
 }: {
   state: CubeState;
@@ -72,6 +67,9 @@ export function CubeThumb({
   profile?: CubeProfile;
   className?: string;
 }) {
+  // In the colors of the cube in use, unless asked for others.
+  const active = useActiveProfile();
+  const profile = profileProp ?? active;
   const colors = facelets(state);
   return (
     <svg viewBox={VIEW} role="img" aria-label={label} className={className}>

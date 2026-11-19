@@ -24,7 +24,7 @@ import { solver } from "../solver/client";
 import { isRotation, stageAt, stageStarts, stepsOf } from "../solver/follow";
 import { useSavedCube } from "../solver/savedCube";
 import { stageMarks } from "../solver/stageMarks";
-import { caseName, faceColor, stageText, WHITE_FACE } from "../solver/labels";
+import { caseName, faceColor, stageText, whiteFace } from "../solver/labels";
 
 const button =
   "min-h-11 rounded-xl bg-raised px-4 font-semibold hover:bg-border disabled:opacity-60";
@@ -177,7 +177,7 @@ export function Solve() {
       const plan = await solver().solve(start, {
         method,
         goal,
-        startFace: cfop && cross === "any" ? "any" : WHITE_FACE,
+        startFace: cfop && cross === "any" ? "any" : whiteFace(),
         timeMs: 500,
       });
       setFollowing({ start, startMoves, plan });

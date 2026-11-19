@@ -1,8 +1,9 @@
 /** Words for stages and cases: every one comes from the text file (en.ts). */
 import { caseById, TWO_LOOK } from "@solvepath/algs";
-import { DEFAULT_PROFILE, OPPOSITE_FACE, type Face, type StickerColor } from "@solvepath/cube-core";
+import { FACES, faceWord, OPPOSITE_FACE, type ColorWord, type Face } from "@solvepath/cube-core";
 import type { SolvePlan, SolveStage } from "@solvepath/solvers";
 import type { TFunction } from "i18next";
+import { activeProfile } from "../settings/profiles";
 
 const KNOWN_STAGES = [
   "hold",
@@ -33,11 +34,16 @@ export function isKnownStage(kind: string): kind is StageKind {
   return (KNOWN_STAGES as readonly string[]).includes(kind);
 }
 
-/** The face colors to use in words (the usual color scheme for now). */
-const scheme = DEFAULT_PROFILE.scheme;
-export const faceColor = (face: Face): StickerColor => scheme[face];
-/** The face whose color is white, where the Beginner method and white-cross CFOP start. */
-export const WHITE_FACE: Face = (Object.keys(scheme) as Face[]).find((f) => scheme[f] === "white")!;
+/** The word for a face's color, on the cube in use (a pink cube says "pink"). */
+export const faceColor = (face: Face): ColorWord => faceWord(activeProfile(), face);
+/**
+ * The face whose color is white on the cube in use, where the Beginner method and
+ * white-cross CFOP start. (On a cube with other colors, the color in white's place.)
+ */
+export function whiteFace(): Face {
+  const { scheme } = activeProfile();
+  return FACES.find((f) => scheme[f] === "white")!;
+}
 
 const capital = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
 
@@ -45,8 +51,9 @@ export function stageText(t: TFunction, plan: SolvePlan, stage: SolveStage) {
   const kind = isKnownStage(stage.kind) ? stage.kind : "auf";
   const color = (f: Face) => t(`colors.${faceColor(f)}`);
   // The Beginner method's first color, and the color opposite it.
-  const first = color(WHITE_FACE);
-  const last = color(OPPOSITE_FACE[WHITE_FACE]);
+  const white = whiteFace();
+  const first = color(white);
+  const last = color(OPPOSITE_FACE[white]);
   const params = {
     number: stage.number ?? 1,
     top: color(plan.hold.up),

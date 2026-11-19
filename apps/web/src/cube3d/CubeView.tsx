@@ -21,7 +21,6 @@ import {
   applyMove,
   CUBE_BODY_COLOR,
   colorAt,
-  DEFAULT_PROFILE,
   faceletString,
   formatMove,
   parseAlg,
@@ -43,6 +42,7 @@ import {
   type CubeLook,
 } from "../settings/cubeSettings";
 import { CUBE_DRAWING } from "../theme/tokens";
+import { useActiveProfile } from "../settings/profiles";
 import { useThemeTokens } from "../theme/useThemeTokens";
 import { RoomEnvironment } from "three/examples/jsm/environments/RoomEnvironment.js";
 import {
@@ -140,7 +140,7 @@ export function CubeView({
   store,
   label,
   describedBy,
-  profile = DEFAULT_PROFILE,
+  profile: profileProp,
   highlightMove = null,
   arrow = null,
   arrowStyle = "section",
@@ -148,6 +148,9 @@ export function CubeView({
   autoMarks,
 }: CubeViewProps) {
   const [webgl] = useState(hasWebGL);
+  // Drawn in the colors of the cube in use, unless a page asks for others.
+  const active = useActiveProfile();
+  const profile = profileProp ?? active;
   const bridge = useRef<Bridge | null>(null);
   const swipe = useRef<{
     id: number;
