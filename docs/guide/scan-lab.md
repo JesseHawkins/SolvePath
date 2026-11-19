@@ -65,6 +65,16 @@ Keep your fingers off the side you're showing.
 
 Want to know if a scan is right? Press **Give me moves**. Start with a solved cube, white on top and green facing you, and do those moves. Then scan it. We'll tell you if the scan matches the cube you made.
 
+## Which camera {#settings.scan.camera}
+
+Pick the camera to scan with:
+
+- **Front camera (facing you)**, the usual choice: hold the cube up to the screen and watch yourself line it up.
+- **Back camera**: hold the phone in one hand and point it at the cube in your other hand (or have someone else hold the phone). The picture isn't shown like a mirror, so it looks just like what you see.
+- If your device has more than two cameras (like several back lenses, or a webcam plugged into a computer), each one is listed by its name. Some browsers, like Brave, hide the names to protect your privacy, so they show as "Camera 1", "Camera 2", and so on.
+
+You can switch while the camera is on. Your choice is saved on this device, and we remember the [mirror setting](#settings.scan.mirror-preview) and [camera picture](#settings.scan.flip) for each camera. Either camera reads the cube the same way.
+
 ## Camera picture {#settings.scan.flip}
 
 Some cameras and webcam apps flip the picture left to right. For a cube with the usual colors, we can work this out from the colors by ourselves ("Work it out from the colors").
@@ -73,4 +83,4 @@ Some cameras and webcam apps flip the picture left to right. For a cube with the
 
 ## Mirror picture {#settings.scan.mirror-preview}
 
-"Show the picture like a mirror" flips only what you see on the screen, so moving the cube to your right moves it to the right on screen too. It doesn't change how we read the cube.
+"Show the picture like a mirror" flips only what you see on the screen, so moving the cube to your right moves it to the right on screen too. It doesn't change how we read the cube. It starts on for the front camera and off for the back camera, and each one remembers your choice.

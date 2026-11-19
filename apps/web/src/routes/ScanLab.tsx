@@ -38,6 +38,7 @@ import {
   savedMirror,
   useCamera,
   useFramePump,
+  type CameraChoice,
   type CameraStatus,
 } from "../vision/camera";
 import type { CornerWorkerFrame, VisionApi } from "../vision/worker";
@@ -62,6 +63,7 @@ type Calibration =
   | { step: "done"; message: string };
 
 const MIRROR_PREVIEW_KEY = "solvepath.scan.mirrorPreview";
+const MIRROR_PREVIEW_BACK_KEY = "solvepath.scan.mirrorPreview.back";
 const CAPTURE_MODE_KEY = "solvepath.scan.captureMode";
 const METHOD_KEY = "solvepath.scan.method";
 const ALWAYS_EXTRA_KEY = "solvepath.scan.alwaysExtra";
@@ -84,6 +86,10 @@ export function ScanLab() {
     video: cameraVideo,
     status: cameraStatus,
     deviceId,
+    facing,
+    cameras,
+    choice: cameraChoice,
+    choose: chooseCamera,
     start: startCamera,
     stop: stopCamera,
   } = useCamera();
@@ -101,9 +107,18 @@ export function ScanLab() {
     localStorage.getItem(METHOD_KEY) === "faces" ? "faces" : "corners",
   );
   const [msAverage, setMsAverage] = useState<number | null>(null);
-  const [mirrorPreview, setMirrorPreview] = useState(
-    () => localStorage.getItem(MIRROR_PREVIEW_KEY) !== "false",
-  );
+  // A back camera looks away from you, so its picture isn't shown like a mirror (unless you ask).
+  const backCamera = facing ? facing === "environment" : cameraChoice === "back";
+  const previewKey = backCamera ? MIRROR_PREVIEW_BACK_KEY : MIRROR_PREVIEW_KEY;
+  const [mirrorChoices, setMirrorChoices] = useState(() => ({
+    [MIRROR_PREVIEW_KEY]: localStorage.getItem(MIRROR_PREVIEW_KEY) !== "false",
+    [MIRROR_PREVIEW_BACK_KEY]: localStorage.getItem(MIRROR_PREVIEW_BACK_KEY) === "true",
+  }));
+  const mirrorPreview = mirrorChoices[previewKey] ?? !backCamera;
+  const setMirrorPreview = (on: boolean) => {
+    setMirrorChoices((m) => ({ ...m, [previewKey]: on }));
+    localStorage.setItem(previewKey, String(on));
+  };
   const [mode, setModeState] = useState<CaptureMode>(() =>
     localStorage.getItem(CAPTURE_MODE_KEY) === "manual" ? "manual" : "auto",
   );
@@ -418,6 +433,34 @@ export function ScanLab() {
         </div>
 
         <div className="flex flex-col gap-4">
+          <label className="flex flex-col gap-1 rounded-2xl border border-border bg-surface p-4">
+            <span className="font-semibold">
+              <GuideLink anchor="settings.scan.camera">{t("scan.cameraChoice.label")}</GuideLink>
+            </span>
+            <select
+              value={cameraChoice}
+              onChange={(e) => {
+                // A different camera may flip its picture differently: use what we know for it.
+                setFlip(null);
+                chooseCamera(e.target.value as CameraChoice);
+              }}
+              className="min-h-11 rounded-xl border border-border bg-raised px-2"
+              data-testid="scan-camera"
+            >
+              <option value="front">{t("scan.cameraChoice.front")}</option>
+              <option value="back">{t("scan.cameraChoice.back")}</option>
+              {cameras.length > 2 &&
+                cameras.map((c, i) => (
+                  <option key={c.deviceId} value={`device:${c.deviceId}`}>
+                    {c.label || t("scan.cameraChoice.numbered", { number: i + 1 })}
+                  </option>
+                ))}
+              {cameraChoice.startsWith("device:") &&
+                !cameras.some((c) => `device:${c.deviceId}` === cameraChoice) && (
+                  <option value={cameraChoice}>{t("scan.cameraChoice.picked")}</option>
+                )}
+            </select>
+          </label>
           <div className="flex flex-wrap gap-2">
             <button
               type="button"
@@ -630,10 +673,7 @@ export function ScanLab() {
                 type="checkbox"
                 id="scan-mirror-preview"
                 checked={mirrorPreview}
-                onChange={(e) => {
-                  setMirrorPreview(e.target.checked);
-                  localStorage.setItem(MIRROR_PREVIEW_KEY, String(e.target.checked));
-                }}
+                onChange={(e) => setMirrorPreview(e.target.checked)}
                 className="size-5 accent-accent"
               />
               <label htmlFor="scan-mirror-preview">

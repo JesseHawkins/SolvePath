@@ -8,6 +8,43 @@ import { useCallback, useEffect, useRef, useState } from "react";
 
 export type CameraStatus = "off" | "starting" | "on" | "denied" | "missing" | "error";
 
+/**
+ * Which camera to use: the one facing you ("front", like a selfie), the one on
+ * the back ("back"), or one camera picked by its id ("device:<id>"), for phones
+ * with several back lenses or a computer with a plug-in webcam.
+ */
+export type CameraChoice = "front" | "back" | `device:${string}`;
+export const CAMERA_KEY = "solvepath.scan.camera";
+
+export function isCameraChoice(value: unknown): value is CameraChoice {
+  return (
+    value === "front" ||
+    value === "back" ||
+    (typeof value === "string" && value.startsWith("device:") && value.length > 7)
+  );
+}
+
+export function savedCameraChoice(): CameraChoice {
+  const v = localStorage.getItem(CAMERA_KEY);
+  return isCameraChoice(v) ? v : "front";
+}
+
+/**
+ * What to ask the browser for. Front and back are wishes ("ideal"), so a
+ * computer with one camera still gets it; a picked camera must be that one.
+ */
+export function cameraConstraints(choice: CameraChoice): MediaTrackConstraints {
+  const size = { width: { ideal: 1280 }, height: { ideal: 720 } };
+  if (choice.startsWith("device:")) return { ...size, deviceId: { exact: choice.slice(7) } };
+  return { ...size, facingMode: { ideal: choice === "back" ? "environment" : "user" } };
+}
+
+export interface CameraInfo {
+  deviceId: string;
+  /** The camera's name, if the browser shares it (some, like Brave, may not). */
+  label: string;
+}
+
 /** Frames per second we send to the worker. */
 export const PUMP_FPS = 12;
 /** The short side of the picture the worker gets, in pixels. */
@@ -25,6 +62,12 @@ export function useCamera() {
   const streamRef = useRef<MediaStream | null>(null);
   const [status, setStatus] = useState<CameraStatus>("off");
   const [deviceId, setDeviceId] = useState<string | null>(null);
+  /** Which way the camera in use faces, if the browser says: "user" (toward you) or "environment". */
+  const [facing, setFacing] = useState<string | null>(null);
+  /** Every camera on this device (known once the camera has been allowed). */
+  const [cameras, setCameras] = useState<CameraInfo[]>([]);
+  const [choice, setChoiceState] = useState<CameraChoice>(savedCameraChoice);
+  const choiceRef = useRef(choice);
 
   const stop = useCallback(() => {
     for (const track of streamRef.current?.getTracks() ?? []) track.stop();
@@ -39,13 +82,31 @@ export function useCamera() {
       return;
     }
     setStatus("starting");
+    for (const track of streamRef.current?.getTracks() ?? []) track.stop();
+    streamRef.current = null;
     try {
-      const stream = await navigator.mediaDevices.getUserMedia({
-        audio: false,
-        video: { width: { ideal: 1280 }, height: { ideal: 720 }, facingMode: "user" },
-      });
+      const open = (c: CameraChoice) =>
+        navigator.mediaDevices.getUserMedia({ audio: false, video: cameraConstraints(c) });
+      let stream: MediaStream;
+      try {
+        stream = await open(choiceRef.current);
+      } catch (error) {
+        // A picked camera that's gone (unplugged, or a new id): fall back to the front one.
+        const name = error instanceof DOMException ? error.name : "";
+        if (!choiceRef.current.startsWith("device:") || name === "NotAllowedError") throw error;
+        stream = await open("front");
+      }
       streamRef.current = stream;
-      setDeviceId(stream.getVideoTracks()[0]?.getSettings().deviceId ?? null);
+      const settings = stream.getVideoTracks()[0]?.getSettings();
+      setDeviceId(settings?.deviceId ?? null);
+      setFacing(settings?.facingMode ?? null);
+      // Now that the camera is allowed, the browser lists every camera (with names, mostly).
+      const devices = await navigator.mediaDevices.enumerateDevices();
+      setCameras(
+        devices
+          .filter((d) => d.kind === "videoinput" && d.deviceId)
+          .map((d) => ({ deviceId: d.deviceId, label: d.label })),
+      );
       const el = element.current;
       if (el) {
         el.srcObject = stream;
@@ -68,7 +129,18 @@ export function useCamera() {
     [],
   );
 
-  return { attachVideo, video, status, deviceId, start, stop };
+  /** Picks a camera (saved on this device). If the camera is on, switches to it now. */
+  const choose = useCallback(
+    (next: CameraChoice) => {
+      choiceRef.current = next;
+      setChoiceState(next);
+      localStorage.setItem(CAMERA_KEY, next);
+      if (streamRef.current) void start();
+    },
+    [start],
+  );
+
+  return { attachVideo, video, status, deviceId, facing, cameras, choice, choose, start, stop };
 }
 
 let fallbackCanvas: HTMLCanvasElement | null = null;

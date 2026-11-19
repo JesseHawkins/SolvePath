@@ -185,6 +185,13 @@ export const en = {
     start: "Start scan",
     restart: "Scan again",
     cameraOff: "Turn camera off",
+    cameraChoice: {
+      label: "Camera",
+      front: "Front camera (facing you)",
+      back: "Back camera",
+      numbered: "Camera {{number}}",
+      picked: "The camera you picked",
+    },
     camera: {
       start: "Turn on the camera",
       starting: "Turning on the camera…",

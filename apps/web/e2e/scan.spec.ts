@@ -78,3 +78,32 @@ test("starts a two-corner scan in the worker and asks for a corner", async ({ pa
   await expect(page.getByTestId("scan-progress")).toContainText("Corner 1 of 2");
   expect(errors).toEqual([]);
 });
+
+test("picks the back camera, remembers it, and switches while the camera is on", async ({
+  page,
+}) => {
+  const errors: string[] = [];
+  page.on("pageerror", (e) => errors.push(e.message));
+  page.on("console", (m) => m.type() === "error" && errors.push(m.text()));
+
+  await page.goto("scan");
+  const camera = page.getByTestId("scan-camera");
+  await expect(camera).toHaveValue("front");
+  await camera.selectOption("back");
+  await page.getByRole("button", { name: "Turn on the camera" }).click();
+  await expect(page.getByRole("button", { name: "Start scan" })).toBeEnabled();
+  // The back camera's picture isn't shown like a mirror (the front one's is).
+  const mirror = page.getByLabel("Show the picture like a mirror");
+  await expect(mirror).not.toBeChecked();
+  await camera.selectOption("front");
+  await expect(mirror).toBeChecked();
+  await expect(page.getByRole("button", { name: "Start scan" })).toBeEnabled();
+  await camera.selectOption("back");
+  await page.getByLabel(/^Two corners/).check();
+  await page.getByRole("button", { name: "Start scan" }).click();
+  await expect(page.getByTestId("scan-view")).toHaveAttribute("data-step", "first");
+
+  await page.reload();
+  await expect(page.getByTestId("scan-camera")).toHaveValue("back");
+  expect(errors).toEqual([]);
+});

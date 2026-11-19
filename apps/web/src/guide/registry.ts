@@ -38,6 +38,7 @@ export const SETTINGS_KEYS = [
   "scan.data",
   "scan.corners",
   "scan.low-light",
+  "settings.scan.camera",
   "settings.scan.flip",
   "settings.scan.mirror-preview",
   "settings.solve.method",
