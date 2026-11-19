@@ -44,6 +44,7 @@ import {
 } from "../settings/cubeSettings";
 import { CUBE_DRAWING } from "../theme/tokens";
 import { useThemeTokens } from "../theme/useThemeTokens";
+import { RoomEnvironment } from "three/examples/jsm/environments/RoomEnvironment.js";
 import {
   arcDirection,
   arcPoint,
@@ -283,7 +284,7 @@ export function CubeView({
             frameloop="demand"
             dpr={[1, 2]}
             camera={{ position: [...CAMERA_POSITION], fov: 32 }}
-            gl={{ antialias: true, powerPreference: "high-performance" }}
+            gl={{ antialias: true, powerPreference: "high-performance", stencil: true }}
           >
             <CubeScene
               store={store}
@@ -1442,135 +1443,329 @@ function LayerGlow({
  * dancing in the UV look) stay inside them instead of poking through. */
 const ARROW_DEPTH = 0.22;
 const ARROW_SINK = 0.03;
+/** How much wider the solid arrow's dark rim is, on every side. */
+const RIM = 0.055;
+
+/** How the rainbow flows over an arrow: along a straight arrow, or around a curved one. */
+type RainbowFlow =
+  | { kind: "line" }
+  | { kind: "ring"; turn: 1 | -1 }
+  | { kind: "arc"; turn: 1 | -1; u: Vec3; v: Vec3; axis: Vec3; radius: number };
 
 interface ArrowMaterials {
-  /** Writes depth only, so the look below colors just the arrow's nearest surface. */
+  look: ArrowLook;
+  /** Writes depth only, so a see-through arrow colors just its nearest surface. */
   depth: THREE.Material | null;
+  /** The arrow itself (for the rainbow, each arrow makes its own; see RainbowMaterial). */
   main: THREE.Material;
   /** Solid arrows get a dark rim, to stand out on any sticker. */
   outlined: boolean;
+  /** See-through arrows: a thin dark line along every edge, as see-through as the fill. */
+  skeleton: THREE.LineBasicMaterial | null;
 }
 
-function makeArrowMaterials(look: ArrowLook, clear: number, color: string): ArrowMaterials {
+/** Each pixel is drawn once, even where parts of the arrow overlap (so nothing doubles up). */
+function oncePerPixel(m: THREE.Material) {
+  m.stencilWrite = true;
+  m.stencilRef = 1;
+  m.stencilFunc = THREE.NotEqualStencilFunc;
+  m.stencilZPass = THREE.ReplaceStencilOp;
+  return m;
+}
+
+/** Shiny reflections for the glass arrows: a soft room, made once per drawing surface. */
+const glassRooms = new WeakMap<THREE.WebGLRenderer, THREE.Texture>();
+function glassRoom(gl: THREE.WebGLRenderer): THREE.Texture {
+  let room = glassRooms.get(gl);
+  if (!room) {
+    const pmrem = new THREE.PMREMGenerator(gl);
+    room = pmrem.fromScene(new RoomEnvironment(), 0.03).texture;
+    pmrem.dispose();
+    glassRooms.set(gl, room);
+  }
+  return room;
+}
+
+function makeArrowMaterials(
+  look: ArrowLook,
+  clear: number,
+  color: string,
+  gl: THREE.WebGLRenderer,
+): ArrowMaterials {
   const depthOnly = () =>
     new THREE.MeshBasicMaterial({ colorWrite: false, transparent: true, depthWrite: true });
+  const base = { look, depth: null, outlined: false, skeleton: null };
   switch (look) {
     case "solid":
-      return { depth: null, main: new THREE.MeshBasicMaterial({ color }), outlined: true };
+      return { ...base, main: new THREE.MeshBasicMaterial({ color }), outlined: true };
     case "see-through":
       return {
+        ...base,
         depth: depthOnly(),
-        main: new THREE.MeshBasicMaterial({
-          color,
+        main: oncePerPixel(
+          new THREE.MeshBasicMaterial({
+            color,
+            transparent: true,
+            opacity: 1 - clear,
+            depthWrite: false,
+          }),
+        ),
+        skeleton: new THREE.LineBasicMaterial({
+          color: CUBE_DRAWING.markEdge,
           transparent: true,
           opacity: 1 - clear,
           depthWrite: false,
         }),
-        outlined: false,
       };
     case "inverted":
-      // Whatever is behind shows with its colors flipped: (1 - behind) x white + 0.
+      // Like an inverted mouse pointer: a flat shape that shows whatever is under it with
+      // its colors flipped (1 minus the color behind). The picture's see-through value is kept.
       return {
-        depth: depthOnly(),
-        main: new THREE.MeshBasicMaterial({
-          color: "#ffffff",
-          transparent: true,
-          depthWrite: false,
-          blending: THREE.CustomBlending,
-          blendEquation: THREE.AddEquation,
-          blendSrc: THREE.OneMinusDstColorFactor,
-          blendDst: THREE.ZeroFactor,
-        }),
-        outlined: false,
+        ...base,
+        main: oncePerPixel(
+          new THREE.MeshBasicMaterial({
+            color: "#ffffff",
+            // Pure white, untouched by the scene's lighting curve, so the flip is exact.
+            toneMapped: false,
+            transparent: true,
+            depthWrite: false,
+            side: THREE.DoubleSide,
+            blending: THREE.CustomBlending,
+            blendEquation: THREE.AddEquation,
+            blendSrc: THREE.OneMinusDstColorFactor,
+            blendDst: THREE.ZeroFactor,
+            blendEquationAlpha: THREE.AddEquation,
+            blendSrcAlpha: THREE.ZeroFactor,
+            blendDstAlpha: THREE.OneFactor,
+          }),
+        ),
       };
     case "frosted":
+      // Thick frosted glass: blurs and bends what's behind, splits light into colors at
+      // the edges, with a glossy, rainbow-tinted coat that catches the light.
       return {
-        depth: null,
+        ...base,
         main: new THREE.MeshPhysicalMaterial({
-          // Milky glass in the arrow's color: blurs what's behind, and still easy to see.
-          color: new THREE.Color(color).lerp(new THREE.Color(CUBE_DRAWING.glassEdge), 0.3),
-          transmission: 0.7,
-          roughness: 0.7,
-          thickness: 0.5,
-          ior: 1.4,
+          color: new THREE.Color(CUBE_DRAWING.glassEdge),
+          transmission: 1,
+          roughness: 0.3,
+          thickness: 0.6,
+          ior: 1.5,
+          dispersion: 8,
+          attenuationColor: new THREE.Color(color),
+          attenuationDistance: 2.5,
+          clearcoat: 1,
+          clearcoatRoughness: 0.03,
+          iridescence: 1,
+          iridescenceIOR: 1.35,
+          iridescenceThicknessRange: [200, 600],
+          specularIntensity: 1,
+          envMap: glassRoom(gl),
+          envMapIntensity: 1,
           metalness: 0,
-          emissive: new THREE.Color(color),
-          emissiveIntensity: 0.15,
         }),
-        outlined: false,
       };
-    case "glow":
-      return {
-        depth: null,
-        main: new THREE.MeshBasicMaterial({ color, toneMapped: false }),
-        outlined: false,
-      };
+    case "rainbow":
+      return { ...base, main: new THREE.MeshBasicMaterial() };
   }
 }
 
-const GLOW_COLOR = new THREE.Color();
+const RING_RADIUS = 0.95;
+const RING_WIDTH = 0.2;
+const RING_HEAD_LENGTH = 0.5;
+const RING_HEAD_HALF_WIDTH = 0.3;
+const RING_SPAN = 1.5 * Math.PI; // three quarters of a circle
 
-/** The arrow look's materials; the glowing look shifts its color, and pulses to music. */
+/** Shared by every rainbow arrow, so they all flow together. */
+const RAINBOW_TIME = { value: 0 };
+const RAINBOW_LEVEL = { value: 0 };
+
+const RAINBOW_VERTEX = /* glsl */ `
+  uniform int uWorld;
+  varying vec3 vPos;
+  void main() {
+    vPos = uWorld == 1 ? (modelMatrix * vec4(position, 1.0)).xyz : position;
+    gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
+  }
+`;
+/**
+ * A smooth red-green-blue rainbow that flows toward the arrow's tip, its stripes
+ * tilted 30 degrees from the way the arrow points.
+ */
+const RAINBOW_FRAGMENT = /* glsl */ `
+  uniform float uTime;
+  uniform float uLevel;
+  uniform int uKind;
+  uniform float uTurn;
+  uniform vec3 uU;
+  uniform vec3 uV;
+  uniform vec3 uAxis;
+  uniform float uRadius;
+  varying vec3 vPos;
+  const float COS30 = 0.8660254;
+  const float SIN30 = 0.5;
+  // Rainbow cycles per unit of length (an arrow shows two or three colors at once).
+  const float STRIPES = 0.2;
+  void main() {
+    float along;
+    float across;
+    if (uKind == 0) {
+      along = vPos.x;
+      across = vPos.y;
+    } else if (uKind == 1) {
+      along = uTurn * atan(vPos.y, vPos.x) * ${RING_RADIUS.toFixed(3)};
+      across = length(vPos.xy) - ${RING_RADIUS.toFixed(3)};
+    } else {
+      along = uTurn * atan(dot(vPos, uV), dot(vPos, uU)) * uRadius;
+      across = dot(vPos, uAxis);
+    }
+    float phase = (along * COS30 + across * SIN30) * STRIPES - uTime;
+    vec3 color = 0.5 + 0.5 * cos(6.2831853 * (phase + vec3(0.0, 0.3333, 0.6667)));
+    gl_FragColor = vec4(color * (0.9 + 0.35 * uLevel), 1.0);
+  }
+`;
+
+function makeRainbow(flow: RainbowFlow): THREE.ShaderMaterial {
+  const arc = flow.kind === "arc" ? flow : null;
+  return new THREE.ShaderMaterial({
+    vertexShader: RAINBOW_VERTEX,
+    fragmentShader: RAINBOW_FRAGMENT,
+    uniforms: {
+      uTime: RAINBOW_TIME,
+      uLevel: RAINBOW_LEVEL,
+      uWorld: { value: arc ? 1 : 0 },
+      uKind: { value: flow.kind === "line" ? 0 : flow.kind === "ring" ? 1 : 2 },
+      uTurn: { value: flow.kind === "line" ? 1 : flow.turn },
+      uU: { value: new THREE.Vector3(...(arc?.u ?? [1, 0, 0])) },
+      uV: { value: new THREE.Vector3(...(arc?.v ?? [0, 1, 0])) },
+      uAxis: { value: new THREE.Vector3(...(arc?.axis ?? [0, 0, 1])) },
+      uRadius: { value: arc?.radius ?? 1 },
+    },
+  });
+}
+
+/** The arrow look's materials. The rainbow flows (and brightens with music). */
 function useArrowMaterials(color: string): ArrowMaterials {
   const look = useCubeSettings((s) => s.arrowLook);
   const clear = useCubeSettings((s) => s.arrowClear);
-  const mats = useMemo(() => makeArrowMaterials(look, clear, color), [look, clear, color]);
+  const { gl, invalidate } = useThree();
+  const mats = useMemo(() => makeArrowMaterials(look, clear, color, gl), [look, clear, color, gl]);
   useEffect(
     () => () => {
       mats.depth?.dispose();
       mats.main.dispose();
+      mats.skeleton?.dispose();
     },
     [mats],
   );
-  const { invalidate } = useThree();
-  useFrame(({ clock }) => {
-    if (look !== "glow") return;
-    const still = prefersReducedMotion();
+  useFrame((_, delta) => {
+    if (look !== "rainbow" || prefersReducedMotion()) return;
     const levels = groupLevels();
-    const loud = Math.max(levels.corners, levels.edges, levels.centers);
-    const hue = still ? 0.83 : (clock.getElapsedTime() * 0.12) % 1;
-    setGlow(mats.main, GLOW_COLOR.setHSL(hue, 1, 0.5 + 0.2 * loud));
-    if (!still) invalidate();
+    flowRainbow(Math.min(delta, 0.1), Math.max(levels.corners, levels.edges, levels.centers));
+    invalidate();
   });
   return mats;
 }
 
-function setGlow(material: THREE.Material, color: THREE.Color) {
-  (material as THREE.MeshBasicMaterial).color.copy(color);
+function flowRainbow(seconds: number, level: number) {
+  // One full trip through the rainbow every five seconds.
+  RAINBOW_TIME.value = (RAINBOW_TIME.value + seconds / 5) % 1000;
+  RAINBOW_LEVEL.value = level;
+}
+
+/** Moves points out by `d` on every side (a polygon's outline, `d` wider all round). */
+function grow(points: THREE.Vector2[], d: number): THREE.Vector2[] {
+  if (d === 0) return points;
+  let area = 0;
+  points.forEach((p, i) => {
+    const q = points[(i + 1) % points.length]!;
+    area += p.x * q.y - q.x * p.y;
+  });
+  const out = area > 0 ? 1 : -1;
+  const normal = (a: THREE.Vector2, b: THREE.Vector2) =>
+    new THREE.Vector2(b.y - a.y, a.x - b.x).normalize().multiplyScalar(out);
+  return points.map((p, i) => {
+    const prev = points[(i + points.length - 1) % points.length]!;
+    const next = points[(i + 1) % points.length]!;
+    const n1 = normal(prev, p);
+    const n2 = normal(p, next);
+    // The corner moves along the middle of its two sides' normals, far enough to keep both
+    // sides `d` away (capped at sharp tips).
+    const miter = n1.clone().add(n2);
+    const scale = Math.min(3, 2 / Math.max(miter.lengthSq(), 1e-6));
+    return p.clone().add(miter.multiplyScalar(d * scale));
+  });
 }
 
 /** A flat outline made thick, sitting where the flat arrow was. */
-function extrude(shapes: THREE.Shape[], depth: number, sink: number): THREE.ExtrudeGeometry {
+function extrude(
+  shapes: THREE.Shape[],
+  depth: number,
+  sink: number,
+  bevel = false,
+): THREE.ExtrudeGeometry {
   const geometry = new THREE.ExtrudeGeometry(shapes, {
-    depth,
-    bevelEnabled: false,
+    depth: bevel ? depth - 0.05 : depth,
+    bevelEnabled: bevel,
+    bevelSize: 0.025,
+    bevelThickness: 0.025,
+    bevelSegments: 3,
     curveSegments: 12,
   });
-  geometry.translate(0, 0, -sink);
+  geometry.translate(0, 0, bevel ? -sink + 0.025 : -sink);
   return geometry;
 }
 
-/** The arrow's body (and its rim, for solid arrows). */
+/**
+ * One flat-shaped arrow (a circle arrow or a straight one), in its look: a thick body,
+ * its dark rim (solid), its edges (see-through), or a flat top that flips colors (inverted).
+ */
 function ArrowBody({
-  fill,
-  edge,
+  shapes,
+  flow,
   mats,
   outline,
 }: {
-  fill: THREE.BufferGeometry;
-  edge: THREE.BufferGeometry;
+  shapes: (grow: number) => THREE.Shape[];
+  flow: RainbowFlow;
   mats: ArrowMaterials;
   outline: string;
 }) {
+  const look = mats.look;
+  const geometries = useMemo(() => {
+    const fill =
+      look === "inverted"
+        ? new THREE.ShapeGeometry(shapes(0), 12).translate(0, 0, ARROW_DEPTH - ARROW_SINK)
+        : extrude(shapes(0), ARROW_DEPTH, ARROW_SINK, look === "frosted");
+    return {
+      fill,
+      // The rim: wider all round, and just under the top, so the top shows the arrow's color.
+      edge: look === "solid" ? extrude(shapes(RIM), ARROW_DEPTH - 0.015, ARROW_SINK + 0.005) : null,
+      lines: look === "see-through" ? new THREE.EdgesGeometry(fill, 25) : null,
+    };
+  }, [shapes, look]);
+  useEffect(
+    () => () => {
+      geometries.fill.dispose();
+      geometries.edge?.dispose();
+      geometries.lines?.dispose();
+    },
+    [geometries],
+  );
+  const rainbow = useMemo(() => (look === "rainbow" ? makeRainbow(flow) : null), [look, flow]);
+  useEffect(() => () => rainbow?.dispose(), [rainbow]);
   return (
     <>
-      {mats.outlined && (
-        <mesh geometry={edge}>
+      {geometries.edge && (
+        <mesh geometry={geometries.edge}>
           <meshBasicMaterial color={outline} />
         </mesh>
       )}
-      {mats.depth && <mesh geometry={fill} material={mats.depth} renderOrder={3} />}
-      <mesh geometry={fill} material={mats.main} renderOrder={4} />
+      {geometries.lines && mats.skeleton && (
+        <lineSegments geometry={geometries.lines} material={mats.skeleton} renderOrder={2} />
+      )}
+      {mats.depth && <mesh geometry={geometries.fill} material={mats.depth} renderOrder={3} />}
+      <mesh geometry={geometries.fill} material={rainbow ?? mats.main} renderOrder={4} />
     </>
   );
 }
@@ -1605,17 +1800,12 @@ function TurnArrow({
   }
 }
 
-const RING_RADIUS = 0.95;
-const RING_WIDTH = 0.2;
-const RING_HEAD_LENGTH = 0.5;
-const RING_HEAD_HALF_WIDTH = 0.3;
-const RING_SPAN = 1.5 * Math.PI; // three quarters of a circle
-
 /**
  * Flat shapes for a circular arrow lying in the XY plane, seen from +Z.
- * `turn` 1 goes counterclockwise, -1 clockwise. `grow` makes an outline.
+ * `turn` 1 goes counterclockwise, -1 clockwise. `rim` makes the outline, that much
+ * wider on every side (including behind each head).
  */
-function ringArrowShapes(turn: 1 | -1, double: boolean, grow: number): THREE.Shape[] {
+function ringArrowShapes(turn: 1 | -1, double: boolean, rim: number): THREE.Shape[] {
   const headAngle = RING_HEAD_LENGTH / RING_RADIUS;
   const start = -Math.PI / 2 - turn * (Math.PI / 4);
   const end = start + turn * RING_SPAN;
@@ -1624,22 +1814,26 @@ function ringArrowShapes(turn: 1 | -1, double: boolean, grow: number): THREE.Sha
   const at = (angle: number, radius: number) =>
     new THREE.Vector2(Math.cos(angle) * radius, Math.sin(angle) * radius);
 
-  const outer = RING_RADIUS + RING_WIDTH / 2 + grow;
-  const inner = RING_RADIUS - RING_WIDTH / 2 - grow;
+  const outer = RING_RADIUS + RING_WIDTH / 2 + rim;
+  const inner = RING_RADIUS - RING_WIDTH / 2 - rim;
   const steps = 48;
-  const first = start - turn * (grow / RING_RADIUS);
+  const first = start - turn * (rim / RING_RADIUS);
   const ring: THREE.Vector2[] = [];
   for (let i = 0; i <= steps; i++) ring.push(at(first + ((ringEnd - first) * i) / steps, outer));
   for (let i = steps; i >= 0; i--) ring.push(at(first + ((ringEnd - first) * i) / steps, inner));
 
   const heads = tips.map((tip) => {
     const base = tip - turn * headAngle;
-    const half = RING_HEAD_HALF_WIDTH + grow;
-    return new THREE.Shape([
-      at(base, RING_RADIUS - half),
-      at(tip + turn * (grow / RING_RADIUS) * 1.6, RING_RADIUS),
-      at(base, RING_RADIUS + half),
-    ]);
+    return new THREE.Shape(
+      grow(
+        [
+          at(base, RING_RADIUS - RING_HEAD_HALF_WIDTH),
+          at(tip, RING_RADIUS),
+          at(base, RING_RADIUS + RING_HEAD_HALF_WIDTH),
+        ],
+        rim,
+      ),
+    );
   });
   return [new THREE.Shape(ring), ...heads];
 }
@@ -1655,31 +1849,20 @@ function FaceTurnArrow({
   outline: string;
 }) {
   const { turn, double } = arrow;
-  const geometries = useMemo(
-    () => ({
-      fill: extrude(ringArrowShapes(turn, double, 0), ARROW_DEPTH, ARROW_SINK),
-      // The rim: a little wider, and just under the top, so the top shows the arrow's color.
-      edge: extrude(ringArrowShapes(turn, double, 0.05), ARROW_DEPTH - 0.015, ARROW_SINK + 0.005),
-    }),
-    [turn, double],
-  );
-  useEffect(
-    () => () => {
-      geometries.fill.dispose();
-      geometries.edge.dispose();
-    },
-    [geometries],
-  );
+  const shapes = useMemo(() => (rim: number) => ringArrowShapes(turn, double, rim), [turn, double]);
+  const flow = useMemo<RainbowFlow>(() => ({ kind: "ring", turn }), [turn]);
   const quaternion = useMemo(
     () => new THREE.Quaternion().setFromUnitVectors(Z, new THREE.Vector3(...arrow.normal)),
     [arrow.normal],
   );
   return (
     <group position={arrow.center} quaternion={quaternion}>
-      <ArrowBody fill={geometries.fill} edge={geometries.edge} mats={mats} outline={outline} />
+      <ArrowBody shapes={shapes} flow={flow} mats={mats} outline={outline} />
     </group>
   );
 }
+
+const LINE_FLOW: RainbowFlow = { kind: "line" };
 
 /** An arrow lying on the strip of stickers that moves. */
 function StripTurnArrow({
@@ -1692,40 +1875,30 @@ function StripTurnArrow({
   outline: string;
 }) {
   const { layers, double } = placement;
-  const geometries = useMemo(() => {
+  const shapes = useMemo(() => {
     const width = layers === 2 ? 0.5 : 0.2;
     const head = layers === 2 ? 0.62 : 0.4;
-    const shapes = (grow: number) => {
-      const s = new THREE.Shape();
-      const w = width / 2 + grow;
-      s.moveTo(-1.05 - grow, -w);
-      s.lineTo(0.55, -w);
-      s.lineTo(0.55, -head - grow);
-      s.lineTo(1.2 + grow * 1.6, 0);
-      s.lineTo(0.55, head + grow);
-      s.lineTo(0.55, w);
-      s.lineTo(-1.05 - grow, w);
-      s.closePath();
-      if (!double) return [s];
-      const s2 = new THREE.Shape();
-      s2.moveTo(0, -head - grow);
-      s2.lineTo(0.65 + grow * 1.6, 0);
-      s2.lineTo(0, head + grow);
-      s2.closePath();
-      return [s, s2];
-    };
-    return {
-      fill: extrude(shapes(0), ARROW_DEPTH, ARROW_SINK),
-      edge: extrude(shapes(0.06), ARROW_DEPTH - 0.015, ARROW_SINK + 0.005),
+    const v = (x: number, y: number) => new THREE.Vector2(x, y);
+    const w = width / 2;
+    return (rim: number) => {
+      const body = new THREE.Shape(
+        grow(
+          [
+            v(-1.05, -w),
+            v(0.55, -w),
+            v(0.55, -head),
+            v(1.2, 0),
+            v(0.55, head),
+            v(0.55, w),
+            v(-1.05, w),
+          ],
+          rim,
+        ),
+      );
+      if (!double) return [body];
+      return [body, new THREE.Shape(grow([v(0, -head), v(0.65, 0), v(0, head)], rim))];
     };
   }, [layers, double]);
-  useEffect(
-    () => () => {
-      geometries.fill.dispose();
-      geometries.edge.dispose();
-    },
-    [geometries],
-  );
 
   const quaternion = useMemo(() => {
     const x = new THREE.Vector3(...placement.direction);
@@ -1736,7 +1909,7 @@ function StripTurnArrow({
 
   return (
     <group position={placement.center} quaternion={quaternion}>
-      <ArrowBody fill={geometries.fill} edge={geometries.edge} mats={mats} outline={outline} />
+      <ArrowBody shapes={shapes} flow={LINE_FLOW} mats={mats} outline={outline} />
     </group>
   );
 }
@@ -1792,6 +1965,22 @@ function ArcTurnArrow({
     return { geometries, cones };
   }, [arc]);
   useEffect(() => () => parts.geometries.forEach((g) => g.dispose()), [parts]);
+  const rainbow = useMemo(
+    () =>
+      mats.look === "rainbow"
+        ? makeRainbow({
+            kind: "arc",
+            turn: arc.to > arc.from ? 1 : -1,
+            u: arc.u,
+            v: arc.v,
+            axis: arc.axis,
+            radius: arc.radius,
+          })
+        : null,
+    [mats.look, arc],
+  );
+  useEffect(() => () => rainbow?.dispose(), [rainbow]);
+  const main = rainbow ?? mats.main;
 
   const [tube, tubeEdge, cone, coneEdge] = parts.geometries;
   return (
@@ -1802,7 +1991,7 @@ function ArcTurnArrow({
         </mesh>
       )}
       {mats.depth && <mesh geometry={tube} material={mats.depth} renderOrder={3} />}
-      <mesh geometry={tube} material={mats.main} renderOrder={4} />
+      <mesh geometry={tube} material={main} renderOrder={4} />
       {parts.cones.map((c, i) => (
         <group key={i} position={c.position} quaternion={c.quaternion}>
           {mats.outlined && (
@@ -1811,7 +2000,7 @@ function ArcTurnArrow({
             </mesh>
           )}
           {mats.depth && <mesh geometry={cone} material={mats.depth} renderOrder={3} />}
-          <mesh geometry={cone} material={mats.main} renderOrder={4} />
+          <mesh geometry={cone} material={main} renderOrder={4} />
         </group>
       ))}
     </group>

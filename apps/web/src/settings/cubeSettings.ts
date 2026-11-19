@@ -20,7 +20,7 @@ export const CUBE_LOOKS = [
 export type CubeLook = (typeof CUBE_LOOKS)[number];
 
 /** What the turn arrows are made of. */
-export const ARROW_LOOKS = ["solid", "see-through", "inverted", "frosted", "glow"] as const;
+export const ARROW_LOOKS = ["solid", "see-through", "inverted", "frosted", "rainbow"] as const;
 export type ArrowLook = (typeof ARROW_LOOKS)[number];
 /** How see-through the "see-through" arrows are: 0 solid, 1 invisible (kept between these). */
 export const ARROW_CLEAR_RANGE = [0.15, 0.85] as const;

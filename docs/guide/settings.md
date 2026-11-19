@@ -29,10 +29,10 @@ Your choice is saved on this device.
 
 Arrows are thick, like little blocks sitting on the cube, so pieces never poke through them, even when the [UV glow look](#cube.sound) makes the pieces dance. Pick **Arrows:** under the cube:
 
-- **Solid** (the default): the arrow color, with a dark rim so it shows on any sticker.
-- **See-through:** you can see the stickers through it. Slide **How see-through** to choose how much.
-- **Inverted colors:** everything you see through the arrow has its colors flipped (white looks black, blue looks orange-ish), so the arrow always stands out.
-- **Frosted glass:** like a piece of frosted glass, blurring what's behind it.
-- **UV glow:** a bright arrow that slowly changes color, and glows brighter with music.
+- **Solid** (the default): the arrow color, with a dark rim all the way round so it shows on any sticker.
+- **See-through:** you can see the stickers through it, and a thin dark line traces its edges. Slide **How see-through** to choose how much; the lines fade along with it.
+- **Inverted colors:** like an inverted mouse pointer. It shows whatever is under it, with the colors flipped: green looks pink, black looks white. So it always stands out.
+- **Frosted glass:** a thick piece of glass with rounded edges. It blurs and bends what's behind it, splits light into little rainbows at the edges, and shines.
+- **Rainbow:** a smooth rainbow flowing toward the tip, with its stripes tilted a little, so you see two or three colors at once. It glows brighter with music.
 
 Your choice is saved on this device and used on every cube.
