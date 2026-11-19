@@ -22,3 +22,4 @@ export * from "./corner";
 export * from "./twocorner";
 export * from "./capture";
 export * from "./cornersession";
+export * from "./light";

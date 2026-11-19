@@ -29,6 +29,7 @@ import {
 import { fitGrid, type Box, type GridPose } from "./grid";
 import { alignment, alignmentAdvice, facesCamera, KEEP_ALIGNMENT, MIN_ALIGNMENT } from "./guide";
 import { applyGain, exposureGain, type LabImage } from "./image";
+import { LightCoach, type LightAdvice } from "./light";
 import { GLARE_LIMIT, sampleStickers } from "./sample";
 import { MIN_SCORE } from "./session";
 import {
@@ -96,6 +97,8 @@ export interface CornerFrameReport {
   wantColors: [StickerColor, StickerColor, StickerColor] | null;
   /** On the frame a picture is taken: the colors read (27 for a corner, 9 for a face). */
   colors: Lab[] | null;
+  /** The lighting coach's tip, if the light is a problem (light.ts). */
+  light: LightAdvice | null;
 }
 
 export interface CornerSessionOptions {
@@ -306,7 +309,12 @@ export class CornerScanSession {
     };
   }
 
+  private coach = new LightCoach();
+  private light: LightAdvice | null = null;
+
   private brighten(image: LabImage, area: Box) {
+    // The coach looks first, at the picture as the camera gave it.
+    this.light = this.coach.look(image, area);
     const wanted = exposureGain(image, area);
     this.gain = this.gainSet ? this.gain * (1 - GAIN_SPEED) + wanted * GAIN_SPEED : wanted;
     this.gainSet = true;
@@ -616,6 +624,7 @@ export class CornerScanSession {
       facesDone: Object.keys(this.faceShots).length,
       wantColors: this.step === "second" ? this.wantColors : null,
       colors: null,
+      light: this.step === "done" ? null : this.light,
     };
   }
 }
