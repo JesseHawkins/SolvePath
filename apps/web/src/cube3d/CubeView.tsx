@@ -774,7 +774,7 @@ function applyLook(cube: CubeParts, look: CubeLook) {
   }
   cube.bars.visible = look === "uv";
   if (look !== "uv") {
-    cube.group.scale.setScalar(1);
+    wigglePieces(cube, new Float32Array(BAND_COUNT), 0, 0);
     useSound.getState().stop();
   }
 }
@@ -813,6 +813,53 @@ function paint(
 }
 
 const BAR_MATRIX = new THREE.Matrix4();
+/** How much each kind of piece listens to: corners the low notes, edges the middle, centers the high. */
+const PIECE_BANDS: Record<number, [number, number]> = { 3: [0, 6], 2: [8, 20], 1: [24, 40] };
+/** How far a piece pushes out, and how far it tips, at full sound (cubie widths, radians). */
+const WIGGLE_PUSH = 0.16;
+const WIGGLE_TILT = 0.16;
+const WIGGLE_Q = new THREE.Quaternion();
+const WIGGLE_AXIS = new THREE.Vector3();
+const WIGGLE_CENTER = new THREE.Vector3();
+const WIGGLE_LEVELS = new Map<number, number>();
+
+/**
+ * The UV look: each piece (its plastic and its stickers together) pushes out
+ * from the middle and tips a little, each in its own way, with the music.
+ * `amount` 0 puts every piece back home. A turn that's playing sets its own
+ * pieces again right after this (that frame runs later), so turns stay clear.
+ */
+function wigglePieces(cube: CubeParts, bands: Float32Array, amount: number, time: number) {
+  WIGGLE_LEVELS.clear();
+  for (const [kind, [from, to]] of Object.entries(PIECE_BANDS)) {
+    let sum = 0;
+    for (let b = from; b < to; b++) sum += bands[b]!;
+    WIGGLE_LEVELS.set(Number(kind), (amount * sum) / (to - from));
+  }
+  for (const m of [...cube.bodies, ...cube.stickers]) {
+    const { cubie, home, homeQ } = m.userData as {
+      cubie: Vec3;
+      home: THREE.Vector3;
+      homeQ: THREE.Quaternion;
+    };
+    const kind = cubie.filter((v) => v !== 0).length;
+    const level = WIGGLE_LEVELS.get(kind) ?? 0;
+    // Each piece gets its own tipping direction and rhythm, from where it sits.
+    const seed = cubie[0] * 7 + cubie[1] * 13 + cubie[2] * 29;
+    WIGGLE_AXIS.set(Math.sin(seed), Math.cos(seed * 1.7), Math.sin(seed * 2.3)).normalize();
+    WIGGLE_Q.setFromAxisAngle(WIGGLE_AXIS, WIGGLE_TILT * level * Math.sin(time * 9 + seed));
+    WIGGLE_CENTER.set(...cubie);
+    // Turn about the piece's own middle, then push it out from the cube's middle.
+    m.position
+      .copy(home)
+      .sub(WIGGLE_CENTER)
+      .applyQuaternion(WIGGLE_Q)
+      .add(WIGGLE_CENTER)
+      .addScaledVector(WIGGLE_CENTER.normalize(), WIGGLE_PUSH * level);
+    m.quaternion.copy(WIGGLE_Q).multiply(homeQ);
+  }
+}
+
 /** One frame of the UV look. True if it should keep moving. */
 function animateUv(cube: CubeParts, bands: Float32Array, facing: THREE.Quaternion, time: number) {
   const listening = readBands(bands);
@@ -823,8 +870,7 @@ function animateUv(cube: CubeParts, bands: Float32Array, facing: THREE.Quaternio
       bands[b] = still ? 0.25 : 0.25 + 0.2 * Math.sin(time * 1.3 + b * 0.35);
     }
   }
-  const bass = (bands[0]! + bands[1]! + bands[2]! + bands[3]!) / 4;
-  cube.group.scale.setScalar(still ? 1 : 1 + 0.05 * bass);
+  wigglePieces(cube, bands, still ? 0 : 1, time);
   for (const mesh of cube.stickers) {
     const { sticker } = mesh.userData as { sticker: number };
     mesh.material.emissiveIntensity = 0.3 + 1.4 * bands[SIDE_BANDS[Math.floor(sticker / 9)]!]!;

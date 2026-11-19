@@ -1,5 +1,5 @@
 import AxeBuilder from "@axe-core/playwright";
-import { expect, test, type Page } from "@playwright/test";
+import { chromium, expect, test, type Page } from "@playwright/test";
 import { applyMoves, parseAlg, solvedState } from "@solvepath/cube-core";
 
 async function open(page: Page, path: string) {
@@ -121,4 +121,44 @@ test("following a solve marks the pieces each step works on", async ({ page }, t
   expect([2, 3, 5]).toContain((await places(cube)).length);
   await page.screenshot({ path: testInfo.outputPath("pair-marked.png"), fullPage: true });
   expect(errors).toEqual([]);
+});
+
+test("the UV look listens to a microphone and the pieces wiggle", async ({ baseURL }, testInfo) => {
+  test.skip(testInfo.project.name !== "chromium", "One browser is enough.");
+  // Chrome's fake microphone plays a beeping tone. (Its own browser, for the fake devices.)
+  const browser = await chromium.launch({
+    args: [
+      "--use-fake-device-for-media-stream",
+      "--use-fake-ui-for-media-stream",
+      ...(testInfo.project.use.launchOptions?.args ?? []),
+    ],
+    ...(testInfo.project.use.channel ? { channel: testInfo.project.use.channel } : {}),
+  });
+  try {
+    const context = await browser.newContext({
+      baseURL: baseURL!,
+      permissions: ["microphone"],
+    });
+    const page = await context.newPage();
+    const { cube, errors } = await open(page, "cube");
+    await page.getByLabel("Look:").selectOption("uv");
+    await page.getByRole("button", { name: "Use the microphone" }).click();
+    await expect(page.getByTestId("sound-bar")).toContainText("Listening with the microphone");
+    // The pieces move with the beeps (and rest between them): over two seconds, the
+    // pictures aren't all the same.
+    const shots: Buffer[] = [];
+    for (let i = 0; i < 10; i++) {
+      shots.push(await cube.locator("canvas").screenshot());
+      await page.waitForTimeout(200);
+    }
+    expect(shots.some((shot) => !shot.equals(shots[0]!))).toBe(true);
+    await cube.screenshot({ path: testInfo.outputPath("uv-listening.png") });
+    // Picking another look stops listening.
+    await page.getByLabel("Look:").selectOption("standard");
+    await page.getByLabel("Look:").selectOption("uv");
+    await expect(page.getByTestId("sound-bar")).toContainText("Not listening");
+    expect(errors).toEqual([]);
+  } finally {
+    await browser.close();
+  }
 });

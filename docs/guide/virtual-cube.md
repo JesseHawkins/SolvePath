@@ -80,7 +80,7 @@ Your choice is saved on this device and used for every cube in the app.
 
 ## Moving to music {#cube.sound}
 
-With the **UV glow** look, the cube pulses and the bars around it jump along to music. Pick where the sound comes from:
+With the **UV glow** look, the cube dances to music. The stickers glow brighter, the bars around the cube jump, and the pieces wiggle loose: corners thump with the low notes (like drums and bass), edges move with the middle, and centers flicker with the high notes. A layer that's turning holds still until the turn is done, so you can always follow a move. With no sound, the cube sways gently on its own. If your device is set to reduce motion, nothing moves. Pick where the sound comes from:
 
 - **Use the microphone:** it hears music playing in the room.
 - **Use sound from a tab or this computer:** for music already playing on this device. Your browser asks what to share. Pick the tab with your music and turn on sharing its sound (or pick your whole screen and share its sound). This works in Chrome and Edge on a computer. iPhones and iPads can't share sound this way, so use the microphone there.
