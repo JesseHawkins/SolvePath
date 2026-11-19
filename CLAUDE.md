@@ -4,7 +4,7 @@ Working notes for anyone (human or AI) building SolvePath. Keep this file curren
 
 ## Current milestone
 
-**M3 (solvers and patterns): built (2026-11-17), waiting for the owner's test.** Solve page with follow-along, Patterns page, Benchmark page (linked from Diagnostics), all four methods, and machine-checked algorithm data. See `docs/milestones/M03.md` for what the owner should try. The pruning-table cache was skipped on purpose (tables build in about 50 ms; PLAN.md 6). Next: M4 (camera scan product), after the owner says go. Follow-ups for M4 are in PLAN.md 12.3.
+**M4 (camera scan product): in progress (started 2026-11-19).** M3 is closed: the owner found it fast on the Pixel and the iPhone 14 Pro, so the pruning-table cache stays out (PLAN.md 6). M4's scope is PLAN.md 12 (the M4 row) plus its queued requests in PLAN.md 12.3; the scan design is PLAN.md 5.5 to 5.11.
 
 Milestone plan: `docs/PLAN.md` Section 12. **Queued owner requests: `docs/PLAN.md` 12.3. Check it at the start of every build.** Changelogs: `docs/milestones/`. Lessons: `docs/LESSONS.md`.
 

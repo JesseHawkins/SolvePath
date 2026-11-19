@@ -681,11 +681,10 @@ Tests pass, build works, `docs/milestones/MXX.md` changelog, `docs/LESSONS.md` u
 
 ### 12.3 Owner requests queued for later
 
-Small requests from the owner that wait for a later build. Do each one in the build named, then move it to that milestone's changelog. Done so far: the highlight glow (M2); remembered Solve cube, one six-sides scan, piece marks, and cube looks (M3).
+Small requests from the owner that wait for a later build. Do each one in the build named, then move it to that milestone's changelog. Done so far: the highlight glow (M2); remembered Solve cube, one six-sides scan, piece marks, and cube looks (M3). Closed without work: scan speed on the iPhone 14 Pro (the owner finds it plenty fast, 2026-11-19).
 
 | Asked      | Request                                                                                                                                                           | Do in |
 | ---------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----- |
-| 2026-11-17 | Scan speed on the iPhone 14 Pro: measure "ms per picture". The Pixel Pro took 62 ms and the owner finds that plenty fast, so only work on speed if it feels slow. | M4    |
 | 2026-11-17 | Other cubes (the Duncan cube, stickered cubes): run real scans and save their Scan data as tests.                                                                 | M4    |
 | 2026-11-17 | "Too much light" coaching: warn when a side is washed out (stickers read as pure white), as the lighting coach.                                                   | M4    |
 | 2026-11-17 | Extra sides: asking for one on a single doubtful sticker may be too eager (the top-light scan was already right). Look again with more scans.                     | M4    |
