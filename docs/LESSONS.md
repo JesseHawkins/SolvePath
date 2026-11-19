@@ -174,6 +174,10 @@ A candid log, updated at the end of every milestone. It's the raw material for t
 - **Marks belong to stickers, not places.** A state already says which sticker sits where, so a mark keyed by the sticker's own number follows the piece for free, through turns, jumps, reloads, and other pages.
 - **Wait for the page, not the clock.** A test pressed arrow keys before the plan showed up and only passed by luck of timing. Wait for the thing the keys act on.
 
+- **Color math needs `toneMapped: false`.** The inverted arrow's white went through the scene's tone curve and came out about 80% white, so the flip was off. Any material that does exact color math (blending tricks, pure colors) should skip tone mapping.
+- **The deploy's security policy blocks `fetch("data:...")`.** A test that decoded screenshots that way passed locally and failed against the deploy. Decode with `atob` and a Blob instead.
+- **Run the deploy tests before committing, not alongside.** A commit went in while the deploy run was still going, and that run found a failure.
+
 **Do differently next time**
 
 - Look for the source's setups and pictures first.
