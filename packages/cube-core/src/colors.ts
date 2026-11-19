@@ -37,6 +37,39 @@ export const DEFAULT_DISPLAY_COLORS: Readonly<Record<StickerColor, string>> = {
 /** The plastic between stickers on the virtual cube. */
 export const CUBE_BODY_COLOR = "#101114";
 
+/**
+ * Words for colors, for cubes whose colors aren't the usual six. The first six are the
+ * usual ones (the color "slots" every profile has); the rest name other colors a cube
+ * might really have. Each has a typical look, for picking the closest word automatically.
+ */
+export const COLOR_WORDS = [
+  ...STICKER_COLORS,
+  "pink",
+  "purple",
+  "black",
+  "gray",
+  "brown",
+  "teal",
+  "sky",
+  "lime",
+] as const;
+export type ColorWord = (typeof COLOR_WORDS)[number];
+
+export const COLOR_WORD_LOOKS: Readonly<Record<ColorWord, string>> = {
+  ...DEFAULT_DISPLAY_COLORS,
+  pink: "#ff6fb5",
+  purple: "#7a3fd1",
+  black: "#1e1e22",
+  gray: "#8a8d93",
+  brown: "#7b4a2a",
+  teal: "#13a3a0",
+  sky: "#5ec2ff",
+  lime: "#9be03a",
+};
+
+/** A color as OKLab (lightness, green-red, blue-yellow), as the camera measured it. */
+export type MeasuredColor = readonly [number, number, number];
+
 export interface CubeProfile {
   /** Stable id, like "default" or a generated id for a user's cube. */
   readonly id: string;
@@ -47,6 +80,25 @@ export interface CubeProfile {
   readonly displayColors: Readonly<Record<StickerColor, string>>;
   /** Stickerless cubes have colored plastic instead of stickers (helps the camera, M2+). */
   readonly stickerless: boolean;
+  /**
+   * Each color as the camera saw it on this cube (M4), so later scans start from it.
+   * Missing for the built-in standard profile.
+   */
+  readonly measured?: Readonly<Record<StickerColor, MeasuredColor>>;
+  /** The word for each color, when they aren't the usual ones (a pink cube says "pink"). */
+  readonly words?: Readonly<Record<StickerColor, ColorWord>>;
+  /** Marking mode (M4): the color whose stickers carry a dot, so two alike colors can be told apart. */
+  readonly marked?: StickerColor | null;
+}
+
+/** The word for one of a profile's colors. */
+export function colorWord(profile: CubeProfile, color: StickerColor): ColorWord {
+  return profile.words?.[color] ?? color;
+}
+
+/** The word for the color of a face under a profile (the face's color in a solved cube). */
+export function faceWord(profile: CubeProfile, face: Face): ColorWord {
+  return colorWord(profile, profile.scheme[face]);
 }
 
 export const DEFAULT_PROFILE: CubeProfile = {
