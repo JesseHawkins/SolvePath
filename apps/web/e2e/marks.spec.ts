@@ -263,9 +263,9 @@ test("the inverted arrow shows what's under it with its colors flipped", async (
   const result = await page.evaluate(
     async ([plainB64, solidB64, invertedB64]: [string, string, string]) => {
       const read = async (b64: string) => {
-        const bitmap = await createImageBitmap(
-          await (await fetch(`data:image/png;base64,${b64}`)).blob(),
-        );
+        // (Not fetch: the deploy's security policy blocks loading data: links.)
+        const bytes = Uint8Array.from(atob(b64), (ch) => ch.charCodeAt(0));
+        const bitmap = await createImageBitmap(new Blob([bytes], { type: "image/png" }));
         const c = new OffscreenCanvas(bitmap.width, bitmap.height);
         const ctx = c.getContext("2d")!;
         ctx.drawImage(bitmap, 0, 0);
