@@ -1,4 +1,5 @@
 import { expect, test } from "@playwright/test";
+import { openMenu } from "./support/menu";
 
 test("searching the Guide finds a section and opens it", async ({ page }) => {
   await page.goto("guide");
@@ -11,6 +12,7 @@ test("searching the Guide finds a section and opens it", async ({ page }) => {
 
 test("a setting's label opens its Guide entry", async ({ page }) => {
   await page.goto("./");
+  await openMenu(page);
   await page.getByRole("link", { name: "Theme (Opens the Guide)" }).click();
   await expect(page).toHaveURL(/guide\/settings#settings\.appearance\.theme$/);
   await expect(page.getByRole("heading", { name: "Theme", level: 2 })).toBeFocused();
