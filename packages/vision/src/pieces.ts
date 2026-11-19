@@ -136,6 +136,55 @@ export interface PieceFit {
   cost: number;
 }
 
+/**
+ * What a popped cube looks like to the camera: the best fit that ignores the cube's rules
+ * breaks one of them, by far less cost than the best fit that keeps them.
+ *
+ * - `twisted-corner`: a corner turned in place.
+ * - `flipped-edge`: an edge flipped in place.
+ * - `swapped-pieces`: two pieces swapped.
+ *
+ * We don't say which piece: turning any one corner back (or flipping any one edge, or
+ * swapping any two pieces) makes the cube solvable again, and all of them look the same.
+ */
+export type Popped =
+  { kind: "twisted-corner" } | { kind: "flipped-edge" } | { kind: "swapped-pieces" };
+
+/**
+ * How much cheaper the rule-breaking fit must be to call the cube popped. A sticker that
+ * clearly has the wrong color costs 16, and a twisted corner forced back costs two or three
+ * of those. A good scan's best fits differ by under 10 (measured on the owner's photos).
+ */
+export const POPPED_MARGIN = 30;
+
+/** The cheapest pieces, each in its best twist, with no rules at all (a popped cube allows this). */
+export function bestFreeCube(costs: StickerCosts): PieceFit {
+  const corners = bestLayer(pieceOptions(costs, CORNER_STICKERS, CORNER_NAMES), 3);
+  const edges = bestLayer(pieceOptions(costs, EDGE_STICKERS, EDGE_NAMES), 2);
+  return {
+    cubie: {
+      cp: corners.perm,
+      co: corners.twist,
+      ep: edges.perm,
+      eo: edges.twist,
+      centers: [0, 1, 2, 3, 4, 5],
+    },
+    cost: layerCost(corners) + layerCost(edges),
+  };
+}
+
+/** Whether the cube looks popped: the rule-free fit is much cheaper than `valid` and breaks a rule. */
+export function poppedCube(costs: StickerCosts, valid: PieceFit): Popped | null {
+  const free = bestFreeCube(costs);
+  if (valid.cost - free.cost < POPPED_MARGIN) return null;
+  const { cubie } = free;
+  if (cubie.co.reduce((a, b) => a + b, 0) % 3 !== 0) return { kind: "twisted-corner" };
+  if (cubie.eo.reduce((a, b) => a + b, 0) % 2 !== 0) return { kind: "flipped-edge" };
+  if (permutationParity(cubie.cp) !== permutationParity(cubie.ep))
+    return { kind: "swapped-pieces" };
+  return null;
+}
+
 export function bestValidCube(costs: StickerCosts): PieceFit {
   const cornerChoices = bestOfEachParity(
     bestLayer(pieceOptions(costs, CORNER_STICKERS, CORNER_NAMES), 3),

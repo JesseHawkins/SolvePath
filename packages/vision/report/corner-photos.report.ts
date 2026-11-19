@@ -200,6 +200,8 @@ test("two real corner photos give the cube the owner sees", { timeout: 120000 },
   const corners: [CornerReading, CornerReading] = [read("corner-1.jpg"), read("corner-2.jpg")];
   const result = assembleTwoCorners({ corners, mirrored: false });
   expect(result.ok).toBe(true);
+  // A real cube in one piece is never called popped (M4).
+  expect(result.ok && result.popped).toBeNull();
   if (!result.ok) return;
   // Sure, with nothing in doubt: these are good pictures.
   expect(result.unsure).toBe(false);
@@ -241,6 +243,8 @@ test("a scan with fingers and washed-out light is not called sure", () => {
     mirrored: false,
   });
   expect(result.ok).toBe(true);
+  // A real cube in one piece is never called popped (M4).
+  expect(result.ok && result.popped).toBeNull();
   if (!result.ok) return;
   expect(result.unsure).toBe(true);
   expect(result.doubtful.length).toBeGreaterThan(4);
@@ -430,6 +434,9 @@ test("the owner's top-light scan: right from the corners, sure after the extra s
       knownColors: KNOWN,
     });
     expect(result.ok).toBe(true);
+    expect(result.ok && result.popped).toBeNull();
+    // A real cube in one piece is never called popped (M4).
+    expect(result.ok && result.popped).toBeNull();
     if (result.ok) expect(facelets(result.state).join("")).toBe(data.confirmed);
     if (extras.length > 0) expect(result.ok && result.unsure).toBe(false);
   }

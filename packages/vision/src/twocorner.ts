@@ -31,7 +31,7 @@ import {
 import { balancedClusters } from "./cluster";
 import { colorDistance, type Lab } from "./color";
 import { assign } from "./hungarian";
-import { bestValidCube } from "./pieces";
+import { bestValidCube, poppedCube, type Popped, type StickerCosts } from "./pieces";
 
 /** Stickers read from one picture (null = couldn't read it, like shine). */
 export type Reading = readonly (Lab | null)[];
@@ -76,8 +76,32 @@ export type TwoCornerResult =
       doubtful: number[];
       faceColors: Record<Face, Lab>;
       mirrored: boolean;
+      /** Not null if the cube looks popped (a corner twisted, an edge flipped, pieces swapped). */
+      popped: Popped | null;
+      /** What we read at each position (null: couldn't read it), for tap-to-fix. */
+      samples: (Lab | null)[];
+      /** How badly each position's reading fits each face's color, for tap-to-fix. */
+      costs: number[][];
+      /**
+       * For colors we don't know yet with an unknown flip: the best answer the other way
+       * round (a mirror image). Only the user can say which is real ("which color was on
+       * your right?"). Null when the colors settled it.
+       */
+      mirrorAnswer: MirrorAnswer | null;
     }
   | { ok: false; reason: "impossible-colors" };
+
+export type ScanAnswer = Extract<TwoCornerResult, { ok: true }>;
+
+/** The other way round, for a new color set (see `mirrorAnswer`). */
+export interface MirrorAnswer {
+  state: CubeState;
+  cubie: CubieState;
+  faceColors: Record<Face, Lab>;
+  mirrored: boolean;
+  samples: (Lab | null)[];
+  costs: number[][];
+}
 
 /** How much better the best answer must be to count as sure. */
 export const SURE_MARGIN = 10;
@@ -237,6 +261,7 @@ interface Answer {
   centers: Lab[];
   /** The readings placed on the cube. */
   all: (Lab | null)[];
+  costs: number[][];
   mirrored: boolean;
   possible: boolean;
 }
@@ -332,6 +357,7 @@ function solve(
       groupOfFace,
       centers: groups,
       all,
+      costs,
       mirrored,
       possible,
     });
@@ -345,17 +371,9 @@ function solve(
   const other = allowed.find((a) => a.state.some((v, i) => v !== best.state[i]));
   const runnerUp = other?.cost ?? Infinity;
 
-  const faceColors = {} as Record<Face, Lab>;
-  FACES.forEach((f, i) => (faceColors[f] = best.centers[best.groupOfFace[i]!]!));
-  // Doubtful stickers: the cube's rules gave them a color clearly farther away than
-  // another one (the colors and the cube disagree: a finger, a shadow, bad light).
+  const faceColors = colorsOf(best);
   const labels = facelets(best.state);
-  const doubtful = best.all.flatMap((c, pos) => {
-    if (IS_CENTER.has(pos) || !c) return [];
-    const given = colorDistance(c, faceColors[labels[pos]!]);
-    const nearest = Math.min(...FACES.map((f) => colorDistance(c, faceColors[f])));
-    return given - nearest > DOUBT_MARGIN ? [pos] : [];
-  });
+  const doubtful = doubtfulStickers(best.all, faceColors, best.state);
   const close = runnerUp - best.cost < SURE_MARGIN;
   const unsure = close || doubtful.length > 0;
 
@@ -383,6 +401,23 @@ function solve(
     }
   }
 
+  // An unknown flip that the colors can't settle (a new color set, two-corner scan): the
+  // mirror image fits about as well, and only the user can say which is real.
+  let mirrorAnswer: MirrorAnswer | null = null;
+  if (mirrorUnknown) {
+    const other = allowed.find((a) => a.mirrored !== best.mirrored);
+    if (other && other.cost - best.cost < SURE_MARGIN) {
+      mirrorAnswer = {
+        state: other.state,
+        cubie: other.cubie,
+        faceColors: colorsOf(other),
+        mirrored: other.mirrored,
+        samples: other.all,
+        costs: other.costs,
+      };
+    }
+  }
+
   return {
     ok: true,
     state: best.state,
@@ -394,7 +429,104 @@ function solve(
     doubtful,
     faceColors,
     mirrored: best.mirrored,
+    popped: poppedCube(best.costs, { cubie: best.cubie, cost: best.cost - centerCostOf(best) }),
+    samples: best.all,
+    costs: best.costs,
+    mirrorAnswer,
   };
+}
+
+function colorsOf(answer: Answer): Record<Face, Lab> {
+  const faceColors = {} as Record<Face, Lab>;
+  FACES.forEach((f, i) => (faceColors[f] = answer.centers[answer.groupOfFace[i]!]!));
+  return faceColors;
+}
+
+/** The answer's cost without its centers' part (the piece fit's own cost). */
+function centerCostOf(answer: Answer): number {
+  return CENTERS.reduce(
+    (sum, pos, f) =>
+      sum + fitCost(answer.all[pos] ?? null, answer.centers[answer.groupOfFace[f]!]!),
+    0,
+  );
+}
+
+/**
+ * Doubtful stickers: the cube's rules gave them a color clearly farther away than
+ * another one (the colors and the cube disagree: a finger, a shadow, bad light).
+ */
+function doubtfulStickers(
+  samples: readonly (Lab | null)[],
+  faceColors: Readonly<Record<Face, Lab>>,
+  state: CubeState,
+  skip: ReadonlySet<number> = new Set(),
+): number[] {
+  const labels = facelets(state);
+  return samples.flatMap((c, pos) => {
+    if (IS_CENTER.has(pos) || !c || skip.has(pos)) return [];
+    const given = colorDistance(c, faceColors[labels[pos]!]);
+    const nearest = Math.min(...FACES.map((f) => colorDistance(c, faceColors[f])));
+    return given - nearest > DOUBT_MARGIN ? [pos] : [];
+  });
+}
+
+/** A sticker's color, as the user said it is (tap-to-fix): its position and its face's color. */
+export type Pins = Readonly<Record<number, Face>>;
+
+/** What pinning a position to a color costs: nothing for that color, a lot for any other. */
+const PINNED = 1000;
+
+/**
+ * Tap-to-fix: the most likely real cube again, with some stickers set to the colors the user
+ * says they are. Everything else may change to keep the cube real (a fixed sticker often
+ * fixes its whole piece). Doubtful stickers and the popped check are worked out again.
+ */
+export function refit(answer: ScanAnswer, pins: Pins): ScanAnswer {
+  const costs: StickerCosts = answer.costs.map((row, pos) => {
+    const face = pins[pos];
+    return face ? FACES.map((f) => (f === face ? 0 : PINNED)) : row;
+  });
+  const fit = bestValidCube(costs);
+  const state = stickersFromCubie(fit.cubie);
+  return {
+    ...answer,
+    state,
+    cubie: fit.cubie,
+    cost: fit.cost,
+    unsure: false,
+    askFace: null,
+    doubtful: doubtfulStickers(
+      answer.samples,
+      answer.faceColors,
+      state,
+      new Set(Object.keys(pins).map(Number)),
+    ),
+    popped: poppedCube(costs, fit),
+    costs: costs.map((row) => [...row]),
+  };
+}
+
+/** The scan's answer the other way round (the user said the mirror image is the real one). */
+export function takeMirrorAnswer(answer: ScanAnswer): ScanAnswer {
+  const other = answer.mirrorAnswer;
+  if (!other) return answer;
+  const cost = costOf(other.costs, other.cubie);
+  return {
+    ...answer,
+    ...other,
+    cost,
+    unsure: false,
+    askFace: null,
+    doubtful: doubtfulStickers(other.samples, other.faceColors, other.state),
+    popped: poppedCube(other.costs, { cubie: other.cubie, cost }),
+    mirrorAnswer: null,
+  };
+}
+
+/** The cost of a cube's stickers under some sticker costs. */
+function costOf(costs: StickerCosts, cubie: CubieState): number {
+  const labels = facelets(stickersFromCubie(cubie));
+  return labels.reduce((sum, face, pos) => sum + costs[pos]![FACES.indexOf(face)]!, 0);
 }
 
 /**
