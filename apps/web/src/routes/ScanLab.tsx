@@ -28,6 +28,7 @@ import {
 import * as Comlink from "comlink";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
+import { STICKY_ACTIONS_LG, STICKY_STAGE_LG } from "../components/phoneLayout";
 import { GuideLink } from "../guide/GuideLink";
 import { ScanToSolve } from "../solver/ScanToSolve";
 import { contrastRatio } from "../theme/contrast";
@@ -326,22 +327,26 @@ export function ScanLab() {
       : 16 / 9;
 
   return (
-    <section aria-labelledby="scan-heading" className="flex flex-col gap-6">
-      <header>
-        <h1 id="scan-heading" className="text-3xl font-bold">
-          <GuideLink anchor="feature.scan-lab">{t("scan.heading")}</GuideLink>
-        </h1>
-        <p className="mt-2 text-muted">{t("scan.intro")}</p>
-        <p className="mt-1 text-sm text-muted">
-          {t("scan.privacy")} <GuideLink anchor="privacy.camera">{t("nav.guide")}</GuideLink>
-        </p>
-      </header>
+    <section aria-labelledby="scan-heading" className="flex flex-col gap-6 max-lg:gap-3">
+      <h1 id="scan-heading" className="text-3xl font-bold max-lg:text-2xl">
+        <GuideLink anchor="feature.scan-lab">{t("scan.heading")}</GuideLink>
+      </h1>
+      {/* On a phone the intro goes to the end; the privacy promise stays at the top. */}
+      <p className="text-muted max-lg:order-last lg:-mt-4">{t("scan.intro")}</p>
+      <p className="text-sm text-muted max-lg:-mt-2 lg:-mt-5">
+        {t("scan.privacy")} <GuideLink anchor="privacy.camera">{t("nav.guide")}</GuideLink>
+      </p>
 
-      <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_22rem]">
-        <div className="flex flex-col gap-3">
+      <div className="grid grid-cols-[minmax(0,1fr)] gap-6 max-lg:gap-3 lg:grid-cols-[minmax(0,1fr)_22rem]">
+        {/* On a phone, while scanning, the camera and what to do stay at the top. */}
+        <div
+          className={`flex flex-col gap-3 self-start max-lg:gap-2 ${
+            cameraStatus === "on" && !result ? STICKY_STAGE_LG : ""
+          }`}
+        >
           <div
-            className="relative mx-auto w-full overflow-hidden rounded-3xl border border-border bg-surface"
-            style={{ maxWidth: `min(100%, calc(75dvh * ${aspect}))` }}
+            className="relative mx-auto w-full max-w-[min(100%,calc(75dvh*var(--aspect)))] overflow-hidden rounded-3xl border border-border bg-surface max-lg:max-w-[min(100%,calc(44dvh*var(--aspect)))]"
+            style={{ "--aspect": aspect } as React.CSSProperties}
             data-testid="scan-view"
             data-step={frame?.step ?? "off"}
             data-state={frame?.state ?? "off"}
@@ -393,7 +398,7 @@ export function ScanLab() {
               />
             )}
             {cameraStatus !== "on" && (
-              <div className="flex min-h-64 items-center justify-center p-6 text-center">
+              <div className="flex min-h-64 items-center justify-center p-6 text-center max-lg:min-h-48">
                 <CameraMessage status={cameraStatus} onStart={() => void startCamera()} />
               </div>
             )}
@@ -409,7 +414,7 @@ export function ScanLab() {
           )}
           <p
             aria-live="polite"
-            className="text-center text-lg font-semibold"
+            className="text-center text-lg font-semibold max-lg:text-base"
             data-testid="scan-hint"
           >
             {calibration.step === "countdown"
@@ -461,10 +466,10 @@ export function ScanLab() {
                 )}
             </select>
           </label>
-          <div className="flex flex-wrap gap-2">
+          <div className={`flex flex-wrap gap-2 max-lg:order-last ${STICKY_ACTIONS_LG}`}>
             <button
               type="button"
-              className={primaryButton}
+              className={`${primaryButton} max-lg:flex-1`}
               disabled={
                 cameraStatus !== "on" ||
                 calibration.step === "countdown" ||

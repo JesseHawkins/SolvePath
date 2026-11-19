@@ -1,4 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
+import { openMenu } from "./support/menu";
 
 /** Every face one color (held any way). */
 const looksSolved = (facelets: string) =>
@@ -97,6 +98,7 @@ test("remembers the cube across pages and reloads until you change it", async ({
   );
   const scanned = (await cube.getAttribute("data-facelets"))!;
   await expect(page).not.toHaveURL(/setup=/);
+  await openMenu(page);
   await page
     .getByRole("navigation", { name: "Main" })
     .getByRole("link", { name: "Patterns" })

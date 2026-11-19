@@ -178,6 +178,10 @@ A candid log, updated at the end of every milestone. It's the raw material for t
 - **The deploy's security policy blocks `fetch("data:...")`.** A test that decoded screenshots that way passed locally and failed against the deploy. Decode with `atob` and a Blob instead.
 - **Run the deploy tests before committing, not alongside.** A commit went in while the deploy run was still going, and that run found a failure.
 
+- **A bar stuck to the bottom must come last.** `position: sticky; bottom: 0` only stops a bar from dropping below the screen. Anything after it scrolls it off the top.
+- **A one-column grid needs `grid-cols-[minmax(0,1fr)]`.** Without it, the column grows to its widest item. On a phone that made the page wider than the screen, so the phone zoomed out and `innerHeight` came out bigger than the screen.
+- **Test phone layouts by measuring, not by eye.** "Is it fully on screen" with `boundingBox()` against the viewport, at the smallest phone we support, caught both of the above.
+
 **Do differently next time**
 
 - Look for the source's setups and pictures first.

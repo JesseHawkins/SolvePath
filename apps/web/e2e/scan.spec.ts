@@ -1,4 +1,5 @@
 import { expect, test } from "@playwright/test";
+import { expectOnScreen, scrollToBottom } from "./support/onScreen";
 import {
   applyMoves,
   asSeen,
@@ -106,4 +107,23 @@ test("picks the back camera, remembers it, and switches while the camera is on",
   await page.reload();
   await expect(page.getByTestId("scan-camera")).toHaveValue("back");
   expect(errors).toEqual([]);
+});
+
+test("on a phone, the camera, what to do, and Start scan are on screen together", async ({
+  page,
+}) => {
+  // The iPhone 14 Pro in Safari, with its bars showing: the least room we plan for.
+  await page.setViewportSize({ width: 393, height: 660 });
+  await page.goto("scan");
+  await page.getByRole("button", { name: "Turn on the camera" }).click();
+  await page.getByLabel(/^Six sides/).check();
+  const start = page.getByRole("button", { name: "Start scan" });
+  await start.click();
+  const view = page.getByTestId("scan-view");
+  await expect(view).toHaveAttribute("data-step", "faces");
+  const hint = page.getByTestId("scan-hint");
+  const again = page.getByRole("button", { name: /^Start scan$|^Scan again$/ });
+  await expectOnScreen(page, view, hint, again);
+  await scrollToBottom(page);
+  await expectOnScreen(page, view, hint, again);
 });

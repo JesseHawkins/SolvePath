@@ -65,6 +65,9 @@ interface MarkStore {
   color: MarkColor;
   pattern: MarkPattern;
   target: MarkTarget;
+  /** Mark mode: a tap on the cube marks a piece instead of a swipe turning a layer. Not saved. */
+  marking: boolean;
+  setMarking: (on: boolean) => void;
   setColor: (c: MarkColor) => void;
   setPattern: (p: MarkPattern) => void;
   setTarget: (t: MarkTarget) => void;
@@ -86,6 +89,8 @@ export const useMarks = create<MarkStore>()(
       color: "pink",
       pattern: "ring",
       target: "piece",
+      marking: false,
+      setMarking: (marking) => set({ marking }),
       setColor: (color) => set({ color }),
       setPattern: (pattern) => set({ pattern }),
       setTarget: (target) => set({ target }),

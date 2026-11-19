@@ -159,8 +159,10 @@ export function CubeView({
     done: boolean;
     moved: boolean;
   }>(null);
-  // Mark mode: a tap marks a piece instead of a swipe turning a layer.
-  const [marking, setMarking] = useState(false);
+  // Mark mode: a tap marks a piece instead of a swipe turning a layer (see CubeTools).
+  const marking = useMarks((s) => s.marking);
+  // Leaving the page ends mark mode.
+  useEffect(() => () => useMarks.getState().setMarking(false), []);
   const look = useCubeSettings((s) => s.look);
   const userMarks = useMarks((s) => s.marks);
   const marks = useMemo(() => ({ ...userMarks, ...autoMarks }), [userMarks, autoMarks]);
@@ -252,7 +254,7 @@ export function CubeView({
   };
 
   return (
-    <div>
+    <>
       {/* role="application" is the ARIA role for a custom widget that handles its own keys
         and pointer gestures. jsx-a11y doesn't count it as interactive, so we tell it. */}
       {/* eslint-disable-next-line jsx-a11y/no-noninteractive-element-interactions */}
@@ -275,7 +277,8 @@ export function CubeView({
         onPointerMove={onPointerMove}
         onPointerUp={endSwipe}
         onPointerCancel={endSwipe}
-        className={`relative aspect-square w-full touch-none select-none rounded-3xl outline-none focus-visible:ring-4 focus-visible:ring-focus ${
+        // On a phone the cube is shorter than it is wide, so the buttons fit on screen with it.
+        className={`relative aspect-square w-full touch-none select-none rounded-3xl outline-none focus-visible:ring-4 focus-visible:ring-focus max-md:aspect-auto max-md:h-[min(calc(100vw-2rem),40dvh)] ${
           inspecting ? "cursor-grab active:cursor-grabbing" : marking ? "cursor-crosshair" : ""
         }`}
       >
@@ -310,8 +313,7 @@ export function CubeView({
           <WholeCubeBar onMove={(move) => store.getState().doMoves([move])} />
         )}
       </div>
-      {webgl && <CubeTools marking={marking} onMarking={setMarking} look={look} />}
-    </div>
+    </>
   );
 }
 
@@ -319,18 +321,18 @@ const toolButton = "min-h-11 rounded-xl px-3 font-semibold";
 const toolOff = "border border-border bg-raised text-text hover:bg-border";
 const toolOn = "bg-accent text-on-accent";
 
-/** Under the cube: Mark pieces, the look, and (for the UV look) the sound. */
-function CubeTools({
-  marking,
-  onMarking,
-  look,
-}: {
-  marking: boolean;
-  onMarking: (on: boolean) => void;
-  look: CubeLook;
-}) {
+/**
+ * Mark pieces, the look, the arrows, and (for the UV look) the sound. Pages put it under
+ * the cube on a computer, and lower down on a phone so the cube and its buttons fit.
+ */
+export function CubeTools() {
   const { t } = useTranslation();
+  const [webgl] = useState(hasWebGL);
+  const look = useCubeSettings((s) => s.look);
   const setLook = useCubeSettings((s) => s.setLook);
+  const marking = useMarks((s) => s.marking);
+  const onMarking = useMarks((s) => s.setMarking);
+  if (!webgl) return null;
   return (
     <div className="flex flex-col gap-2 p-2">
       <div className="flex flex-wrap items-center gap-2">

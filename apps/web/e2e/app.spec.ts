@@ -1,5 +1,6 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test } from "@playwright/test";
+import { openMenu } from "./support/menu";
 
 // Note: paths have no leading slash, so they work when the app lives in a folder like /cube/.
 
@@ -17,6 +18,7 @@ test("home page shows the app name and works with the keyboard", async ({ page }
 
 test("theme choice applies and is remembered", async ({ page }) => {
   await page.goto("./");
+  await openMenu(page);
   await page.getByRole("combobox", { name: "Theme" }).selectOption("light");
   await expect(page.locator("html")).toHaveAttribute("data-theme", "light");
   await page.reload();

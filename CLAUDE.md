@@ -61,6 +61,7 @@ tools/                 Node scripts (run directly with Node's TypeScript support
 
 - **TypeScript strict** with `noUncheckedIndexedAccess` and `exactOptionalPropertyTypes`. TypeScript 6.0.3 (typescript-eslint doesn't support TS 7 yet).
 - **Internal packages have no build step.** Their `package.json` `exports` point at `src/index.ts`; Vite and Vitest compile them.
+- **Phone layouts:** on a one-column screen the cube or camera sticks to the top (`STICKY_STAGE`) and the main buttons stick to the bottom (`STICKY_ACTIONS`, last in their column), from `apps/web/src/components/phoneLayout.ts`. One-column grids use `grid-cols-[minmax(0,1fr)]`. `e2e/phone.spec.ts` checks it at 393 by 660.
 - **Colors only from theme tokens** (`apps/web/src/theme/tokens.ts`). Tailwind's default palette is turned off, so `bg-red-500` doesn't exist. Use `bg-surface`, `text-muted`, `bg-accent`, and so on. `tokens.test.ts` checks WCAG AA contrast for every theme.
 - **All UI text in `apps/web/src/i18n/en.ts`**, used through `useTranslation()`. Keys are type-checked.
 - **Every feature and setting has a Guide entry.** Add its id to `apps/web/src/guide/registry.ts`, add a heading ending in `{#that.id}` under `docs/guide/`, and link titles with `<GuideLink anchor="that.id">`. `npm run check:guide` fails on any mismatch or broken link.

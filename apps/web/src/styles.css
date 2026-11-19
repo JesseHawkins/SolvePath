@@ -4,6 +4,9 @@
  * Only our theme tokens exist as colors. Tailwind's built-in palette is
  * turned off, so nobody can accidentally use a color that skips theming.
  */
+/* A screen with little height, like a phone on its side. */
+@custom-variant short (@media (max-height: 500px));
+
 @theme {
   --color-*: initial;
   --font-sans: "Lexend Variable", system-ui, sans-serif;

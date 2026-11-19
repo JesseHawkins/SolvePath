@@ -14,8 +14,9 @@ import {
 } from "@solvepath/cube-core";
 import type { GoalId, SolvePlan } from "@solvepath/solvers";
 import { CubeThumb } from "../components/CubeThumb";
-import { CubeView } from "../cube3d/CubeView";
+import { CubeTools, CubeView } from "../cube3d/CubeView";
 import { createCubeStore } from "../cube3d/store";
+import { STICKY_ACTIONS, STICKY_STAGE } from "../components/phoneLayout";
 import { GuideLink } from "../guide/GuideLink";
 import { useCubeSettings } from "../settings/cubeSettings";
 import { CROSS_CHOICES, METHODS, useSolveSettings } from "../settings/solveSettings";
@@ -197,207 +198,216 @@ export function Solve() {
   const patternName = pattern ? t(`patterns.names.${patternKey as "superflip"}`) : null;
 
   return (
-    <section aria-labelledby="solve-heading" className="flex flex-col gap-6">
-      <div>
-        <h1 id="solve-heading" className="text-3xl font-bold">
-          <GuideLink anchor="feature.solve">{t("solve.heading")}</GuideLink>
-        </h1>
-        <p className="mt-2 text-muted">{t("solve.intro")}</p>
-      </div>
+    <section aria-labelledby="solve-heading" className="flex flex-col gap-6 max-md:gap-3">
+      <h1 id="solve-heading" className="text-3xl font-bold max-md:text-2xl">
+        <GuideLink anchor="feature.solve">{t("solve.heading")}</GuideLink>
+      </h1>
+      {/* On a phone the intro goes to the end, so the cube and its buttons fit on screen. */}
+      <p className="text-muted max-md:order-last md:-mt-4">{t("solve.intro")}</p>
 
-      <div className="grid gap-6 md:grid-cols-[minmax(0,1fr)_24rem]">
-        <div className="mx-auto w-full max-w-[min(100%,70dvh)] self-start rounded-3xl border border-border bg-surface">
-          <CubeView
-            store={store}
-            label={t("solve.cubeLabel")}
-            interactive={!following}
-            arrow={following ? (next ?? null) : null}
-            arrowStyle={arrowStyle}
-            highlightMove={following ? (next ?? null) : null}
-            {...(autoMarks ? { autoMarks } : {})}
-          />
+      <div className="grid grid-cols-[minmax(0,1fr)] gap-6 max-md:gap-3 md:grid-cols-[minmax(0,1fr)_24rem] md:grid-rows-[auto_1fr]">
+        <div className={`${STICKY_STAGE} self-start md:col-start-1 md:row-start-1`}>
+          <div className="mx-auto w-full max-w-[min(100%,70dvh)] rounded-3xl border border-border bg-surface">
+            <CubeView
+              store={store}
+              label={t("solve.cubeLabel")}
+              interactive={!following}
+              arrow={following ? (next ?? null) : null}
+              arrowStyle={arrowStyle}
+              highlightMove={following ? (next ?? null) : null}
+              {...(autoMarks ? { autoMarks } : {})}
+            />
+          </div>
         </div>
-
-        {following ? (
-          <FollowPanel
-            following={following}
-            cursor={cursor}
-            marked={markedCount > 0}
-            onNext={forward}
-            onBack={back}
-            onPlayStage={(end) => {
-              store.getState().doMoves(steps.slice(cursor, end).map((s) => s.move));
-              setCursor(end);
-            }}
-            onJump={(to) => {
-              setCube([...following.startMoves, ...steps.slice(0, to).map((x) => x.move)]);
-              setCursor(to);
-            }}
-            onRestart={stopFollowing}
-          />
-        ) : (
-          <div className="flex flex-col gap-4">
-            <div className={panel}>
-              <h2 className="font-semibold">{t("solve.setup")}</h2>
-              <div className="mt-2 flex flex-wrap gap-2">
-                <button
-                  type="button"
-                  className={primaryButton}
-                  onClick={() => void doScramble()}
-                  disabled={scrambling}
-                >
-                  {scrambling ? t("cube.scrambling") : t("cube.scramble")}
-                </button>
-                <button type="button" className={button} onClick={() => setCube([])}>
-                  {t("cube.reset")}
-                </button>
-              </div>
-              {fromScan !== null && (
-                <div className="mt-3 text-sm" data-testid="solve-loaded">
-                  <p className="font-medium">
-                    {t("solve.loaded", {
-                      top: t(`colors.${faceColor("U")}`),
-                      front: t(`colors.${faceColor("F")}`),
-                    })}
-                  </p>
-                  <p className="mt-1 break-words text-muted">
-                    {t("solve.loadedMoves", { moves: fromScan })}
-                  </p>
-                </div>
-              )}
-              <form
-                className="mt-3 flex flex-col gap-2"
-                onSubmit={(e) => {
-                  e.preventDefault();
-                  try {
-                    store.getState().doMoves(parseAlg(text));
-                    setBadMoves(false);
-                  } catch {
-                    setBadMoves(true);
-                  }
-                }}
-              >
-                <label htmlFor="solve-moves" className="text-sm font-medium">
-                  {t("cube.tryLabel")}
-                </label>
-                <div className="flex gap-2">
-                  <input
-                    id="solve-moves"
-                    value={text}
-                    onChange={(e) => setText(e.target.value)}
-                    placeholder={t("cube.tryPlaceholder")}
-                    autoComplete="off"
-                    autoCapitalize="off"
-                    spellCheck={false}
-                    aria-invalid={badMoves}
-                    aria-describedby="solve-moves-help"
-                    className="min-h-11 min-w-0 flex-1 rounded-xl border border-border bg-raised px-3 font-mono"
-                  />
-                  <button type="submit" className={button}>
-                    {t("cube.doAll")}
+        <div className="mx-auto w-full max-w-[min(100%,70dvh)] self-start max-md:order-last md:col-start-1 md:row-start-2">
+          <CubeTools />
+        </div>
+        <div className="md:col-start-2 md:row-span-2 md:row-start-1">
+          {following ? (
+            <FollowPanel
+              following={following}
+              cursor={cursor}
+              marked={markedCount > 0}
+              onNext={forward}
+              onBack={back}
+              onPlayStage={(end) => {
+                store.getState().doMoves(steps.slice(cursor, end).map((s) => s.move));
+                setCursor(end);
+              }}
+              onJump={(to) => {
+                setCube([...following.startMoves, ...steps.slice(0, to).map((x) => x.move)]);
+                setCursor(to);
+              }}
+              onRestart={stopFollowing}
+            />
+          ) : (
+            <div className="flex flex-col gap-4">
+              <div className={panel}>
+                <h2 className="font-semibold">{t("solve.setup")}</h2>
+                <div className="mt-2 flex flex-wrap gap-2">
+                  <button
+                    type="button"
+                    className={primaryButton}
+                    onClick={() => void doScramble()}
+                    disabled={scrambling}
+                  >
+                    {scrambling ? t("cube.scrambling") : t("cube.scramble")}
+                  </button>
+                  <button type="button" className={button} onClick={() => setCube([])}>
+                    {t("cube.reset")}
                   </button>
                 </div>
-                <p id="solve-moves-help" className="text-sm text-muted">
-                  {badMoves ? <span className="text-danger">{t("cube.badMoves")}</span> : null}
-                </p>
-              </form>
-            </div>
-
-            <fieldset className={panel}>
-              <legend className="px-1 font-semibold">
-                <GuideLink anchor="settings.solve.method">{t("solve.method")}</GuideLink>
-              </legend>
-              <div className="flex flex-col gap-2">
-                {METHODS.map((m) => (
-                  <div key={m} className="flex min-h-11 items-start gap-3">
-                    <input
-                      id={`solve-method-${m}`}
-                      type="radio"
-                      name="solve-method"
-                      checked={method === m}
-                      onChange={() => setMethod(m)}
-                      aria-describedby={`solve-method-${m}-help`}
-                      className="mt-1 size-5 accent-accent"
-                    />
-                    <div>
-                      <label htmlFor={`solve-method-${m}`} className="block font-medium">
-                        {t(`methods.${m}.name`)}
-                      </label>
-                      <p id={`solve-method-${m}-help`} className="text-sm text-muted">
-                        {t(`methods.${m}.help`)}
-                      </p>
-                    </div>
+                {fromScan !== null && (
+                  <div className="mt-3 text-sm" data-testid="solve-loaded">
+                    <p className="font-medium">
+                      {t("solve.loaded", {
+                        top: t(`colors.${faceColor("U")}`),
+                        front: t(`colors.${faceColor("F")}`),
+                      })}
+                    </p>
+                    <p className="mt-1 break-words text-muted">
+                      {t("solve.loadedMoves", { moves: fromScan })}
+                    </p>
                   </div>
-                ))}
+                )}
+                <form
+                  className="mt-3 flex flex-col gap-2"
+                  onSubmit={(e) => {
+                    e.preventDefault();
+                    try {
+                      store.getState().doMoves(parseAlg(text));
+                      setBadMoves(false);
+                    } catch {
+                      setBadMoves(true);
+                    }
+                  }}
+                >
+                  <label htmlFor="solve-moves" className="text-sm font-medium">
+                    {t("cube.tryLabel")}
+                  </label>
+                  <div className="flex gap-2">
+                    <input
+                      id="solve-moves"
+                      value={text}
+                      onChange={(e) => setText(e.target.value)}
+                      placeholder={t("cube.tryPlaceholder")}
+                      autoComplete="off"
+                      autoCapitalize="off"
+                      spellCheck={false}
+                      aria-invalid={badMoves}
+                      aria-describedby="solve-moves-help"
+                      className="min-h-11 min-w-0 flex-1 rounded-xl border border-border bg-raised px-3 font-mono"
+                    />
+                    <button type="submit" className={button}>
+                      {t("cube.doAll")}
+                    </button>
+                  </div>
+                  <p id="solve-moves-help" className="text-sm text-muted">
+                    {badMoves ? <span className="text-danger">{t("cube.badMoves")}</span> : null}
+                  </p>
+                </form>
               </div>
-            </fieldset>
 
-            {(method === "cfop" || method === "cfop2") && (
               <fieldset className={panel}>
                 <legend className="px-1 font-semibold">
-                  <GuideLink anchor="settings.solve.cross">{t("solve.cross.legend")}</GuideLink>
+                  <GuideLink anchor="settings.solve.method">{t("solve.method")}</GuideLink>
                 </legend>
-                <div className="flex flex-col gap-1">
-                  {CROSS_CHOICES.map((c) => (
-                    <div key={c} className="flex min-h-11 items-center gap-3">
+                <div className="flex flex-col gap-2">
+                  {METHODS.map((m) => (
+                    <div key={m} className="flex min-h-11 items-start gap-3">
                       <input
-                        id={`solve-cross-${c}`}
+                        id={`solve-method-${m}`}
                         type="radio"
-                        name="solve-cross"
-                        checked={cross === c}
-                        onChange={() => setCross(c)}
-                        className="size-5 accent-accent"
+                        name="solve-method"
+                        checked={method === m}
+                        onChange={() => setMethod(m)}
+                        aria-describedby={`solve-method-${m}-help`}
+                        className="mt-1 size-5 accent-accent"
                       />
-                      <label htmlFor={`solve-cross-${c}`} className="font-medium">
-                        {t(`solve.cross.${c}`)}
-                      </label>
+                      <div>
+                        <label htmlFor={`solve-method-${m}`} className="block font-medium">
+                          {t(`methods.${m}.name`)}
+                        </label>
+                        <p id={`solve-method-${m}-help`} className="text-sm text-muted">
+                          {t(`methods.${m}.help`)}
+                        </p>
+                      </div>
                     </div>
                   ))}
                 </div>
               </fieldset>
-            )}
 
-            <div className={panel}>
-              <h2 className="font-semibold">{t("solve.goal")}</h2>
-              {pattern && patternName ? (
-                <div className="mt-2 flex items-center gap-3">
-                  <CubeThumb
-                    state={applyMoves(solvedState(), parseAlg(pattern.moves))}
-                    label={t("patterns.picture", { name: patternName })}
-                    className="size-16"
-                  />
+              {(method === "cfop" || method === "cfop2") && (
+                <fieldset className={panel}>
+                  <legend className="px-1 font-semibold">
+                    <GuideLink anchor="settings.solve.cross">{t("solve.cross.legend")}</GuideLink>
+                  </legend>
                   <div className="flex flex-col gap-1">
-                    <p data-testid="solve-goal">{t("solve.goalPattern", { name: patternName })}</p>
-                    <Link to="/solve" className="text-sm underline underline-offset-4">
-                      {t("solve.goalSolved")}
+                    {CROSS_CHOICES.map((c) => (
+                      <div key={c} className="flex min-h-11 items-center gap-3">
+                        <input
+                          id={`solve-cross-${c}`}
+                          type="radio"
+                          name="solve-cross"
+                          checked={cross === c}
+                          onChange={() => setCross(c)}
+                          className="size-5 accent-accent"
+                        />
+                        <label htmlFor={`solve-cross-${c}`} className="font-medium">
+                          {t(`solve.cross.${c}`)}
+                        </label>
+                      </div>
+                    ))}
+                  </div>
+                </fieldset>
+              )}
+
+              <div className={panel}>
+                <h2 className="font-semibold">{t("solve.goal")}</h2>
+                {pattern && patternName ? (
+                  <div className="mt-2 flex items-center gap-3">
+                    <CubeThumb
+                      state={applyMoves(solvedState(), parseAlg(pattern.moves))}
+                      label={t("patterns.picture", { name: patternName })}
+                      className="size-16"
+                    />
+                    <div className="flex flex-col gap-1">
+                      <p data-testid="solve-goal">
+                        {t("solve.goalPattern", { name: patternName })}
+                      </p>
+                      <Link to="/solve" className="text-sm underline underline-offset-4">
+                        {t("solve.goalSolved")}
+                      </Link>
+                    </div>
+                  </div>
+                ) : (
+                  <div className="mt-2 flex flex-col gap-1">
+                    <p data-testid="solve-goal">{t("solve.goalSolved")}</p>
+                    <Link to="/patterns" className="text-sm underline underline-offset-4">
+                      {t("nav.patterns")}
                     </Link>
                   </div>
-                </div>
-              ) : (
-                <div className="mt-2 flex flex-col gap-1">
-                  <p data-testid="solve-goal">{t("solve.goalSolved")}</p>
-                  <Link to="/patterns" className="text-sm underline underline-offset-4">
-                    {t("nav.patterns")}
-                  </Link>
-                </div>
-              )}
-            </div>
+                )}
+              </div>
 
-            <button
-              type="button"
-              className={`${primaryButton} min-h-14 text-lg`}
-              onClick={() => void doSolve()}
-              disabled={status === "solving"}
-            >
-              {status === "solving" ? t("solve.solving") : t("solve.solveButton")}
-            </button>
-            {status === "failed" && (
-              <p role="alert" className="text-danger">
-                {t("solve.failed")}
-              </p>
-            )}
-          </div>
-        )}
+              <div className={STICKY_ACTIONS}>
+                <button
+                  type="button"
+                  className={`${primaryButton} min-h-14 w-full text-lg`}
+                  onClick={() => void doSolve()}
+                  disabled={status === "solving"}
+                >
+                  {status === "solving" ? t("solve.solving") : t("solve.solveButton")}
+                </button>
+                {status === "failed" && (
+                  <p role="alert" className="mt-2 text-danger">
+                    {t("solve.failed")}
+                  </p>
+                )}
+              </div>
+            </div>
+          )}
+        </div>
       </div>
     </section>
   );
@@ -436,8 +446,8 @@ function FollowPanel({
   const holdText = stageText(t, plan, { kind: "hold", moves: [], algIds: [] });
 
   return (
-    <div className="flex flex-col gap-4" data-testid="solve-follow">
-      <div className={panel}>
+    <div className="flex flex-col gap-4 max-md:gap-3" data-testid="solve-follow">
+      <div className={`${panel} max-md:order-4`}>
         <p className="text-sm text-muted">
           {t(`methods.${plan.method}.name`)} · {t("solve.totalMoves", { count: plan.totalMoves })}
         </p>
@@ -447,7 +457,7 @@ function FollowPanel({
         )}
       </div>
 
-      <nav aria-label={t("solve.stagesLabel")} className={panel}>
+      <nav aria-label={t("solve.stagesLabel")} className={`${panel} max-md:order-3`}>
         <h2 className="font-semibold">{t("solve.stagesLabel")}</h2>
         <ol className="mt-2 flex flex-wrap gap-2">
           {plan.stages.map((s, i) => {
@@ -475,7 +485,12 @@ function FollowPanel({
         </ol>
       </nav>
 
-      <div className={panel} aria-live="polite" data-testid="solve-stage" data-kind={stage.kind}>
+      <div
+        className={`${panel} max-md:order-1`}
+        aria-live="polite"
+        data-testid="solve-stage"
+        data-kind={stage.kind}
+      >
         {done ? (
           <p className="text-xl font-bold text-success" data-testid="solve-done">
             {plan.goal === "solved" ? t("solve.done") : t("solve.patternDone")}
@@ -522,27 +537,33 @@ function FollowPanel({
         </p>
       </div>
 
-      <div className="flex flex-wrap gap-2">
+      <div className={`flex flex-wrap gap-2 max-md:order-last ${STICKY_ACTIONS}`}>
+        <button type="button" className={button} onClick={onBack} disabled={cursor === 0}>
+          {t("solve.back")}
+        </button>
         {next && (
-          <button type="button" className={primaryButton} onClick={onNext}>
+          <button type="button" className={`${primaryButton} max-md:flex-1`} onClick={onNext}>
             {isRotation(next)
               ? `${t("solve.rotation")} (${formatMove(next)})`
               : t("solve.next", { move: formatMove(next) })}
           </button>
         )}
-        <button type="button" className={button} onClick={onBack} disabled={cursor === 0}>
-          {t("solve.back")}
-        </button>
         {!done && cursor < stageEnd && (
           <button type="button" className={button} onClick={() => onPlayStage(stageEnd)}>
             {t("solve.playStage")}
           </button>
         )}
+        <button type="button" className={`${button} max-md:hidden`} onClick={onRestart}>
+          {t("solve.restart")}
+        </button>
+      </div>
+      {/* On a phone, Start over sits lower down, away from the buttons you press all the time. */}
+      <div className="max-md:order-5 md:hidden">
         <button type="button" className={button} onClick={onRestart}>
           {t("solve.restart")}
         </button>
       </div>
-      <p className="text-sm text-muted">{t("solve.keys")}</p>
+      <p className="text-sm text-muted max-md:hidden">{t("solve.keys")}</p>
     </div>
   );
 }

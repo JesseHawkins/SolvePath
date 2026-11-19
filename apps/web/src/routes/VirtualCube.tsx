@@ -10,8 +10,9 @@ import {
   type Move,
 } from "@solvepath/cube-core";
 import { ARROW_STYLES } from "../cube3d/arrow";
-import { CubeView } from "../cube3d/CubeView";
+import { CubeTools, CubeView } from "../cube3d/CubeView";
 import { createCubeStore } from "../cube3d/store";
+import { STICKY_STAGE } from "../components/phoneLayout";
 import { GuideLink } from "../guide/GuideLink";
 import { useCubeSettings } from "../settings/cubeSettings";
 
@@ -82,16 +83,15 @@ export function VirtualCube() {
   };
 
   return (
-    <section aria-labelledby="cube-heading" className="flex flex-col gap-6">
-      <div>
-        <h1 id="cube-heading" className="text-3xl font-bold">
-          <GuideLink anchor="feature.virtual-cube">{t("cube.heading")}</GuideLink>
-        </h1>
-        <p className="mt-2 text-muted">{t("cube.intro")}</p>
-      </div>
+    <section aria-labelledby="cube-heading" className="flex flex-col gap-6 max-md:gap-3">
+      <h1 id="cube-heading" className="text-3xl font-bold max-md:text-2xl">
+        <GuideLink anchor="feature.virtual-cube">{t("cube.heading")}</GuideLink>
+      </h1>
+      {/* On a phone the intro goes to the end, so the cube and its buttons fit on screen. */}
+      <p className="text-muted max-md:order-last md:-mt-4">{t("cube.intro")}</p>
 
-      <div className="grid gap-6 md:grid-cols-[minmax(0,1fr)_22rem]">
-        <div className="flex flex-col gap-3">
+      <div className="grid grid-cols-[minmax(0,1fr)] gap-6 max-md:gap-3 md:grid-cols-[minmax(0,1fr)_22rem] md:grid-rows-[auto_1fr]">
+        <div className={`${STICKY_STAGE} self-start md:col-start-1 md:row-start-1`}>
           <div className="mx-auto w-full max-w-[min(100%,70dvh)] rounded-3xl border border-border bg-surface">
             <CubeView
               store={store}
@@ -103,15 +103,19 @@ export function VirtualCube() {
               highlightMove={nextStep ?? null}
             />
           </div>
+        </div>
+        <div className="mx-auto flex w-full max-w-[min(100%,70dvh)] flex-col gap-3 self-start max-md:order-last md:col-start-1 md:row-start-2">
+          <CubeTools />
           <p id="cube-help" className="text-sm text-muted">
             {t("cube.help")} <GuideLink anchor="cube.controls">{t("nav.guide")}</GuideLink>
           </p>
         </div>
 
-        <div className="flex flex-col gap-4">
+        {/* On a phone: the status and buttons first, then the turn buttons, then the rest. */}
+        <div className="flex flex-col gap-4 max-md:gap-3 md:col-start-2 md:row-span-2 md:row-start-1">
           <div
             aria-live="polite"
-            className="rounded-2xl border border-border bg-surface p-4"
+            className="rounded-2xl border border-border bg-surface p-4 max-md:order-1 max-md:py-2"
             data-testid="cube-status"
             data-solved={solved}
           >
@@ -121,7 +125,7 @@ export function VirtualCube() {
             <p className="text-sm text-muted">{t("cube.moveCount", { count: history.length })}</p>
           </div>
 
-          <div className="flex flex-wrap gap-2">
+          <div className="flex flex-wrap gap-2 max-md:order-2">
             <button
               type="button"
               className={primaryButton}
@@ -143,7 +147,7 @@ export function VirtualCube() {
             </button>
           </div>
           {scramble && (
-            <p className="text-sm">
+            <p className="text-sm max-md:order-3">
               <span className="text-muted">{t("cube.scrambledWith")}: </span>
               <span className="font-mono" data-testid="cube-scramble">
                 {scramble}
@@ -152,7 +156,7 @@ export function VirtualCube() {
           )}
 
           <form
-            className="flex flex-col gap-2 rounded-2xl border border-border bg-surface p-4"
+            className="flex flex-col gap-2 rounded-2xl border border-border bg-surface p-4 max-md:order-5"
             onSubmit={(e) => {
               e.preventDefault();
               const moves = readMoves();
@@ -230,7 +234,7 @@ export function VirtualCube() {
             )}
           </form>
 
-          <fieldset className="rounded-2xl border border-border bg-surface p-4">
+          <fieldset className="rounded-2xl border border-border bg-surface p-4 max-md:order-6">
             <legend className="px-1 font-semibold">
               <GuideLink anchor="settings.cube.arrows">{t("cube.arrows.legend")}</GuideLink>
             </legend>
@@ -266,7 +270,7 @@ export function VirtualCube() {
               role="group"
               aria-labelledby={`cube-buttons-${group.id}`}
               aria-describedby={`cube-buttons-${group.id}-help`}
-              className="flex flex-col gap-2"
+              className="flex flex-col gap-2 max-md:order-4"
             >
               <h2 id={`cube-buttons-${group.id}`} className="font-semibold">
                 {t(`cube.buttons.${group.id}.title`)}
@@ -293,7 +297,7 @@ export function VirtualCube() {
             </div>
           ))}
 
-          <div className="rounded-2xl border border-border bg-surface p-4">
+          <div className="rounded-2xl border border-border bg-surface p-4 max-md:order-7">
             <h2 className="font-semibold">{t("cube.history")}</h2>
             <p className="mt-1 break-words font-mono text-sm" data-testid="cube-history">
               {history.length === 0 ? (

@@ -12,6 +12,7 @@
 export const FEATURE_IDS = [
   "feature.home",
   "feature.guide",
+  "feature.phone-layout",
   "feature.virtual-cube",
   "feature.inspect",
   "feature.marks",

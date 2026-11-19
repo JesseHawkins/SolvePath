@@ -12,6 +12,7 @@ export const en = {
   },
   nav: {
     label: "Main",
+    menu: "Menu",
     home: "Home",
     guide: "Guide",
     cube: "Cube",
