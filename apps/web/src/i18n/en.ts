@@ -96,7 +96,7 @@ export const en = {
       "see-through": "See-through",
       inverted: "Inverted colors",
       frosted: "Frosted glass",
-      glow: "UV glow",
+      rainbow: "Rainbow",
       clear: "How see-through:",
     },
     look: {

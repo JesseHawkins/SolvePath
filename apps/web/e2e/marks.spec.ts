@@ -228,7 +228,7 @@ test("every arrow look draws, on the classic and the UV cube", async ({ page }, 
   const arrows = page.getByLabel("Arrows:");
   for (const look of ["standard", "uv"]) {
     await page.getByLabel("Look:").selectOption(look);
-    for (const value of ["solid", "see-through", "inverted", "frosted", "glow"]) {
+    for (const value of ["solid", "see-through", "inverted", "frosted", "rainbow"]) {
       await arrows.selectOption(value);
       await page.waitForTimeout(150);
       await cube.screenshot({ path: testInfo.outputPath(`arrow-${look}-${value}.png`) });
@@ -240,5 +240,59 @@ test("every arrow look draws, on the classic and the UV cube", async ({ page }, 
   await page.reload();
   await expect(page.getByLabel("Arrows:")).toHaveValue("see-through");
   await expect(page.getByLabel("How see-through:")).toHaveValue("0.8");
+  expect(errors).toEqual([]);
+});
+
+test("the inverted arrow shows what's under it with its colors flipped", async ({
+  page,
+}, testInfo) => {
+  test.skip(testInfo.project.name !== "chromium", "One browser is enough.");
+  const { cube, errors } = await open(page, "cube");
+  const canvas = cube.locator("canvas");
+  // The cube with no arrow, then the solid arrow (to find its top), then the inverted one.
+  const plain = await canvas.screenshot();
+  await page.getByLabel("Arrows:").selectOption("solid");
+  await page.getByLabel("Type some moves").fill("R");
+  await page.getByRole("button", { name: "One at a time" }).click();
+  await page.waitForTimeout(200);
+  const solid = await canvas.screenshot();
+  await page.getByLabel("Arrows:").selectOption("inverted");
+  await page.waitForTimeout(200);
+  const inverted = await canvas.screenshot();
+
+  const result = await page.evaluate(
+    async ([plainB64, solidB64, invertedB64]: [string, string, string]) => {
+      const read = async (b64: string) => {
+        const bitmap = await createImageBitmap(
+          await (await fetch(`data:image/png;base64,${b64}`)).blob(),
+        );
+        const c = new OffscreenCanvas(bitmap.width, bitmap.height);
+        const ctx = c.getContext("2d")!;
+        ctx.drawImage(bitmap, 0, 0);
+        return ctx.getImageData(0, 0, bitmap.width, bitmap.height).data;
+      };
+      const [p, s, v] = await Promise.all([read(plainB64), read(solidB64), read(invertedB64)]);
+      // The solid arrow's top: light blue where the plain cube wasn't, and different again
+      // with the inverted arrow (the glow frame around the turning layer is the same in both).
+      let top = 0;
+      let flipped = 0;
+      const near = (a: Uint8ClampedArray, b: Uint8ClampedArray, i: number, d: number) =>
+        [0, 1, 2].every((k) => Math.abs(a[i + k]! - b[i + k]!) <= d);
+      for (let i = 0; i < p.length; i += 4) {
+        const blue = s[i + 2]! > 200 && s[i + 2]! - s[i]! > 50;
+        if (!blue || near(s, p, i, 30) || near(s, v, i, 30)) continue;
+        top++;
+        if ([0, 1, 2].every((k) => Math.abs(v[i + k]! - (255 - p[i + k]!)) <= 24)) flipped++;
+      }
+      return { top, flipped };
+    },
+    [plain.toString("base64"), solid.toString("base64"), inverted.toString("base64")] as [
+      string,
+      string,
+      string,
+    ],
+  );
+  expect(result.top).toBeGreaterThan(300);
+  expect(result.flipped / result.top).toBeGreaterThan(0.9);
   expect(errors).toEqual([]);
 });
