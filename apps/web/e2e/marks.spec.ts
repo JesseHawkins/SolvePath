@@ -162,3 +162,61 @@ test("the UV look listens to a microphone and the pieces wiggle", async ({ baseU
     await browser.close();
   }
 });
+
+test("the sound check moves the corners, then the edges, then the centers", async ({
+  page,
+}, testInfo) => {
+  test.skip(testInfo.project.name !== "chromium", "One browser is enough.");
+  test.setTimeout(60_000);
+  const { cube, errors } = await open(page, "cube");
+  await page.getByLabel("Look:").selectOption("uv");
+  await page.getByRole("button", { name: "Play a sound check" }).click();
+  const bar = page.getByTestId("sound-bar");
+  const level = async (group: string) =>
+    Number(await page.locator(`[role=meter][data-group=${group}]`).getAttribute("aria-valuenow"));
+  for (const [part, loud] of [
+    ["low", "corners"],
+    ["mid", "edges"],
+    ["high", "centers"],
+  ] as const) {
+    await expect(bar).toHaveAttribute("data-part", part, { timeout: 10_000 });
+    // While this part plays, its group is clearly the loudest.
+    await expect
+      .poll(
+        async () => {
+          const levels = {
+            corners: await level("corners"),
+            edges: await level("edges"),
+            centers: await level("centers"),
+          };
+          const others = Object.entries(levels).filter(([g]) => g !== loud);
+          return others.every(([, v]) => levels[loud] > v + 15);
+        },
+        { timeout: 4_000 },
+      )
+      .toBe(true);
+    await cube.screenshot({ path: testInfo.outputPath(`check-${part}.png`) });
+  }
+  // It ends by itself.
+  await expect(bar).toHaveAttribute("data-source", "off", { timeout: 10_000 });
+  await expect(bar).toContainText("Not listening");
+  expect(errors).toEqual([]);
+});
+
+test("the demo song starts with the high notes and plays out loud", async ({ page }, testInfo) => {
+  test.skip(testInfo.project.name !== "chromium", "One browser is enough.");
+  const { errors } = await open(page, "cube");
+  await page.getByLabel("Look:").selectOption("uv");
+  await page.getByRole("button", { name: "Play a demo song" }).click();
+  const bar = page.getByTestId("sound-bar");
+  await expect(bar).toHaveAttribute("data-part", "high");
+  await expect(bar).toContainText("Watch the centers");
+  await expect
+    .poll(async () =>
+      Number(await page.locator("[role=meter][data-group=centers]").getAttribute("aria-valuenow")),
+    )
+    .toBeGreaterThan(20);
+  await page.getByRole("button", { name: "Stop", exact: true }).click();
+  await expect(bar).toHaveAttribute("data-source", "off");
+  expect(errors).toEqual([]);
+});

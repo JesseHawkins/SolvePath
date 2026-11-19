@@ -85,7 +85,12 @@ With the **UV glow** look, the cube dances to music. The stickers glow brighter,
 - **Use the microphone:** it hears music playing in the room.
 - **Use sound from a tab or this computer:** for music already playing on this device. Your browser asks what to share. Pick the tab with your music and turn on sharing its sound (or pick your whole screen and share its sound). This works in Chrome and Edge on a computer. iPhones and iPads can't share sound this way, so use the microphone there.
 
-Before you press one of these buttons, nothing listens. The sound is only measured, inside your device, to move the cube. It is never recorded, saved, or sent anywhere. Press **Stop listening** to stop. It also stops when you pick another look or leave the page. See [Privacy](#privacy.microphone).
+- **Play a sound check:** plays out loud, five seconds each: low notes (watch the corners), then middle notes (the edges), then high notes (the centers).
+- **Play a demo song:** a short tune made by the app. It starts with only high notes, adds drums and bass, then chords and a tune, then everything together. The box says what's playing and which pieces to watch.
+
+The test sounds need no microphone and work on every device. While any sound is on, three bars show how loud the low, middle, and high notes are.
+
+Before you press one of the listening buttons, nothing listens. The sound is only measured, inside your device, to move the cube. It is never recorded, saved, or sent anywhere. Press **Stop listening** to stop. It also stops when you pick another look or leave the page. See [Privacy](#privacy.microphone).
 
 ## Trying moves {#cube.tryMoves}
 

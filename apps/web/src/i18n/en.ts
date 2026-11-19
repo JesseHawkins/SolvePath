@@ -103,7 +103,23 @@ export const en = {
       title: "Make it move to music",
       mic: "Use the microphone",
       shared: "Use sound from a tab or this computer",
-      stop: "Stop listening",
+      stop: "Stop",
+      tests: "Or play a test sound (out loud):",
+      play: {
+        check: "Play a sound check",
+        song: "Play a demo song",
+      },
+      part: {
+        low: "Now: low notes, like drums and bass. Watch the corners.",
+        mid: "Now: middle notes, like chords and a tune. Watch the edges.",
+        high: "Now: high notes, like hi-hats and sparkles. Watch the centers.",
+        all: "Now: everything together. The whole cube dances.",
+      },
+      group: {
+        corners: "Low notes: corners",
+        edges: "Middle notes: edges",
+        centers: "High notes: centers",
+      },
       off: "Not listening. The cube glows on its own.",
       on: {
         mic: "Listening with the microphone. The sound stays on this device.",
