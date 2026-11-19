@@ -34,7 +34,14 @@ import {
   type Vec3,
 } from "@solvepath/cube-core";
 import { GuideLink } from "../guide/GuideLink";
-import { CUBE_LOOKS, useCubeSettings, type CubeLook } from "../settings/cubeSettings";
+import {
+  ARROW_CLEAR_RANGE,
+  ARROW_LOOKS,
+  CUBE_LOOKS,
+  useCubeSettings,
+  type ArrowLook,
+  type CubeLook,
+} from "../settings/cubeSettings";
 import { CUBE_DRAWING } from "../theme/tokens";
 import { useThemeTokens } from "../theme/useThemeTokens";
 import {
@@ -351,8 +358,52 @@ function CubeTools({
           </select>
         </label>
       </div>
+      <ArrowLookPicker />
       {marking && <MarkBar />}
       {look === "uv" && <SoundBar />}
+    </div>
+  );
+}
+
+/** What the turn arrows are made of, and how see-through. */
+function ArrowLookPicker() {
+  const { t } = useTranslation();
+  const arrowLook = useCubeSettings((s) => s.arrowLook);
+  const setArrowLook = useCubeSettings((s) => s.setArrowLook);
+  const clear = useCubeSettings((s) => s.arrowClear);
+  const setClear = useCubeSettings((s) => s.setArrowClear);
+  return (
+    <div className="flex flex-wrap items-center gap-2 text-sm">
+      <label className="flex items-center gap-2">
+        <span className="font-semibold">
+          <GuideLink anchor="settings.cube.arrow-look">{t("cube.arrowLook.label")}</GuideLink>
+        </span>
+        <select
+          value={arrowLook}
+          onChange={(e) => setArrowLook(e.target.value as ArrowLook)}
+          className="min-h-11 rounded-xl border border-border bg-raised px-2"
+        >
+          {ARROW_LOOKS.map((l) => (
+            <option key={l} value={l}>
+              {t(`cube.arrowLook.${l}`)}
+            </option>
+          ))}
+        </select>
+      </label>
+      {arrowLook === "see-through" && (
+        <label className="flex items-center gap-2">
+          <span>{t("cube.arrowLook.clear")}</span>
+          <input
+            type="range"
+            min={ARROW_CLEAR_RANGE[0]}
+            max={ARROW_CLEAR_RANGE[1]}
+            step={0.05}
+            value={clear}
+            onChange={(e) => setClear(Number(e.target.value))}
+            className="min-h-11 accent-accent"
+          />
+        </label>
+      )}
     </div>
   );
 }
@@ -1387,6 +1438,143 @@ function LayerGlow({
   );
 }
 
+/** Arrows have a body: from just under where they sit to well above it, so pieces (even
+ * dancing in the UV look) stay inside them instead of poking through. */
+const ARROW_DEPTH = 0.22;
+const ARROW_SINK = 0.03;
+
+interface ArrowMaterials {
+  /** Writes depth only, so the look below colors just the arrow's nearest surface. */
+  depth: THREE.Material | null;
+  main: THREE.Material;
+  /** Solid arrows get a dark rim, to stand out on any sticker. */
+  outlined: boolean;
+}
+
+function makeArrowMaterials(look: ArrowLook, clear: number, color: string): ArrowMaterials {
+  const depthOnly = () =>
+    new THREE.MeshBasicMaterial({ colorWrite: false, transparent: true, depthWrite: true });
+  switch (look) {
+    case "solid":
+      return { depth: null, main: new THREE.MeshBasicMaterial({ color }), outlined: true };
+    case "see-through":
+      return {
+        depth: depthOnly(),
+        main: new THREE.MeshBasicMaterial({
+          color,
+          transparent: true,
+          opacity: 1 - clear,
+          depthWrite: false,
+        }),
+        outlined: false,
+      };
+    case "inverted":
+      // Whatever is behind shows with its colors flipped: (1 - behind) x white + 0.
+      return {
+        depth: depthOnly(),
+        main: new THREE.MeshBasicMaterial({
+          color: "#ffffff",
+          transparent: true,
+          depthWrite: false,
+          blending: THREE.CustomBlending,
+          blendEquation: THREE.AddEquation,
+          blendSrc: THREE.OneMinusDstColorFactor,
+          blendDst: THREE.ZeroFactor,
+        }),
+        outlined: false,
+      };
+    case "frosted":
+      return {
+        depth: null,
+        main: new THREE.MeshPhysicalMaterial({
+          // Milky glass in the arrow's color: blurs what's behind, and still easy to see.
+          color: new THREE.Color(color).lerp(new THREE.Color(CUBE_DRAWING.glassEdge), 0.3),
+          transmission: 0.7,
+          roughness: 0.7,
+          thickness: 0.5,
+          ior: 1.4,
+          metalness: 0,
+          emissive: new THREE.Color(color),
+          emissiveIntensity: 0.15,
+        }),
+        outlined: false,
+      };
+    case "glow":
+      return {
+        depth: null,
+        main: new THREE.MeshBasicMaterial({ color, toneMapped: false }),
+        outlined: false,
+      };
+  }
+}
+
+const GLOW_COLOR = new THREE.Color();
+
+/** The arrow look's materials; the glowing look shifts its color, and pulses to music. */
+function useArrowMaterials(color: string): ArrowMaterials {
+  const look = useCubeSettings((s) => s.arrowLook);
+  const clear = useCubeSettings((s) => s.arrowClear);
+  const mats = useMemo(() => makeArrowMaterials(look, clear, color), [look, clear, color]);
+  useEffect(
+    () => () => {
+      mats.depth?.dispose();
+      mats.main.dispose();
+    },
+    [mats],
+  );
+  const { invalidate } = useThree();
+  useFrame(({ clock }) => {
+    if (look !== "glow") return;
+    const still = prefersReducedMotion();
+    const levels = groupLevels();
+    const loud = Math.max(levels.corners, levels.edges, levels.centers);
+    const hue = still ? 0.83 : (clock.getElapsedTime() * 0.12) % 1;
+    setGlow(mats.main, GLOW_COLOR.setHSL(hue, 1, 0.5 + 0.2 * loud));
+    if (!still) invalidate();
+  });
+  return mats;
+}
+
+function setGlow(material: THREE.Material, color: THREE.Color) {
+  (material as THREE.MeshBasicMaterial).color.copy(color);
+}
+
+/** A flat outline made thick, sitting where the flat arrow was. */
+function extrude(shapes: THREE.Shape[], depth: number, sink: number): THREE.ExtrudeGeometry {
+  const geometry = new THREE.ExtrudeGeometry(shapes, {
+    depth,
+    bevelEnabled: false,
+    curveSegments: 12,
+  });
+  geometry.translate(0, 0, -sink);
+  return geometry;
+}
+
+/** The arrow's body (and its rim, for solid arrows). */
+function ArrowBody({
+  fill,
+  edge,
+  mats,
+  outline,
+}: {
+  fill: THREE.BufferGeometry;
+  edge: THREE.BufferGeometry;
+  mats: ArrowMaterials;
+  outline: string;
+}) {
+  return (
+    <>
+      {mats.outlined && (
+        <mesh geometry={edge}>
+          <meshBasicMaterial color={outline} />
+        </mesh>
+      )}
+      {mats.depth && <mesh geometry={fill} material={mats.depth} renderOrder={3} />}
+      <mesh geometry={fill} material={mats.main} renderOrder={4} />
+    </>
+  );
+}
+
 function TurnArrow({
   move,
   style,
@@ -1399,20 +1587,21 @@ function TurnArrow({
   outline: string;
 }) {
   const placement = useMemo(() => arrowFor(move, style), [move, style]);
+  const mats = useArrowMaterials(color);
   switch (placement.kind) {
     case "arc":
-      return <ArcTurnArrow arc={placement} color={color} outline={outline} />;
+      return <ArcTurnArrow arc={placement} mats={mats} outline={outline} />;
     case "face":
       return (
         <>
-          <FaceTurnArrow arrow={placement} color={color} outline={outline} />
+          <FaceTurnArrow arrow={placement} mats={mats} outline={outline} />
           {placement.alsoStrip && (
-            <StripTurnArrow placement={placement.alsoStrip} color={color} outline={outline} />
+            <StripTurnArrow placement={placement.alsoStrip} mats={mats} outline={outline} />
           )}
         </>
       );
     case "strip":
-      return <StripTurnArrow placement={placement} color={color} outline={outline} />;
+      return <StripTurnArrow placement={placement} mats={mats} outline={outline} />;
   }
 }
 
@@ -1458,18 +1647,19 @@ function ringArrowShapes(turn: 1 | -1, double: boolean, grow: number): THREE.Sha
 /** A circular arrow on the face that turns. */
 function FaceTurnArrow({
   arrow,
-  color,
+  mats,
   outline,
 }: {
   arrow: FaceArrow;
-  color: string;
+  mats: ArrowMaterials;
   outline: string;
 }) {
   const { turn, double } = arrow;
   const geometries = useMemo(
     () => ({
-      fill: new THREE.ShapeGeometry(ringArrowShapes(turn, double, 0)),
-      edge: new THREE.ShapeGeometry(ringArrowShapes(turn, double, 0.05)),
+      fill: extrude(ringArrowShapes(turn, double, 0), ARROW_DEPTH, ARROW_SINK),
+      // The rim: a little wider, and just under the top, so the top shows the arrow's color.
+      edge: extrude(ringArrowShapes(turn, double, 0.05), ARROW_DEPTH - 0.015, ARROW_SINK + 0.005),
     }),
     [turn, double],
   );
@@ -1486,31 +1676,26 @@ function FaceTurnArrow({
   );
   return (
     <group position={arrow.center} quaternion={quaternion}>
-      <mesh geometry={geometries.edge}>
-        <meshBasicMaterial color={outline} side={THREE.DoubleSide} />
-      </mesh>
-      <mesh geometry={geometries.fill} position={[0, 0, 0.01]}>
-        <meshBasicMaterial color={color} side={THREE.DoubleSide} />
-      </mesh>
+      <ArrowBody fill={geometries.fill} edge={geometries.edge} mats={mats} outline={outline} />
     </group>
   );
 }
 
-/** A flat arrow lying on the strip of stickers that moves. */
+/** An arrow lying on the strip of stickers that moves. */
 function StripTurnArrow({
   placement,
-  color,
+  mats,
   outline,
 }: {
   placement: Extract<ReturnType<typeof arrowFor>, { kind: "strip" }>;
-  color: string;
+  mats: ArrowMaterials;
   outline: string;
 }) {
   const { layers, double } = placement;
-  const shapes = useMemo(() => {
+  const geometries = useMemo(() => {
     const width = layers === 2 ? 0.5 : 0.2;
     const head = layers === 2 ? 0.62 : 0.4;
-    const make = (grow: number) => {
+    const shapes = (grow: number) => {
       const s = new THREE.Shape();
       const w = width / 2 + grow;
       s.moveTo(-1.05 - grow, -w);
@@ -1521,24 +1706,25 @@ function StripTurnArrow({
       s.lineTo(0.55, w);
       s.lineTo(-1.05 - grow, w);
       s.closePath();
-      if (double) {
-        const s2 = new THREE.Shape();
-        s2.moveTo(0, -head - grow);
-        s2.lineTo(0.65 + grow * 1.6, 0);
-        s2.lineTo(0, head + grow);
-        s2.closePath();
-        return new THREE.ShapeGeometry([s, s2]);
-      }
-      return new THREE.ShapeGeometry(s);
+      if (!double) return [s];
+      const s2 = new THREE.Shape();
+      s2.moveTo(0, -head - grow);
+      s2.lineTo(0.65 + grow * 1.6, 0);
+      s2.lineTo(0, head + grow);
+      s2.closePath();
+      return [s, s2];
     };
-    return { fill: make(0), edge: make(0.06) };
+    return {
+      fill: extrude(shapes(0), ARROW_DEPTH, ARROW_SINK),
+      edge: extrude(shapes(0.06), ARROW_DEPTH - 0.015, ARROW_SINK + 0.005),
+    };
   }, [layers, double]);
   useEffect(
     () => () => {
-      shapes.fill.dispose();
-      shapes.edge.dispose();
+      geometries.fill.dispose();
+      geometries.edge.dispose();
     },
-    [shapes],
+    [geometries],
   );
 
   const quaternion = useMemo(() => {
@@ -1550,12 +1736,7 @@ function StripTurnArrow({
 
   return (
     <group position={placement.center} quaternion={quaternion}>
-      <mesh geometry={shapes.edge}>
-        <meshBasicMaterial color={outline} />
-      </mesh>
-      <mesh geometry={shapes.fill} position={[0, 0, 0.01]}>
-        <meshBasicMaterial color={color} />
-      </mesh>
+      <ArrowBody fill={geometries.fill} edge={geometries.edge} mats={mats} outline={outline} />
     </group>
   );
 }
@@ -1567,7 +1748,15 @@ const ARC_OUTLINE = 0.035;
 const UP = new THREE.Vector3(0, 1, 0);
 
 /** A big curved arrow around the cube, for turning the whole cube. */
-function ArcTurnArrow({ arc, color, outline }: { arc: ArcArrow; color: string; outline: string }) {
+function ArcTurnArrow({
+  arc,
+  mats,
+  outline,
+}: {
+  arc: ArcArrow;
+  mats: ArrowMaterials;
+  outline: string;
+}) {
   const parts = useMemo(() => {
     const sign = arc.to > arc.from ? 1 : -1;
     const headAngle = ARC_HEAD_LENGTH / arc.radius;
@@ -1607,20 +1796,22 @@ function ArcTurnArrow({ arc, color, outline }: { arc: ArcArrow; color: string; o
   const [tube, tubeEdge, cone, coneEdge] = parts.geometries;
   return (
     <group>
-      <mesh geometry={tubeEdge}>
-        <meshBasicMaterial color={outline} side={THREE.BackSide} />
-      </mesh>
-      <mesh geometry={tube}>
-        <meshBasicMaterial color={color} />
-      </mesh>
+      {mats.outlined && (
+        <mesh geometry={tubeEdge}>
+          <meshBasicMaterial color={outline} side={THREE.BackSide} />
+        </mesh>
+      )}
+      {mats.depth && <mesh geometry={tube} material={mats.depth} renderOrder={3} />}
+      <mesh geometry={tube} material={mats.main} renderOrder={4} />
       {parts.cones.map((c, i) => (
         <group key={i} position={c.position} quaternion={c.quaternion}>
-          <mesh geometry={coneEdge}>
-            <meshBasicMaterial color={outline} side={THREE.BackSide} />
-          </mesh>
-          <mesh geometry={cone}>
-            <meshBasicMaterial color={color} />
-          </mesh>
+          {mats.outlined && (
+            <mesh geometry={coneEdge}>
+              <meshBasicMaterial color={outline} side={THREE.BackSide} />
+            </mesh>
+          )}
+          {mats.depth && <mesh geometry={cone} material={mats.depth} renderOrder={3} />}
+          <mesh geometry={cone} material={mats.main} renderOrder={4} />
         </group>
       ))}
     </group>

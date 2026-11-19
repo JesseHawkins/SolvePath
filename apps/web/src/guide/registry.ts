@@ -31,6 +31,7 @@ export const FEATURE_IDS = [
 export const SETTINGS_KEYS = [
   "settings.appearance.theme",
   "settings.cube.arrows",
+  "settings.cube.arrow-look",
   "settings.cube.look",
   "settings.scan.capture-mode",
   "settings.scan.method",

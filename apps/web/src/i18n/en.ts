@@ -90,6 +90,15 @@ export const en = {
       },
       clear: "Take off all marks",
     },
+    arrowLook: {
+      label: "Arrows:",
+      solid: "Solid",
+      "see-through": "See-through",
+      inverted: "Inverted colors",
+      frosted: "Frosted glass",
+      glow: "UV glow",
+      clear: "How see-through:",
+    },
     look: {
       label: "Look:",
       standard: "Classic (black plastic)",

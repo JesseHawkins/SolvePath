@@ -220,3 +220,25 @@ test("the demo song starts with the high notes and plays out loud", async ({ pag
   await expect(bar).toHaveAttribute("data-source", "off");
   expect(errors).toEqual([]);
 });
+
+test("every arrow look draws, on the classic and the UV cube", async ({ page }, testInfo) => {
+  const { cube, errors } = await open(page, "cube");
+  await page.getByLabel("Type some moves").fill("R U");
+  await page.getByRole("button", { name: "One at a time" }).click();
+  const arrows = page.getByLabel("Arrows:");
+  for (const look of ["standard", "uv"]) {
+    await page.getByLabel("Look:").selectOption(look);
+    for (const value of ["solid", "see-through", "inverted", "frosted", "glow"]) {
+      await arrows.selectOption(value);
+      await page.waitForTimeout(150);
+      await cube.screenshot({ path: testInfo.outputPath(`arrow-${look}-${value}.png`) });
+    }
+  }
+  // The see-through amount has a slider, and both choices are kept.
+  await arrows.selectOption("see-through");
+  await page.getByLabel("How see-through:").fill("0.8");
+  await page.reload();
+  await expect(page.getByLabel("Arrows:")).toHaveValue("see-through");
+  await expect(page.getByLabel("How see-through:")).toHaveValue("0.8");
+  expect(errors).toEqual([]);
+});
