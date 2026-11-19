@@ -24,3 +24,15 @@ Face arrows are only for the six outer faces. Two-layer moves (like r) and middl
 Every circle lies flat on its own face. You can't see the left, bottom, or back face from the normal view, so for those faces you also get the straight arrow on a face you can see. To see the circle itself, press [Inspect](#feature.inspect) and spin the cube around.
 
 Your choice is saved on this device.
+
+## What the arrows are made of {#settings.cube.arrow-look}
+
+Arrows are thick, like little blocks sitting on the cube, so pieces never poke through them, even when the [UV glow look](#cube.sound) makes the pieces dance. Pick **Arrows:** under the cube:
+
+- **Solid** (the default): the arrow color, with a dark rim so it shows on any sticker.
+- **See-through:** you can see the stickers through it. Slide **How see-through** to choose how much.
+- **Inverted colors:** everything you see through the arrow has its colors flipped (white looks black, blue looks orange-ish), so the arrow always stands out.
+- **Frosted glass:** like a piece of frosted glass, blurring what's behind it.
+- **UV glow:** a bright arrow that slowly changes color, and glows brighter with music.
+
+Your choice is saved on this device and used on every cube.
