@@ -13,7 +13,7 @@
  * draws when something changes, to save battery.
  */
 import { Canvas, useFrame, useThree } from "@react-three/fiber";
-import { useEffect, useMemo, useRef, useState, type RefObject } from "react";
+import { Fragment, useEffect, useMemo, useRef, useState, type RefObject } from "react";
 import { useTranslation } from "react-i18next";
 import { useStore } from "zustand";
 import * as THREE from "three";
@@ -57,7 +57,18 @@ import {
   type Mark,
   type Marks,
 } from "./marks";
-import { BAND_COUNT, canShareSound, canUseMic, readBands, useSound, holdSound } from "./sound";
+import {
+  BAND_COUNT,
+  canShareSound,
+  canUseMic,
+  groupLevel,
+  groupLevels,
+  holdSound,
+  PIECE_GROUPS,
+  readBands,
+  useSound,
+  type PieceGroup,
+} from "./sound";
 import { RotationIcon } from "./RotationIcon";
 import type { CubeStore } from "./store";
 import { moveForSwipe } from "./swipe";
@@ -418,13 +429,21 @@ function MarkBar() {
 
 function SoundBar() {
   const { t } = useTranslation();
-  const { source, problem, listen, stop } = useSound();
+  const { source, problem, part, listen, play, stop } = useSound();
   // Stop listening when no cube is on screen any more.
   useEffect(() => holdSound(), []);
+  const playing = source === "check" || source === "song";
+  let status: string;
+  if (problem) status = t(`cube.sound.problem.${problem}`);
+  else if (playing && part) status = t(`cube.sound.part.${part}`);
+  else if (source === "mic" || source === "shared") status = t(`cube.sound.on.${source}`);
+  else status = t("cube.sound.off");
   return (
     <div
       className="flex flex-col gap-2 rounded-2xl border border-border bg-bg p-3 text-sm"
       data-testid="sound-bar"
+      data-source={source}
+      data-part={part ?? ""}
     >
       <p className="font-semibold">
         <GuideLink anchor="cube.sound">{t("cube.sound.title")}</GuideLink>
@@ -450,6 +469,20 @@ function SoundBar() {
             {t("cube.sound.shared")}
           </button>
         )}
+      </div>
+      <p className="font-semibold">{t("cube.sound.tests")}</p>
+      <div className="flex flex-wrap gap-2">
+        {(["check", "song"] as const).map((sound) => (
+          <button
+            key={sound}
+            type="button"
+            aria-pressed={source === sound}
+            onClick={() => void play(sound)}
+            className={`${toolButton} ${source === sound ? toolOn : toolOff}`}
+          >
+            {t(`cube.sound.play.${sound}`)}
+          </button>
+        ))}
         {source !== "off" && (
           <button type="button" onClick={stop} className={`${toolButton} ${toolOff}`}>
             {t("cube.sound.stop")}
@@ -457,12 +490,49 @@ function SoundBar() {
         )}
       </div>
       <p aria-live="polite" className="text-muted">
-        {problem
-          ? t(`cube.sound.problem.${problem}`)
-          : source === "off"
-            ? t("cube.sound.off")
-            : t(`cube.sound.on.${source}`)}
+        {status}
       </p>
+      {source !== "off" && <SoundMeter />}
+    </div>
+  );
+}
+
+/** Three bars: how loud the low, middle, and high notes are, and what each moves. */
+function SoundMeter() {
+  const { t } = useTranslation();
+  const [levels, setLevels] = useState<Record<PieceGroup, number>>({
+    corners: 0,
+    edges: 0,
+    centers: 0,
+  });
+  useEffect(() => {
+    const timer = setInterval(() => setLevels({ ...groupLevels() }), 100);
+    return () => clearInterval(timer);
+  }, []);
+  return (
+    <div
+      className="grid grid-cols-[auto_1fr] items-center gap-x-2 gap-y-1"
+      data-testid="sound-meter"
+    >
+      {(Object.keys(PIECE_GROUPS) as PieceGroup[]).map((g) => (
+        <Fragment key={g}>
+          <span>{t(`cube.sound.group.${g}`)}</span>
+          <div
+            className="h-3 overflow-hidden rounded-full bg-raised"
+            role="meter"
+            aria-label={t(`cube.sound.group.${g}`)}
+            aria-valuemin={0}
+            aria-valuemax={100}
+            aria-valuenow={Math.round(levels[g] * 100)}
+            data-group={g}
+          >
+            <div
+              className="h-full bg-accent"
+              style={{ width: `${Math.round(levels[g] * 100)}%` }}
+            />
+          </div>
+        </Fragment>
+      ))}
     </div>
   );
 }
@@ -813,8 +883,6 @@ function paint(
 }
 
 const BAR_MATRIX = new THREE.Matrix4();
-/** How much each kind of piece listens to: corners the low notes, edges the middle, centers the high. */
-const PIECE_BANDS: Record<number, [number, number]> = { 3: [0, 6], 2: [8, 20], 1: [24, 40] };
 /** How far a piece pushes out, and how far it tips, at full sound (cubie widths, radians). */
 const WIGGLE_PUSH = 0.16;
 const WIGGLE_TILT = 0.16;
@@ -830,12 +898,10 @@ const WIGGLE_LEVELS = new Map<number, number>();
  * pieces again right after this (that frame runs later), so turns stay clear.
  */
 function wigglePieces(cube: CubeParts, bands: Float32Array, amount: number, time: number) {
-  WIGGLE_LEVELS.clear();
-  for (const [kind, [from, to]] of Object.entries(PIECE_BANDS)) {
-    let sum = 0;
-    for (let b = from; b < to; b++) sum += bands[b]!;
-    WIGGLE_LEVELS.set(Number(kind), (amount * sum) / (to - from));
-  }
+  // Corners have 3 stickers, edges 2, centers 1.
+  WIGGLE_LEVELS.set(3, amount * groupLevel(bands, "corners"));
+  WIGGLE_LEVELS.set(2, amount * groupLevel(bands, "edges"));
+  WIGGLE_LEVELS.set(1, amount * groupLevel(bands, "centers"));
   for (const m of [...cube.bodies, ...cube.stickers]) {
     const { cubie, home, homeQ } = m.userData as {
       cubie: Vec3;
