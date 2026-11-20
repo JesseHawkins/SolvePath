@@ -415,7 +415,7 @@ test("the owner's six-sides scan after a dark corner: sure and right", () => {
   if (result.ok) expect(facelets(result.state).join("")).toBe(data.confirmed);
 });
 
-test("the owner's top-light scan: right from the corners, sure after the extra sides", () => {
+test("the owner's top-light scan: right and sure from the corners alone", () => {
   const file = path.resolve(DIR, "../scans/top-light.json");
   const data = JSON.parse(fs.readFileSync(file, "utf8")) as {
     confirmed: string;
@@ -434,11 +434,11 @@ test("the owner's top-light scan: right from the corners, sure after the extra s
       knownColors: KNOWN,
     });
     expect(result.ok).toBe(true);
-    expect(result.ok && result.popped).toBeNull();
     // A real cube in one piece is never called popped (M4).
     expect(result.ok && result.popped).toBeNull();
     if (result.ok) expect(facelets(result.state).join("")).toBe(data.confirmed);
-    if (extras.length > 0) expect(result.ok && result.unsure).toBe(false);
+    // Sure either way: one doubtful square alone no longer asks for an extra side (M4).
+    expect(result.ok && result.unsure).toBe(false);
   }
 });
 

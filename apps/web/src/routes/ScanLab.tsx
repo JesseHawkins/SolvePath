@@ -115,7 +115,14 @@ export function ScanLab() {
   const saved = savedMirror(deviceId);
   const flip: FlipSetting = flipChoice ?? (saved === null ? "auto" : saved ? "flipped" : "normal");
   const [calibration, setCalibration] = useState<Calibration>({ step: "idle" });
-  const [target, setTarget] = useState<{ alg: string; state: CubeState } | null>(null);
+  /** "Check the scan": the cube to make. `chained`: its moves start from the last one. */
+  const [target, setTarget] = useState<{
+    alg: string;
+    state: CubeState;
+    chained: boolean;
+  } | null>(null);
+  /** Checks in a row (chained "Give me moves"): how many scans matched, of how many. */
+  const [tally, setTally] = useState({ right: 0, total: 0 });
   const overlay = useRef<HTMLCanvasElement>(null);
   const calibrationFrames = useRef(0);
 
@@ -230,9 +237,14 @@ export function ScanLab() {
       if (report.step === "done") {
         setScanning(false);
         setScanData(await vision.cornerScanData());
+        const r = report.result;
+        if (target && r?.ok) {
+          const right = sameCube(r.state, nameScannedColors(r.faceColors), target.state);
+          setTally((n) => ({ right: n.right + (right ? 1 : 0), total: n.total + 1 }));
+        }
       }
     },
-    [vision, scanning, calibration.step, deviceId, t, method],
+    [vision, scanning, calibration.step, deviceId, t, method, target],
   );
 
   useFramePump(
@@ -274,10 +286,16 @@ export function ScanLab() {
     drawCornerGuide(ctx, frame, ask, top, wanted, lit, mirrorPreview, tokens);
   }, [frame, tokens, mirrorPreview, t]);
 
-  const newTarget = async () => {
+  /**
+   * New moves to check a scan with: from a solved cube, or (to check several scans in a
+   * row without solving) from the cube as the last check left it.
+   */
+  const newTarget = async (fromHere = false) => {
     const { randomScrambleForEvent } = await import("cubing/scramble");
     const alg = (await randomScrambleForEvent("333")).toString();
-    setTarget({ alg, state: applyMoves(solvedState(), parseAlg(alg)) });
+    const start = fromHere && target ? target.state : solvedState();
+    setTarget({ alg, state: applyMoves(start, parseAlg(alg)), chained: fromHere });
+    if (!fromHere) setTally({ right: 0, total: 0 });
   };
 
   const result = frame?.result ?? null;
@@ -544,15 +562,29 @@ export function ScanLab() {
             <h2 className="font-semibold">
               <GuideLink anchor="scan.check">{t("scan.check.title")}</GuideLink>
             </h2>
-            <p className="text-sm text-muted">{t("scan.check.help")}</p>
+            <p className="text-sm text-muted">
+              {target?.chained ? t("scan.check.chainedHelp") : t("scan.check.help")}
+            </p>
             {target && (
               <p className="mt-2 font-mono" data-testid="scan-target">
                 {target.alg}
               </p>
             )}
-            <button type="button" className={`${button} mt-2`} onClick={() => void newTarget()}>
-              {t("scan.check.new")}
-            </button>
+            {tally.total > 0 && (
+              <p className="mt-2 text-sm" data-testid="scan-tally">
+                {t("scan.check.tally", { right: tally.right, total: tally.total })}
+              </p>
+            )}
+            <div className="mt-2 flex flex-wrap gap-2">
+              <button type="button" className={button} onClick={() => void newTarget()}>
+                {t("scan.check.new")}
+              </button>
+              {target && verdict !== null && (
+                <button type="button" className={button} onClick={() => void newTarget(true)}>
+                  {t("scan.check.more")}
+                </button>
+              )}
+            </div>
           </div>
 
           <fieldset className="rounded-2xl border border-border bg-surface p-4">

@@ -65,6 +65,8 @@ Keep your fingers off the side you're showing.
 
 Want to know if a scan is right? Press **Give me moves**. Start with a solved cube, white on top and green facing you, and do those moves. Then scan it. We'll tell you if the scan matches the cube you made.
 
+To check more scans in a row without solving the cube each time, press **Next check: more moves from here** after a scan. Do the new moves on your cube as it is, and scan again. We count how many scans were right.
+
 ## Which camera {#settings.scan.camera}
 
 Pick the camera to scan with:

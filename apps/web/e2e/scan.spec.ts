@@ -23,6 +23,9 @@ test("scans a cube from the camera, in a worker, and gets it right", async ({ pa
   await page.getByLabel("Normal").check();
   // This clip shows the six sides one at a time.
   await page.getByLabel(/^Six sides/).check();
+  // A check target too (the clip's cube isn't it, so it won't match).
+  await page.getByRole("button", { name: "Give me moves" }).click();
+  const firstTarget = await page.getByTestId("scan-target").textContent();
   await page.getByRole("button", { name: "Start scan" }).click();
 
   const result = page.getByTestId("scan-result");
@@ -30,6 +33,12 @@ test("scans a cube from the camera, in a worker, and gets it right", async ({ pa
   await expect(result).toHaveAttribute("data-ok", "true");
   await expect(page.getByTestId("scan-progress").getByRole("img")).toHaveCount(6);
   expect(await page.getByTestId("scan-view").getAttribute("data-step")).toBe("done");
+  // Checks in a row: the tally counts it, and the next moves start from this cube.
+  await expect(page.getByTestId("scan-verdict")).toContainText("doesn't match");
+  await expect(page.getByTestId("scan-tally")).toContainText("0 right of 1");
+  await page.getByRole("button", { name: "Next check: more moves from here" }).click();
+  await expect(page.getByText("Don't solve it")).toBeVisible();
+  await expect(page.getByTestId("scan-target")).not.toHaveText(firstTarget!);
   // "Six sides" asks for each side by color, so the cube ends in whatever hold that makes.
   // The scan must be the real cube in one of those holds...
   const real = applyMoves(solvedState(), parseAlg(FAKE_CAMERA_CUBE));

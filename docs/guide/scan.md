@@ -45,6 +45,17 @@ Then press **Yes, solve it** to get help solving it, one step at a time.
 
 If we haven't seen your cube's colors before, and we don't know yet whether your camera shows things like a mirror, we ask one question: which color is on the side next to your right hand, when you hold the cube like you did for the first picture. We only ask once for each camera.
 
+## When two colors keep getting mixed up {#scan.marking}
+
+Under a warm lamp, red and orange can look almost the same to a camera. If the same two colors get mixed up in two scans in a row, we suggest a trick:
+
+1. Put a small dot on every square of one of the two colors: all 9 of them, the middle one too. A label dot or a bit of painter's tape works. Keep it small, about a quarter of the square wide. Don't use ink: it can stain.
+2. Press **I've put the dots on** and scan again.
+
+We look for the dots, and every square with one gets that color. Your cube remembers it, so later scans look for the dots too. When you take the dots off, open **Your cubes** and press **I took the dots off**.
+
+We suggest a white or a black dot, whichever stands out more from both colors.
+
 ## Type it in instead {#scan.net-editor}
 
 If the camera can't read your cube, press **Type it in instead**.

@@ -1,5 +1,5 @@
 /** "Your cubes": pick the cube in use, rename one (from the list), or remove one. */
-import { DEFAULT_PROFILE, STICKER_COLORS, type CubeProfile } from "@solvepath/cube-core";
+import { colorWord, DEFAULT_PROFILE, STICKER_COLORS, type CubeProfile } from "@solvepath/cube-core";
 import { useTranslation } from "react-i18next";
 import { GuideLink } from "../guide/GuideLink";
 import { PROFILE_NAMES, useProfiles, type ProfileName } from "../settings/profiles";
@@ -10,7 +10,7 @@ const button =
 
 export function ProfilesPanel() {
   const { t } = useTranslation();
-  const { profiles, activeId, setActive, rename, remove } = useProfiles();
+  const { profiles, activeId, setActive, rename, remove, update } = useProfiles();
   const all: CubeProfile[] = [DEFAULT_PROFILE, ...profiles];
   return (
     <details className="rounded-2xl border border-border bg-surface p-3" data-testid="profiles">
@@ -37,6 +37,11 @@ export function ProfilesPanel() {
                 <span className="font-semibold">{profileLabel(t, p)}</span>
                 {inUse && <span className="text-sm text-muted">({t("profiles.inUse")})</span>}
               </div>
+              {p.marked && (
+                <p className="text-sm">
+                  {t("profiles.dots", { color: t(`colors.${colorWord(p, p.marked)}`) })}
+                </p>
+              )}
               <div className="flex flex-wrap gap-2">
                 {!inUse && (
                   <button type="button" className={button} onClick={() => setActive(p.id)}>
@@ -59,6 +64,15 @@ export function ProfilesPanel() {
                         ))}
                       </select>
                     </label>
+                    {p.marked && (
+                      <button
+                        type="button"
+                        className={button}
+                        onClick={() => update({ ...p, marked: null })}
+                      >
+                        {t("profiles.dotsOff")}
+                      </button>
+                    )}
                     <button type="button" className={button} onClick={() => remove(p.id)}>
                       {t("profiles.remove")}
                     </button>

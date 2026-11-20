@@ -22,6 +22,7 @@ export const FEATURE_IDS = [
   "scan.light",
   "scan.review",
   "scan.net-editor",
+  "scan.marking",
   "settings.cube-profiles",
   "help.popped-cube",
   "feature.scan-lab",

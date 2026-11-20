@@ -14,6 +14,7 @@
  * where the far corners look smaller.
  */
 import { chroma, colorDistance, medianLab, type Lab } from "./color";
+import { MARK_OFFSETS, readMark } from "./mark";
 import { labAt, type LabImage } from "./image";
 
 export interface Point {
@@ -430,6 +431,8 @@ export function fitCorner(image: LabImage, options: CornerFitOptions): CornerFit
 export interface CornerSample {
   color: Lab;
   glare: number;
+  /** Marking mode: the share of the sticker that's another color (a dot), if asked for. */
+  mark?: number;
 }
 
 /**
@@ -437,7 +440,12 @@ export interface CornerSample {
  * of a cube held with corner UFR toward the camera. Center caps are read
  * on a ring around the middle, which misses a logo.
  */
-export function sampleCorner(image: LabImage, fit: CornerFit, mirrored: boolean): CornerSample[] {
+export function sampleCorner(
+  image: LabImage,
+  fit: CornerFit,
+  mirrored: boolean,
+  withMarks = false,
+): CornerSample[] {
   const maps = faceMaps(asStandard(fit.points, fit.inverted, mirrored));
   const out: CornerSample[] = [];
   for (const map of maps) {
@@ -469,10 +477,22 @@ export function sampleCorner(image: LabImage, fit: CornerFit, mirrored: boolean)
         const kept = pixels.filter(
           (p) => !(p[0] > middle[0] + 0.12 && chroma(p) < Math.max(0.03, chroma(middle) * 0.5)),
         );
-        out.push({
+        const sample: CornerSample = {
           color: kept.length > 0 ? medianLab(kept) : middle,
           glare: 1 - kept.length / pixels.length,
-        });
+        };
+        if (withMarks && !(r === 1 && c === 1)) {
+          pixels.length = 0;
+          for (const du of MARK_OFFSETS) {
+            for (const dv of MARK_OFFSETS) at(cellMiddle(c) + du / 3, cellMiddle(r) + dv / 3);
+          }
+          const mark = readMark(pixels);
+          if (mark) {
+            sample.mark = mark.share;
+            if (mark.marked) sample.color = mark.color;
+          }
+        }
+        out.push(sample);
       }
     }
   }

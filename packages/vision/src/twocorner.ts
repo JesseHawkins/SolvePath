@@ -31,7 +31,8 @@ import {
 import { balancedClusters } from "./cluster";
 import { colorDistance, type Lab } from "./color";
 import { assign } from "./hungarian";
-import { bestValidCube, poppedCube, type Popped, type StickerCosts } from "./pieces";
+import { MARK_MAX_SHARE, MARK_MIN_SHARE } from "./mark";
+import { bestValidCube, poppedCube, type PieceFit, type Popped, type StickerCosts } from "./pieces";
 
 /** Stickers read from one picture (null = couldn't read it, like shine). */
 export type Reading = readonly (Lab | null)[];
@@ -40,6 +41,9 @@ export type Reading = readonly (Lab | null)[];
 export interface CornerReading {
   normal: Reading;
   flipped: Reading;
+  /** Marking mode: each sticker's dot share (mark.ts), read both ways, if looked for. */
+  normalMarks?: readonly (number | null)[];
+  flippedMarks?: readonly (number | null)[];
 }
 
 /** An extra face picture: the face we asked for, its 9 stickers in camera order. */
@@ -54,6 +58,11 @@ export interface TwoCornerInput {
   /** True if the camera picture is flipped. "unknown" uses `knownColors` to decide. */
   mirrored: boolean | "unknown";
   knownColors?: Readonly<Record<Face, Lab>> | null;
+  /**
+   * Marking mode (PLAN.md 5.8): the color whose stickers have dots on them. Dotted
+   * stickers near it get it, plain ones near it get the color it gets mixed up with.
+   */
+  markedColor?: Lab | null;
 }
 
 export type TwoCornerResult =
@@ -118,9 +127,16 @@ export const SURE_MARGIN = 10;
  * at 0.05 to 0.30.
  */
 export const DOUBT_MARGIN = 0.04;
+/** Ask for an extra side when at least this many squares are doubtful (or the answer is close). */
+export const EXTRA_DOUBTS = 2;
 
 const NOISE = 0.03;
 const CAP = 16;
+/** What a sure dot (or a sure missing dot) costs the wrong color: as much as a wrong color. */
+const MARK_COST = CAP;
+/** Dot shares from here up to MARK_MIN_SHARE go from "no dot" to "dot" (mark.ts). */
+const MARK_FLOOR = 0.04;
+
 const fitCost = (color: Lab | null, group: Lab) =>
   color ? Math.min(CAP, (colorDistance(color, group) / NOISE) ** 2) : 0;
 
@@ -275,16 +291,35 @@ interface Answer {
 export function assembleTwoCorners(input: TwoCornerInput): TwoCornerResult {
   const mirrorOptions = input.mirrored === "unknown" ? [false, true] : [input.mirrored];
   const placements: Placement[] = [];
+  // Dot shares go through the same placing as the colors (carried as the first number).
+  const hasMarks = input.corners.every((c) => c.normalMarks && c.flippedMarks);
+  const asLab = (m: readonly (number | null)[] | undefined): Reading =>
+    (m ?? []).map((v) => (v === null ? null : ([v, 0, 0] as Lab)));
+  const [c0, c1] = input.corners;
+  const markInput: TwoCornerInput = {
+    ...input,
+    corners: [
+      { normal: asLab(c0.normalMarks), flipped: asLab(c0.flippedMarks) },
+      { normal: asLab(c1.normalMarks), flipped: asLab(c1.flippedMarks) },
+    ],
+  };
   for (const mirrored of mirrorOptions) {
     for (const view of SECOND_VIEWS) {
       const all = placeSamples(input, mirrored, view);
       addExtras(all, input.extras ?? [], mirrored);
-      placements.push({ all, mirrored });
+      const marks = hasMarks
+        ? placeSamples(markInput, mirrored, view).map((m) => (m ? m[0] : null))
+        : null;
+      placements.push({ all, mirrored, marks });
     }
   }
-  return solve(placements, input.knownColors ?? null, mirrorOptions.length > 1, [
-    ...(input.extras ?? []).map((e) => e.face),
-  ]);
+  return solve(
+    placements,
+    input.knownColors ?? null,
+    mirrorOptions.length > 1,
+    [...(input.extras ?? []).map((e) => e.face)],
+    input.markedColor ?? null,
+  );
 }
 
 /** Six faces, each shown straight on with its top neighbor (TOP_NEIGHBOR) at the top. */
@@ -312,6 +347,8 @@ export function assembleSixFaces(input: SixFacesInput): TwoCornerResult {
 interface Placement {
   all: (Lab | null)[];
   mirrored: boolean;
+  /** Marking mode: each position's dot share, if looked for. */
+  marks?: (number | null)[] | null;
 }
 
 /** The most likely real cube over all the ways the readings could sit on it. */
@@ -320,9 +357,10 @@ function solve(
   knownColors: Readonly<Record<Face, Lab>> | null,
   mirrorUnknown: boolean,
   asked: readonly Face[],
+  markedColor: Lab | null = null,
 ): TwoCornerResult {
   const answers: Answer[] = [];
-  for (const { all, mirrored } of placements) {
+  for (const { all, mirrored, marks } of placements) {
     // Sort the non-center stickers into 6 groups of 8 (fewer if some couldn't be read).
     const samples = all.map((c, i) => (IS_CENTER.has(i) ? null : c));
     const seen = samples.filter((c) => c !== null).length;
@@ -341,12 +379,15 @@ function solve(
       (sum, pos, f) => sum + fitCost(all[pos] ?? null, groups[groupOfFace[f]!]!),
       0,
     );
-    const costs = all.map((c, pos) =>
+    let costs = all.map((c, pos) =>
       IS_CENTER.has(pos)
         ? FACES.map(() => 0)
         : FACES.map((_, f) => fitCost(c, groups[groupOfFace[f]!]!)),
     );
-    const fit = bestValidCube(costs);
+    let fit: PieceFit;
+    if (markedColor && marks) {
+      ({ costs, fit } = withMarks(costs, marks, groups, groupOfFace, markedColor));
+    } else fit = bestValidCube(costs);
     let possible = true;
     if (knownColors && mirrorUnknown) {
       // Name the groups with the usual colors (best match overall), then check the centers
@@ -381,7 +422,9 @@ function solve(
   const labels = facelets(best.state);
   const doubtful = doubtfulStickers(best.all, faceColors, best.state);
   const close = runnerUp - best.cost < SURE_MARGIN;
-  const unsure = close || doubtful.length > 0;
+  // One doubtful square alone doesn't call for another picture (it's outlined on the
+  // review, one tap to fix): it was often right already (PLAN.md 12.3, M4).
+  const unsure = close || doubtful.length >= EXTRA_DOUBTS;
 
   // Which face to show again: where the two best answers disagree most, or else
   // the one with the most doubtful stickers. Never one we already asked for.
@@ -445,6 +488,53 @@ function solve(
     mirrorAnswer,
     flipped,
   };
+}
+
+/**
+ * Marking mode: the two colors closest to the marked one are the look-alike pair. Among
+ * stickers that could be either, a dot says "the marked one" and no dot "the other one",
+ * and the rule of nine of each color settles any dot we half-saw. Which of the pair has
+ * the dots can't be told from colors this alike, so we try both: the wrong one makes an
+ * impossible cube (the two colors swapped is a mirror image), so it costs more.
+ */
+function withMarks(
+  base: number[][],
+  marks: readonly (number | null)[],
+  groups: readonly Lab[],
+  groupOfFace: readonly number[],
+  markedColor: Lab,
+): { costs: number[][]; fit: PieceFit } {
+  const distance = (f: number) => colorDistance(groups[groupOfFace[f]!]!, markedColor);
+  const [a, b] = FACES.map((_, f) => f).sort((x, y) => distance(x) - distance(y)) as [
+    number,
+    number,
+  ];
+  let best: { costs: number[][]; fit: PieceFit } | null = null;
+  for (const [marked, other] of [
+    [a, b],
+    [b, a],
+  ] as const) {
+    const costs = base.map((row, pos) => {
+      const share = marks[pos];
+      if (IS_CENTER.has(pos) || share === null || share === undefined) return row;
+      // Only stickers whose two closest colors are the pair.
+      const [first, second] = FACES.map((_, f) => f).sort((x, y) => row[x]! - row[y]!) as [
+        number,
+        number,
+      ];
+      const pair = (first === marked && second === other) || (first === other && second === marked);
+      if (!pair) return row;
+      const dot = Math.min(1, Math.max(0, (share - MARK_FLOOR) / (MARK_MIN_SHARE - MARK_FLOOR)));
+      const sure = share > MARK_MAX_SHARE ? 0 : dot;
+      const out = [...row];
+      out[marked] = out[marked]! + MARK_COST * (1 - sure);
+      out[other] = out[other]! + MARK_COST * sure;
+      return out;
+    });
+    const fit = bestValidCube(costs);
+    if (!best || fit.cost < best.fit.cost) best = { costs, fit };
+  }
+  return best!;
 }
 
 function colorsOf(answer: Answer): Record<Face, Lab> {
