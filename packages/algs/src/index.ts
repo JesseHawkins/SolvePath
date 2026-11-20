@@ -6,3 +6,4 @@
  */
 export * from "./cases";
 export * from "./data";
+export * from "./practice";

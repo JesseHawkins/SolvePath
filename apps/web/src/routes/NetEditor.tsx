@@ -7,8 +7,11 @@
 import {
   colorWord,
   diagnoseFacelets,
+  applyMoves,
   FACES,
   facelets,
+  normalizeOrientation,
+  parseAlg,
   solvedState,
   type CubeProblem,
   type Face,
@@ -16,12 +19,13 @@ import {
 import { poppedFromFacelets } from "@solvepath/vision";
 import { useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { Link } from "react-router";
+import { Link, useSearchParams } from "react-router";
 import { STICKY_ACTIONS } from "../components/phoneLayout";
 import { GuideLink } from "../guide/GuideLink";
 import { poppedFixText } from "../scan/poppedFix";
 import { StickerNet } from "../scan/StickerNet";
 import { useActiveProfile } from "../settings/profiles";
+import { useRescanInbox } from "../solver/rescanInbox";
 import { ScanToSolve } from "../solver/ScanToSolve";
 
 const button =
@@ -33,7 +37,16 @@ const SHOW_PROBLEMS = 3;
 export function NetEditor() {
   const { t } = useTranslation();
   const profile = useActiveProfile();
-  const [labels, setLabels] = useState<Face[]>(() => facelets(solvedState()));
+  const [params] = useSearchParams();
+  const expected = useRescanInbox((s) => s.expected);
+  const returnTo = useRescanInbox((s) => s.returnTo);
+  // A rescan starts from where the Solve page expects the cube: change what's different.
+  const rescan = params.get("for") === "rescan" && expected !== null;
+  const [labels, setLabels] = useState<Face[]>(() =>
+    rescan
+      ? facelets(normalizeOrientation(applyMoves(solvedState(), parseAlg(expected))).state)
+      : facelets(solvedState()),
+  );
   const [brush, setBrush] = useState<Face>("U");
   const word = (f: Face) => t(`colors.${colorWord(profile, profile.scheme[f])}`);
   const hex = (f: Face) => profile.displayColors[profile.scheme[f]];
@@ -68,6 +81,11 @@ export function NetEditor() {
       <h1 id="net-heading" className="text-3xl font-bold max-md:text-2xl">
         <GuideLink anchor="scan.net-editor">{t("netEditor.title")}</GuideLink>
       </h1>
+      {rescan && (
+        <p className="rounded-2xl border border-accent bg-surface p-3" data-testid="net-rescan">
+          {t("netEditor.rescan")}
+        </p>
+      )}
       <p className="text-muted">{t("netEditor.help", { top: word("U"), front: word("F") })}</p>
       <div className="grid grid-cols-[minmax(0,1fr)] gap-4 md:grid-cols-[auto_minmax(0,1fr)]">
         <div className="flex flex-col gap-3 rounded-3xl border border-border bg-surface p-4">
@@ -142,10 +160,18 @@ export function NetEditor() {
               </p>
             )}
           </div>
-          {diagnosis.ok && <ScanToSolve state={diagnosis.state} />}
+          {diagnosis.ok && (
+            <ScanToSolve
+              state={diagnosis.state}
+              {...(rescan ? { rescan: { source: "manual" as const, sure: true } } : {})}
+            />
+          )}
           <div className={`flex flex-wrap gap-2 max-md:order-last ${STICKY_ACTIONS}`}>
-            <Link to="/scan" className={`${button} flex items-center max-md:flex-1`}>
-              {t("netEditor.back")}
+            <Link
+              to={rescan ? returnTo : "/scan"}
+              className={`${button} flex items-center max-md:flex-1`}
+            >
+              {rescan ? t("solve.rescan.back") : t("netEditor.back")}
             </Link>
           </div>
         </div>

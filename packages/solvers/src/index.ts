@@ -10,4 +10,5 @@ export * from "./goals";
 export * from "./progress";
 export * from "./solve";
 export * from "./benchmark";
+export * from "./rescan";
 export { mergeTurns } from "./tracker";

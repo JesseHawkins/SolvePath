@@ -18,7 +18,9 @@ import {
   type CubeState,
 } from "@solvepath/cube-core";
 import { GuideLink } from "../guide/GuideLink";
+import type { SourceKind } from "@solvepath/sources";
 import { solver } from "./client";
+import { useRescanInbox } from "./rescanInbox";
 
 /**
  * Moves that make the real cube from a solved one, in the usual hold (white
@@ -34,10 +36,13 @@ export async function movesFromSolved(state: CubeState): Promise<string | null> 
 export function ScanToSolve({
   state,
   onSolve,
+  rescan,
 }: {
   state: CubeState;
   /** Called just before opening the Solve page (to save the cube's profile). */
   onSolve?: () => void;
+  /** Set when this is a rescan for the Solve page: the cube goes back there to be checked. */
+  rescan?: { source: SourceKind; sure: boolean };
 }) {
   const { t } = useTranslation();
   const navigate = useNavigate();
@@ -75,10 +80,17 @@ export function ScanToSolve({
             className="min-h-11 self-start rounded-xl bg-accent px-5 font-semibold text-on-accent"
             onClick={() => {
               onSolve?.();
-              void navigate(`/solve?setup=${encodeURIComponent(setup)}`);
+              if (rescan) {
+                const inbox = useRescanInbox.getState();
+                inbox.deliver({ source: rescan.source, setup, sure: rescan.sure });
+                void navigate(inbox.returnTo);
+              } else {
+                void navigate(`/solve?setup=${encodeURIComponent(setup)}`);
+              }
             }}
+            data-testid="scan-to-solve"
           >
-            {t("scan.confirm.yes")}
+            {rescan ? t("solve.rescan.check") : t("scan.confirm.yes")}
           </button>
           <label htmlFor="scan-setup" className="text-sm font-medium">
             {t("scan.confirm.moves")}

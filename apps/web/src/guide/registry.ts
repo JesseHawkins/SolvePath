@@ -34,6 +34,9 @@ export const FEATURE_IDS = [
   "solve.marks",
   "solve.remembered",
   "feature.patterns",
+  "feature.practice",
+  "solve.rescan",
+  "solve.quick-check",
   "feature.benchmark",
 ] as const;
 

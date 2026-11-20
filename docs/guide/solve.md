@@ -37,6 +37,23 @@ The **Steps** list shows every part of the solve, like "Cross" or "Pair 2". Tap 
 
 The first step tells you how to hold your cube. Do your moves holding it that way, and the real cube will match the one on the screen.
 
+Each move is also said in plain words, like "Turn the right side up, away from you", with its letter after it (R). Clockwise and counterclockwise mean as you look at that side, except for the back, which we describe as you look at it from the front (the way the arrow shows it).
+
+## Checking your cube {#solve.rescan}
+
+The app can't see your hands, so sometimes your real cube and the one on the screen stop matching. **Check your cube** fixes that. Press **Rescan** (or the R key) to scan your cube, or **Type it in** to tap in its colors (it starts filled in with where your cube should be, so you only change what's different). Then press **Check it against my solve**, and we compare:
+
+- **Right on track:** nothing to do.
+- **Ahead or behind:** you did more moves than you pressed Next for, or fewer. We jump to where your cube really is.
+- **A small mix-up** (up to 3 turns off): we add a **Fix the mix-up** step first, with the turns that put your cube back, then carry on. If the last turn just went the wrong way, we say so. You can also choose **Make a new plan instead**.
+- **Quite different:** we load your cube as it is now. Press **Solve it** for a new plan. If parts are already done (like the cross), the new plan starts after them.
+
+After a check, hold your cube the way the message says, like the cube on the screen.
+
+## Quick check {#solve.quick-check}
+
+A faster check, in a couple of seconds: show the camera just one side of your cube. Keep holding it the way you're solving, and turn it around so the side named on screen faces the camera, with the same color on top. If that side matches, you'll see **Looks right!** If not, do a full rescan to find out what's different. Press **Quick check** (or the Q key) any time. Right after you finish a step is a good time, and the app reminds you.
+
 ## Marks on the pieces each step works on {#solve.marks}
 
 While you follow along, the pieces a step works on get colored rings (pink, teal, purple, black), like the corner and edge of a pair, or the two corners a step swaps. The rings stay on those pieces for the whole step, so you can watch how they move. Steps that only flip pieces over (like OLL) don't get rings. You can add your own marks too: see [Marking pieces](#feature.marks).

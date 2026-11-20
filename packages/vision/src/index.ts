@@ -25,3 +25,4 @@ export * from "./cornersession";
 export * from "./light";
 export * from "./mark";
 export * from "./profile";
+export * from "./quickcheck";

@@ -1,36 +1,49 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { Link, useSearchParams } from "react-router";
-import { patternById } from "@solvepath/algs";
+import { Link, useLocation, useNavigate, useSearchParams } from "react-router";
+import { patternById, practiceById } from "@solvepath/algs";
 import {
   applyMoves,
   formatAlg,
   formatMove,
   invertMove,
+  orientationOf,
   parseAlg,
   solvedState,
   type CubeState,
   type Move,
 } from "@solvepath/cube-core";
-import type { GoalId, SolvePlan } from "@solvepath/solvers";
+import { makePlan, type GoalId, type SolvePlan } from "@solvepath/solvers";
 import { CubeThumb } from "../components/CubeThumb";
 import { CubeTools, CubeView } from "../cube3d/CubeView";
 import { createCubeStore } from "../cube3d/store";
 import { STICKY_ACTIONS, STICKY_STAGE } from "../components/phoneLayout";
 import { GuideLink } from "../guide/GuideLink";
+import { practiceKey } from "./Practice";
 import { useCubeSettings } from "../settings/cubeSettings";
 import { CROSS_CHOICES, METHODS, useSolveSettings } from "../settings/solveSettings";
 import { solver } from "../solver/client";
-import { isRotation, stageAt, stageStarts, stepsOf } from "../solver/follow";
+import { arriveFromRescan, type RescanView } from "../solver/arrival";
+import { isRotation, stageAt, stageStarts, stateAfter, stepsOf } from "../solver/follow";
+import { QuickCheck } from "../solver/QuickCheck";
+import { useRescanInbox } from "../solver/rescanInbox";
 import { useSavedCube } from "../solver/savedCube";
 import { stageMarks } from "../solver/stageMarks";
-import { caseName, faceColor, stageText, whiteFace } from "../solver/labels";
+import { caseName, faceColor, moveText, stageText, whiteFace } from "../solver/labels";
 
 const button =
   "min-h-11 rounded-xl bg-raised px-4 font-semibold hover:bg-border disabled:opacity-60";
 const primaryButton =
   "min-h-11 rounded-xl bg-accent px-5 font-semibold text-on-accent disabled:opacity-60";
 const panel = "rounded-2xl border border-border bg-surface p-4";
+/** Big parts of a solve, after which a quick check is suggested. */
+const CHECK_AFTER = new Set([
+  "cross",
+  "f2l",
+  "beginner.cross",
+  "beginner.corners",
+  "beginner.edges",
+]);
 
 interface Following {
   start: CubeState;
@@ -52,12 +65,27 @@ export function Solve() {
   const patternKey = params.get("pattern");
   const pattern = patternKey ? patternById(`pattern.${patternKey}`) : undefined;
   const goal: GoalId = pattern ? `pattern:${pattern.id}` : "solved";
+  // Back from a rescan: compare and update the saved cube first, so everything below
+  // starts from the right place.
+  const [rescan, setRescan] = useState<RescanView | null>(() => arriveFromRescan());
+  const navigate = useNavigate();
+  const location = useLocation();
+  const [checking, setChecking] = useState(false);
+  // The rescan's answer is shown now: done with it.
+  useEffect(() => {
+    if (rescan) useRescanInbox.getState().clear();
+  }, [rescan]);
   const [store] = useState(() => {
     // A link like solve?setup=R%20U%20F' (from the Scan Lab) loads that cube.
     const linked = params.get("setup");
+    const practiceId = params.get("practice");
     if (linked !== null) {
       try {
-        useSavedCube.getState().loadScan(linked);
+        if (practiceId && practiceById(practiceId)) {
+          useSavedCube.getState().loadPractice(practiceId, linked);
+        } else {
+          useSavedCube.getState().loadScan(linked);
+        }
       } catch {
         // Not moves we can read: keep the saved cube.
       }
@@ -67,6 +95,7 @@ export function Solve() {
   // The moves from solved at the last time the cube was set; turns since are the store's history.
   const base = useRef<Move[]>(parseAlg(useSavedCube.getState().moves));
   const fromScan = useSavedCube((s) => s.fromScan);
+  const practice = useSavedCube((s) => s.practice);
   const method = useSolveSettings((s) => s.method);
   const setMethod = useSolveSettings((s) => s.setMethod);
   const cross = useSolveSettings((s) => s.cross);
@@ -91,6 +120,7 @@ export function Solve() {
     if (params.get("setup") === null) return;
     const next = new URLSearchParams(params);
     next.delete("setup");
+    next.delete("practice");
     setParams(next, { replace: true });
   }, [params, setParams]);
 
@@ -129,6 +159,14 @@ export function Solve() {
   );
   const markedCount = autoMarks ? Object.keys(autoMarks).length : 0;
 
+  /** Asks for a rescan: by camera, or typed in (both come back here). */
+  const askRescan = (how: "scan" | "type") => {
+    if (!following) return;
+    const expected = [...following.startMoves, ...steps.slice(0, cursor).map((x) => x.move)];
+    useRescanInbox.getState().ask(formatAlg(expected), `${location.pathname}${location.search}`);
+    void navigate(how === "scan" ? "/scan?for=rescan" : "/scan/type?for=rescan");
+  };
+
   const forward = () => {
     if (!next) return;
     store.getState().doMoves([next]);
@@ -146,12 +184,19 @@ export function Solve() {
     const onKey = (e: KeyboardEvent) => {
       const target = e.target as HTMLElement | null;
       if (target && ["INPUT", "TEXTAREA", "SELECT"].includes(target.tagName)) return;
+      if (checking || e.metaKey || e.ctrlKey || e.altKey) return;
       if (e.key === "ArrowRight") {
         e.preventDefault();
         forward();
       } else if (e.key === "ArrowLeft") {
         e.preventDefault();
         back();
+      } else if (e.key === "r" || e.key === "R") {
+        e.preventDefault();
+        askRescan("scan");
+      } else if (e.key === "q" || e.key === "Q") {
+        e.preventDefault();
+        setChecking(true);
       }
     };
     window.addEventListener("keydown", onKey);
@@ -189,6 +234,28 @@ export function Solve() {
     }
   };
 
+  /** After a rescan found a mistake: forget the fix, and plan again from the real cube. */
+  const replan = (realSetup: string) => {
+    setRescan(null);
+    stopFollowing();
+    setCube(parseAlg(realSetup));
+    void doSolve();
+  };
+
+  /** Walks through a practice position's setup moves, from a solved cube. */
+  const followSetup = (setup: string) => {
+    const moves = parseAlg(setup);
+    setCube([]);
+    const start = solvedState();
+    const plan = makePlan(method, goal, orientationOf(start), [
+      { kind: "hold", moves: [], algIds: [] },
+      { kind: "setup", moves, algIds: [] },
+    ]);
+    setFollowing({ start, startMoves: [], plan });
+    setCursorState(0);
+    useSavedCube.getState().setFollow({ start: "", plan, cursor: 0 });
+  };
+
   const stopFollowing = () => {
     setFollowing(null);
     setCursorState(0);
@@ -222,7 +289,24 @@ export function Solve() {
         <div className="mx-auto w-full max-w-[min(100%,70dvh)] self-start max-md:order-last md:col-start-1 md:row-start-2">
           <CubeTools />
         </div>
-        <div className="md:col-start-2 md:row-span-2 md:row-start-1">
+        <div className="flex flex-col gap-4 max-md:gap-3 md:col-start-2 md:row-span-2 md:row-start-1">
+          {rescan && (
+            <RescanCard
+              view={rescan}
+              onDismiss={() => setRescan(null)}
+              onReplan={(setup) => replan(setup)}
+            />
+          )}
+          {checking && following && (
+            <QuickCheck
+              expected={stateAfter(following.start, following.plan, cursor)}
+              onClose={() => setChecking(false)}
+              onRescan={() => {
+                setChecking(false);
+                askRescan("scan");
+              }}
+            />
+          )}
           {following ? (
             <FollowPanel
               following={following}
@@ -239,6 +323,8 @@ export function Solve() {
                 setCursor(to);
               }}
               onRestart={stopFollowing}
+              onRescan={askRescan}
+              onQuickCheck={() => setChecking(true)}
             />
           ) : (
             <div className="flex flex-col gap-4">
@@ -257,6 +343,25 @@ export function Solve() {
                     {t("cube.reset")}
                   </button>
                 </div>
+                {practice !== null && (
+                  <div className="mt-3 flex flex-col gap-2 text-sm" data-testid="solve-practice">
+                    <p className="font-medium">
+                      {t("practice.note", {
+                        name: t(`practice.names.${practiceKey(practice.id)}`),
+                        top: t(`colors.${faceColor("U")}`),
+                        front: t(`colors.${faceColor("F")}`),
+                        moves: practice.setup,
+                      })}
+                    </p>
+                    <button
+                      type="button"
+                      className={`${button} self-start`}
+                      onClick={() => followSetup(practice.setup)}
+                    >
+                      {t("practice.showSetup")}
+                    </button>
+                  </div>
+                )}
                 {fromScan !== null && (
                   <div className="mt-3 text-sm" data-testid="solve-loaded">
                     <p className="font-medium">
@@ -421,6 +526,8 @@ function FollowPanel({
   onPlayStage,
   onJump,
   onRestart,
+  onRescan,
+  onQuickCheck,
   marked,
 }: {
   following: Following;
@@ -432,6 +539,8 @@ function FollowPanel({
   onPlayStage: (end: number) => void;
   onJump: (cursor: number) => void;
   onRestart: () => void;
+  onRescan: (how: "scan" | "type") => void;
+  onQuickCheck: () => void;
 }) {
   const { t } = useTranslation();
   const { plan } = following;
@@ -444,6 +553,17 @@ function FollowPanel({
   const next = steps[cursor]?.move;
   const text = stageText(t, plan, stage);
   const holdText = stageText(t, plan, { kind: "hold", moves: [], algIds: [] });
+  // Just finished a big part (the cross, the first two layers, a Beginner layer): a good
+  // time for a quick check (spec 5.3).
+  const before = plan.stages[current - 1];
+  const atBoundary =
+    !done &&
+    cursor === starts[current] &&
+    before !== undefined &&
+    before.kind !== stage.kind &&
+    CHECK_AFTER.has(before.kind);
+  // Setting up a practice position (not solving): no checks, and a different ending.
+  const isSetup = plan.stages.some((s) => s.kind === "setup");
 
   return (
     <div className="flex flex-col gap-4 max-md:gap-3" data-testid="solve-follow">
@@ -493,7 +613,11 @@ function FollowPanel({
       >
         {done ? (
           <p className="text-xl font-bold text-success" data-testid="solve-done">
-            {plan.goal === "solved" ? t("solve.done") : t("solve.patternDone")}
+            {isSetup
+              ? t("practice.setUp")
+              : plan.goal === "solved"
+                ? t("solve.done")
+                : t("solve.patternDone")}
           </p>
         ) : (
           <>
@@ -512,6 +636,12 @@ function FollowPanel({
             {stage.caseId && (
               <p className="mt-1 text-sm text-muted">
                 {t("solve.case", { name: caseName(t, stage.caseId) })}
+              </p>
+            )}
+            {next && (
+              <p className="mt-3 text-lg font-semibold" data-testid="solve-move-words">
+                {moveText(t, next)}{" "}
+                <span className="font-mono text-muted">({formatMove(next)})</span>
               </p>
             )}
             <p className="mt-3 text-sm font-semibold">{t("solve.stageMoves")}</p>
@@ -536,6 +666,41 @@ function FollowPanel({
           {t("solve.moveOf", { current: Math.min(cursor + 1, steps.length), total: steps.length })}
         </p>
       </div>
+
+      {done && isSetup && (
+        <button
+          type="button"
+          className={`${primaryButton} min-h-14 text-lg max-md:order-2`}
+          onClick={onRestart}
+        >
+          {t("practice.solveNow")}
+        </button>
+      )}
+      {!done && !isSetup && (
+        <div className={`${panel} max-md:order-2`} data-testid="solve-check">
+          <h2 className="font-semibold">
+            <GuideLink anchor="solve.rescan">{t("solve.check.title")}</GuideLink>
+          </h2>
+          {atBoundary ? (
+            <p className="mt-1 text-sm font-medium text-success" data-testid="solve-check-suggest">
+              {t("solve.check.suggest")}
+            </p>
+          ) : (
+            <p className="mt-1 text-sm text-muted">{t("solve.check.help")}</p>
+          )}
+          <div className="mt-2 flex flex-wrap gap-2">
+            <button type="button" className={button} onClick={() => onRescan("scan")}>
+              {t("solve.rescan.scan")}
+            </button>
+            <button type="button" className={button} onClick={onQuickCheck}>
+              {t("solve.check.quick")}
+            </button>
+            <button type="button" className={button} onClick={() => onRescan("type")}>
+              {t("solve.rescan.type")}
+            </button>
+          </div>
+        </div>
+      )}
 
       <div className={`flex flex-wrap gap-2 max-md:order-last ${STICKY_ACTIONS}`}>
         <button type="button" className={button} onClick={onBack} disabled={cursor === 0}>
@@ -564,6 +729,71 @@ function FollowPanel({
         </button>
       </div>
       <p className="text-sm text-muted max-md:hidden">{t("solve.keys")}</p>
+    </div>
+  );
+}
+
+/** What a rescan found, in words, with how to hold the cube now. */
+function RescanCard({
+  view,
+  onDismiss,
+  onReplan,
+}: {
+  view: RescanView;
+  onDismiss: () => void;
+  onReplan: (realSetup: string) => void;
+}) {
+  const { t } = useTranslation();
+  const moves = useSavedCube((s) => s.moves);
+  const hold = orientationOf(applyMoves(solvedState(), parseAlg(moves)));
+  const card = useRef<HTMLDivElement>(null);
+  // Coming back from a rescan, the page may be scrolled anywhere: show the answer.
+  useEffect(() => {
+    // To the bottom of the screen (clear of the buttons): on a phone the cube covers the top.
+    card.current?.scrollIntoView({ block: "end" });
+  }, []);
+  const message =
+    view.kind === "on-track"
+      ? t("solve.rescan.on-track")
+      : view.kind === "ahead"
+        ? t("solve.rescan.ahead", { count: view.count })
+        : view.kind === "behind"
+          ? t("solve.rescan.behind", { count: view.count })
+          : view.kind === "mistake"
+            ? view.wrongWay
+              ? t("solve.rescan.wrongWay", { move: formatMove(view.wrongWay) })
+              : t("solve.rescan.mistake", { count: view.count })
+            : t("solve.rescan.different");
+  return (
+    <div
+      ref={card}
+      role="status"
+      className={`${panel} scroll-mb-28 ${view.kind === "on-track" ? "border-success" : "border-accent"}`}
+      data-testid="solve-rescan"
+      data-kind={view.kind}
+    >
+      <p className={`text-lg font-semibold ${view.kind === "on-track" ? "text-success" : ""}`}>
+        {message}
+      </p>
+      {view.kind !== "different" && (
+        <p className="mt-1">
+          {t("solve.rescan.hold", {
+            top: t(`colors.${faceColor(hold.up)}`),
+            front: t(`colors.${faceColor(hold.front)}`),
+          })}
+        </p>
+      )}
+      {!view.sure && <p className="mt-1 text-sm text-muted">{t("solve.rescan.unsure")}</p>}
+      <div className="mt-3 flex flex-wrap gap-2">
+        {view.kind === "mistake" && (
+          <button type="button" className={button} onClick={() => onReplan(view.realSetup)}>
+            {t("solve.rescan.newPlan")}
+          </button>
+        )}
+        <button type="button" className={button} onClick={onDismiss}>
+          {t("solve.rescan.dismiss")}
+        </button>
+      </div>
     </div>
   );
 }

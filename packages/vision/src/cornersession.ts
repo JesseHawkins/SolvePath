@@ -129,6 +129,12 @@ export interface CornerSessionOptions {
    * Then we look for the dots in the corner pictures.
    */
   markedColor?: Lab | null;
+  /**
+   * Quick check (PLAN.md 5.10): one picture of the side facing the camera (the user's
+   * B side), asked for by its color and the color on top of it. Then the scan is done;
+   * the picture is in `faceShots.B`. Needs knownColors.
+   */
+  checkFace?: { color: StickerColor; topColor: StickerColor } | null;
 }
 
 /** Lined up: the corner points are this close to the guide's (share of an edge). */
@@ -292,7 +298,15 @@ export class CornerScanSession {
   constructor(options: CornerSessionOptions) {
     this.options = options;
     this.gate = new CaptureGate(options.mode ?? "auto");
-    if (options.start === "faces") {
+    if (options.checkFace) {
+      if (!options.knownColors) throw new Error("A quick check needs the cube's colors.");
+      this.step = "faces";
+      this.faceQueue = ["B"];
+      this.askFace = "B";
+      this.askColor = options.checkFace.color;
+      this.askTopColor = options.checkFace.topColor;
+      this.gate.reset();
+    } else if (options.start === "faces") {
       if (!options.knownColors) throw new Error("Six sides needs the usual colors.");
       // No corner picture to learn the hold from: ask for each side by its usual color.
       this.allColors = { ...this.scheme };
@@ -562,7 +576,8 @@ export class CornerScanSession {
     if (this.step === "faces") {
       this.faceShots[this.askFace!] = samples;
       this.faceQueue.shift();
-      if (this.faceQueue.length > 0) this.askNextFace();
+      if (this.options.checkFace) this.finishCheck();
+      else if (this.faceQueue.length > 0) this.askNextFace();
       else this.assembleFaces();
       return samples.map((c, i) => c ?? face[0]!.colors[i]!);
     }
@@ -609,6 +624,14 @@ export class CornerScanSession {
     this.previousPose = null;
     this.last = null;
     this.gate.reset();
+  }
+
+  /** A quick check has its one picture: done (nothing to put together). */
+  private finishCheck() {
+    this.step = "done";
+    this.askFace = null;
+    this.askColor = null;
+    this.askTopColor = null;
   }
 
   private assembleFaces() {
