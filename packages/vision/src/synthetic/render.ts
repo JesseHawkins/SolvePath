@@ -70,6 +70,11 @@ export interface SceneSpec {
   seed: number;
   /** Changes the room behind the cube. */
   backgroundSeed: number;
+  /**
+   * Marking mode (PLAN.md 5.8): a small dot on every sticker of one color (centers too),
+   * like an office label dot. `size` is the dot's width in cubie widths.
+   */
+  dots?: { face: Face; color: Rgb; size: number };
 }
 
 export const DEFAULT_SCENE: Omit<SceneSpec, "state"> = {
@@ -157,6 +162,23 @@ function cubeQuads(spec: SceneSpec): Quad[] {
       normal: apply(spec.pose, n),
       shiny: true,
     });
+    if (spec.dots && spec.dots.face === face) {
+      // A dot a hair above the sticker, a little off the middle (as a hand would put it).
+      const d = spec.dots.size / 2;
+      const spot = (sa: number, sb: number) => {
+        // Above the sticker even after its depth nudge for shine (0.004).
+        const p: V3 = add(s.cubie, scale(n, 0.51));
+        p[a] = p[a]! + 0.06 + sa * d;
+        p[b] = p[b]! - 0.04 + sb * d;
+        return place(p);
+      };
+      quads.push({
+        corners: [spot(-1, -1), spot(1, -1), spot(1, 1), spot(-1, 1)],
+        color: spec.dots.color,
+        normal: apply(spec.pose, n),
+        shiny: false,
+      });
+    }
   }
   if (spec.fingers) {
     // A finger is a long box resting on the U center, and another on the D center.

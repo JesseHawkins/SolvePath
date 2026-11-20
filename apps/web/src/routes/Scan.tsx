@@ -22,7 +22,10 @@ import {
 import {
   blendScan,
   colorDistance,
+  dotFor,
   knownColorsOf,
+  mixedUpPair,
+  profileFromScan,
   nameWithProfile,
   profileLooks,
   refit,
@@ -38,6 +41,7 @@ import { STICKY_ACTIONS_LG, STICKY_STAGE_LG } from "../components/phoneLayout";
 import { GuideLink } from "../guide/GuideLink";
 import { GripLesson, LESSON_SEEN_KEY } from "../scan/GripLesson";
 import { asNew, decide, DRAFT_ID, redecide, type ScanDecision } from "../scan/decide";
+import { loadMixedUp, sameMixUp, saveMixedUp, type MixedUp } from "../scan/mixedUp";
 import { profileLabel } from "../scan/profileLabel";
 import { ProfilesPanel } from "../scan/ProfilesPanel";
 import { ProgressRing } from "../scan/ProgressRing";
@@ -96,6 +100,11 @@ export function Scan() {
   const [failed, setFailed] = useState(false);
   const [picking, setPicking] = useState<number | null>(null);
   const [draftName, setDraftName] = useState<ProfileName>("speed");
+  /** Tap-to-fix changes so far (each square's old color and the one picked). */
+  const [fixes, setFixes] = useState<{ from: Face; to: Face }[]>([]);
+  /** The colors the scan before this one mixed up (marking mode's trigger). */
+  const [previous, setPrevious] = useState<MixedUp | null>(null);
+  const [markingLater, setMarkingLater] = useState(false);
   /** Whether the camera's flip was unknown for this scan (then a good scan settles it). */
   const flipUnknown = useRef(false);
   const overlay = useRef<HTMLCanvasElement>(null);
@@ -112,6 +121,8 @@ export function Scan() {
     setDecision(null);
     setFailed(false);
     setPicking(null);
+    setFixes([]);
+    setMarkingLater(false);
   };
 
   /** Starts a scan (with everything from the last one already cleared). */
@@ -123,6 +134,7 @@ export function Scan() {
       knownColors: knownColorsOf(active),
       profile: active,
       mode: "auto",
+      markedColor: active.marked ? profileLooks(active)[active.marked] : null,
     });
   }, [vision, deviceId, active]);
   /** Set once this scan's session has been started in the worker. */
@@ -137,6 +149,7 @@ export function Scan() {
   const finish = useCallback(
     (answer: ScanAnswer) => {
       setScanned(answer);
+      setPrevious(loadMixedUp());
       const name = freeName(profiles, "speed") as ProfileName;
       setDraftName(PROFILE_NAMES.find((n) => n === name) ?? "speed");
       const d = decide(answer, allProfiles(), name);
@@ -245,6 +258,8 @@ export function Scan() {
     if (!scanned || !profile) return;
     const next = { ...pins, [position]: face };
     setPins(next);
+    const before = answer ? facelets(answer.state)[position] : undefined;
+    if (before && before !== face) setFixes((f) => [...f, { from: before, to: face }]);
     setPicking(null);
     const d = redecide(refit(scanned, next), profile);
     if (d) setDecision(d);
@@ -256,6 +271,39 @@ export function Scan() {
     setScanned(d.answer);
     setDecision(d);
     if (flipUnknown.current) saveMirror(deviceId, chosen.mirrored);
+  };
+
+  // Marking mode: the two colors this scan mixed up (as the cube's own color names).
+  const mixedNow = useMemo<MixedUp | null>(() => {
+    if (!answer || !profile || !slots || profile.id === DRAFT_ID) return null;
+    const pair = mixedUpPair(answer, fixes);
+    return pair ? { profile: profile.id, pair: [slots[pair[0]], slots[pair[1]]] } : null;
+  }, [answer, profile, slots, fixes]);
+  // Remembered for the next scan (on this device: two color names and the cube's id).
+  useEffect(() => {
+    if (answer) saveMixedUp(mixedNow);
+  }, [answer, mixedNow]);
+  const offerMarking =
+    !markingLater && profile && !profile.marked && mixedNow && sameMixUp(mixedNow, previous)
+      ? mixedNow
+      : null;
+
+  /** The user put dots on one color: remember it on the cube, and scan again. */
+  const startMarking = (color: StickerColor) => {
+    if (!decision || decision.kind === "ask") return;
+    const p = decision.profile;
+    if (p.id === "default" || p.id === DRAFT_ID) {
+      const base =
+        p.id === DRAFT_ID ? p : profileFromScan(decision.answer.faceColors, DRAFT_ID, draftName);
+      saveProfile({
+        ...base,
+        id: newProfileId(),
+        name: freeName(profiles, draftName),
+        marked: color,
+      });
+    } else saveProfile({ ...p, marked: color });
+    saveMixedUp(null);
+    startScan();
   };
 
   /** Just before solving: remember the cube (a new one is saved; a known one learns its colors). */
@@ -357,6 +405,15 @@ export function Scan() {
                 {frame?.light && (
                   <p role="status" className="text-sm" data-testid="scan-light">
                     <GuideLink anchor="scan.light">{t(`scanPage.light.${frame.light}`)}</GuideLink>
+                  </p>
+                )}
+                {active.marked && (
+                  <p className="text-sm" data-testid="scan-marking">
+                    <GuideLink anchor="scan.marking">
+                      {t("scanPage.marking.on", {
+                        color: t(`colors.${colorWord(active, active.marked)}`),
+                      })}
+                    </GuideLink>
                   </p>
                 )}
                 {frame?.lowLight && frame.step !== "done" && (
@@ -492,6 +549,14 @@ export function Scan() {
             )}
           </div>
           <div className="flex flex-col gap-3">
+            {offerMarking && (
+              <MarkingCard
+                profile={profile}
+                pair={offerMarking.pair}
+                onDone={startMarking}
+                onLater={() => setMarkingLater(true)}
+              />
+            )}
             {answer.popped ? (
               <div
                 role="alert"
@@ -522,6 +587,50 @@ export function Scan() {
         </div>
       )}
     </section>
+  );
+}
+
+/** Marking mode: two colors keep getting mixed up, so put dots on one of them. */
+function MarkingCard({
+  profile,
+  pair,
+  onDone,
+  onLater,
+}: {
+  profile: CubeProfile;
+  pair: [StickerColor, StickerColor];
+  onDone: (color: StickerColor) => void;
+  onLater: () => void;
+}) {
+  const { t } = useTranslation();
+  const [a, b] = pair;
+  const looks = profileLooks(profile);
+  const word = (c: StickerColor) => t(`colors.${colorWord(profile, c)}`);
+  return (
+    <div
+      className="flex flex-col gap-2 rounded-3xl border border-border bg-surface p-4"
+      data-testid="scan-marking-offer"
+    >
+      <h2 className="text-lg font-bold">
+        <GuideLink anchor="scan.marking">
+          {t("scanPage.marking.title", { a: word(a), b: word(b) })}
+        </GuideLink>
+      </h2>
+      <p className="text-sm">
+        {t("scanPage.marking.text", {
+          b: word(b),
+          dot: t(`scanPage.marking.dot.${dotFor(looks[a], looks[b])}`),
+        })}
+      </p>
+      <div className="flex flex-wrap gap-2">
+        <button type="button" className={primaryButton} onClick={() => onDone(b)}>
+          {t("scanPage.marking.done")}
+        </button>
+        <button type="button" className={button} onClick={onLater}>
+          {t("scanPage.marking.notNow")}
+        </button>
+      </div>
+    </div>
   );
 }
 

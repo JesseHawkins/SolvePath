@@ -124,6 +124,11 @@ export interface CornerSessionOptions {
    * color. Needs knownColors. The default starts with two corners.
    */
   start?: "corners" | "faces";
+  /**
+   * Marking mode (PLAN.md 5.8): the color (as measured) whose stickers have dots on them.
+   * Then we look for the dots in the corner pictures.
+   */
+  markedColor?: Lab | null;
 }
 
 /** Lined up: the corner points are this close to the guide's (share of an edge). */
@@ -166,6 +171,17 @@ interface CornerFrame {
   normal: Lab[];
   flipped: Lab[];
   glare: number[];
+  /** Marking mode: each sticker's dot share, both ways. */
+  normalMarks?: number[];
+  flippedMarks?: number[];
+}
+
+/** The middle dot share of each sticker over a picture's frames. */
+function middleShares(frames: readonly number[][], size: number): number[] {
+  return Array.from({ length: size }, (_, i) => {
+    const v = frames.map((f) => f[i] ?? 0).sort((a, b) => a - b);
+    return v[Math.floor(v.length / 2)] ?? 0;
+  });
 }
 
 /** One frame's reading of a face held straight on (camera order). */
@@ -316,6 +332,12 @@ export class CornerScanSession {
       corners: this.corners.map((c) => ({
         normal: reading(c.normal),
         flipped: reading(c.flipped),
+        ...(c.normalMarks && c.flippedMarks
+          ? {
+              normalMarks: c.normalMarks.map((m) => Math.round((m ?? 0) * 1000) / 1000),
+              flippedMarks: c.flippedMarks.map((m) => Math.round((m ?? 0) * 1000) / 1000),
+            }
+          : {}),
       })),
       extras: this.extras.map((e) => ({ face: e.face, samples: reading(e.samples) })),
       lowLight: this.lowLight,
@@ -353,12 +375,19 @@ export class CornerScanSession {
       return this.fromGate({ kind: "off", found: false }, time, null, null, false);
     }
     this.previous = fit;
-    const normal = sampleCorner(image, fit, false);
-    const flipped = sampleCorner(image, fit, true);
+    const marking = Boolean(this.options.markedColor);
+    const normal = sampleCorner(image, fit, false, marking);
+    const flipped = sampleCorner(image, fit, true, marking);
     const reading: CornerFrame = {
       normal: normal.map((s) => s.color),
       flipped: flipped.map((s) => s.color),
       glare: normal.map((s) => s.glare),
+      ...(marking
+        ? {
+            normalMarks: normal.map((s) => s.mark ?? 0),
+            flippedMarks: flipped.map((s) => s.mark ?? 0),
+          }
+        : {}),
     };
     const still = this.last !== null && most(reading.normal, this.last) <= MAX_CHANGE;
     this.last = reading.normal;
@@ -494,7 +523,23 @@ export class CornerScanSession {
       const corner = frames as CornerFrame[];
       const normal = combine(corner, (i) => corner.map((f) => f.normal[i]!), 27);
       const flipped = combine(corner, (i) => corner.map((f) => f.flipped[i]!), 27);
-      this.corners.push({ normal, flipped });
+      const marked = corner.every((f) => f.normalMarks && f.flippedMarks);
+      this.corners.push({
+        normal,
+        flipped,
+        ...(marked
+          ? {
+              normalMarks: middleShares(
+                corner.map((f) => f.normalMarks!),
+                27,
+              ),
+              flippedMarks: middleShares(
+                corner.map((f) => f.flippedMarks!),
+                27,
+              ),
+            }
+          : {}),
+      });
       // Too little light on any face (a corner's top gets none from a screen):
       // switch to showing each face straight on, toward the light.
       const seen = this.options.mirrored === true ? flipped : normal;
@@ -587,6 +632,7 @@ export class CornerScanSession {
       extras: this.extras,
       mirrored: this.options.mirrored,
       knownColors: this.options.knownColors ?? null,
+      markedColor: this.options.markedColor ?? null,
     });
     this.assembled = result;
     // Testing: ask for one extra face even when sure (the face that fits worst).

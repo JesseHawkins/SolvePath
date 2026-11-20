@@ -259,6 +259,14 @@ export const en = {
     },
     typeIt: "Type it in instead",
     again: "Scan again",
+    marking: {
+      title: "{{a}} and {{b}} keep getting mixed up",
+      text: "Here's a trick: put a small {{dot}} dot on every {{b}} square, all 9 of them, the middle one too. A label dot or a bit of painter's tape works. Keep it small, about a quarter of the square wide. Don't use ink: it can stain.",
+      dot: { white: "white", black: "black" },
+      done: "I've put the dots on",
+      notNow: "Not now",
+      on: "Looking for the dots on {{color}}.",
+    },
   },
   profiles: {
     title: "Your cubes",
@@ -268,6 +276,8 @@ export const en = {
     use: "Use this cube",
     rename: "Name",
     remove: "Remove",
+    dots: "Dots on {{color}}",
+    dotsOff: "I took the dots off",
     names: {
       speed: "Speed cube",
       smart: "Smart cube",
@@ -421,6 +431,9 @@ export const en = {
       title: "Check the scan",
       help: "Start with a solved cube, white on top and green facing you. Do these moves, then scan. We'll tell you if the scan matches.",
       new: "Give me moves",
+      more: "Next check: more moves from here",
+      chainedHelp: "Don't solve it: do these moves on your cube as it is now, then scan again.",
+      tally: "Checks so far: {{right}} right of {{total}}.",
       match: "It matches! The scan is right.",
       noMatch: "It doesn't match. Something was read wrong.",
     },

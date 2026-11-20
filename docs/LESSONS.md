@@ -186,3 +186,23 @@ A candid log, updated at the end of every milestone. It's the raw material for t
 
 - Look for the source's setups and pictures first.
 - When the owner says "it doesn't match", reproduce it in the browser with a cube held the way a person would hold it, and look at the screenshots before guessing. They are the best checks and were there all along.
+
+## M4: Camera scan (product)
+
+**What worked**
+
+- **Decide in a pure function, then draw it.** "Which cube is this, and do we ask anything?" lives in `scan/decide.ts` with its own tests on made-up corner readings. The page only shows the answer, so the tricky cases (a saved odd cube, a new cube with the flip unknown) are tested without a camera.
+- **Carry extra numbers through the same path as the colors.** Dot shares rode through the corner placing code as the first number of a color, so they land on exactly the right squares, mirrored and turned the same way, with no second copy of that code.
+- **When colors can't decide, try both and let the rules pick.** Red and orange made the same color can't say which has the dots; trying both ways works because the wrong way is a mirror image, which no legal cube fits.
+
+**Surprises**
+
+- **Known colors from one cube can mislead a scan of another.** The flip was settled by matching the usual colors, which picks a side at random for a pink cube. Keeping the other-way answer let the app ask instead of guessing.
+- **The synthetic camera's depth nudge for shine hid the dots.** Stickers are drawn a little nearer (so shine wins ties), so a dot "a hair above" was behind them. Put anything on a sticker clearly above it.
+- **A black dot looks like the gaps between stickers.** Without the guide's hint, the grid fit locked onto a single sticker of a stickered cube with black dots. With the hint (as the app does) it's fine, and tests now fit the way the app fits.
+- **A synthetic corner view isn't a steady corner fit yet.** It flickers between found and lost, so the browser test can't run a whole two-corner scan. Unit tests on readings and the owner's saved real scans cover it.
+- **Formatting slipped through a commit** (PLAN.md in the M3-close commit). Run `npm run ci` before every commit, even a docs-only one.
+
+**Do differently next time**
+
+- Measure what a setting does before picking its number (dot share, patch size): two rounds of measuring found the patch that works on both cube styles, where a guess picked one that fails on stickered cubes.

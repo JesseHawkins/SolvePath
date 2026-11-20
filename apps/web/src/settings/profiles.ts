@@ -44,6 +44,8 @@ interface ProfileStore {
   setActive: (id: string) => void;
   /** Saves a new cube (or replaces one with the same id) and makes it the one in use. */
   save: (profile: CubeProfile) => void;
+  /** Changes a saved cube (keeps the cube in use as it is). */
+  update: (profile: CubeProfile) => void;
   rename: (id: string, name: ProfileName) => void;
   remove: (id: string) => void;
 }
@@ -105,6 +107,8 @@ export const useProfiles = create<ProfileStore>()(
         if (others.length >= MAX_PROFILES) return;
         set({ profiles: [...others, profile], activeId: profile.id });
       },
+      update: (profile) =>
+        set({ profiles: get().profiles.map((p) => (p.id === profile.id ? profile : p)) }),
       rename: (id, name) => {
         const { profiles } = get();
         set({

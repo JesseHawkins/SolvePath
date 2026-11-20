@@ -48,6 +48,14 @@ describe("your cubes", () => {
     expect(useProfiles.getState().profiles.find((p) => p.id === "a")?.name).toBe("speed");
   });
 
+  it("changes a saved cube without changing the one in use", () => {
+    useProfiles.getState().save(cube("a"));
+    useProfiles.getState().save(cube("b"));
+    useProfiles.getState().update({ ...cube("a"), marked: "orange" });
+    expect(activeProfile().id).toBe("b");
+    expect(useProfiles.getState().profiles.find((p) => p.id === "a")?.marked).toBe("orange");
+  });
+
   it("keeps at most a dozen cubes", () => {
     for (let i = 0; i < MAX_PROFILES + 3; i++) useProfiles.getState().save(cube(`c${i}`));
     expect(useProfiles.getState().profiles).toHaveLength(MAX_PROFILES);
