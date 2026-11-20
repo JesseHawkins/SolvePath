@@ -2,8 +2,8 @@
  * Following a plan one move at a time. The plan's stages are laid out as
  * one long list of steps, and a cursor says how many have been done.
  */
-import { applyMoves, type CubeState, type Move } from "@solvepath/cube-core";
-import type { SolvePlan } from "@solvepath/solvers";
+import { applyMoves, orientationOf, type CubeState, type Move } from "@solvepath/cube-core";
+import { makePlan, type SolvePlan, type SolveStage } from "@solvepath/solvers";
 
 export interface Step {
   move: Move;
@@ -49,3 +49,37 @@ export function stateAfter(start: CubeState, plan: SolvePlan, cursor: number): C
 }
 
 export const isRotation = (m: Move) => m.family === "x" || m.family === "y" || m.family === "z";
+
+/**
+ * The rest of a plan from step `cursor` on, as a plan of its own (for after a rescan):
+ * a "hold" stage for the new start, then `first` (a fix, say), then what's left.
+ */
+export function planFrom(
+  plan: SolvePlan,
+  cursor: number,
+  start: CubeState,
+  first: SolveStage | null,
+): SolvePlan {
+  const starts = stageStarts(plan);
+  // Whole-cube turns left in the old "how to hold it" stage go on the front of the
+  // next stage, so nothing is skipped.
+  let carried: Move[] = [];
+  const rest = plan.stages.flatMap((s, i) => {
+    const begin = starts[i]!;
+    const left = s.moves.slice(Math.max(0, cursor - begin));
+    if (s.kind === "hold") {
+      carried = left;
+      return [];
+    }
+    if (left.length === 0 && carried.length === 0) return [];
+    const moves = [...carried, ...left];
+    carried = [];
+    return [{ ...s, moves }];
+  });
+  const hold: SolveStage = { kind: "hold", moves: [], algIds: [] };
+  return makePlan(plan.method, plan.goal, orientationOf(start), [
+    hold,
+    ...(first ? [first] : []),
+    ...rest,
+  ]);
+}

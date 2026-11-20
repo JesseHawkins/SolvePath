@@ -44,6 +44,8 @@ const PAGES = [
   "solve",
   "solve?pattern=checkerboard",
   "patterns",
+  "practice",
+  "guide/practice",
   "benchmark",
   "diagnostics",
   "guide/solve",

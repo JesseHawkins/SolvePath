@@ -17,6 +17,7 @@ import {
   type CaptureMode,
   type CornerFrameReport,
   type CornerSessionOptions,
+  type Lab,
   type Point,
   type TwoCornerResult,
 } from "@solvepath/vision";
@@ -68,6 +69,11 @@ const api = {
   /** The last two-corner scan's measured numbers, as JSON text (no pictures). */
   cornerScanData(): string | null {
     return cornerSession ? JSON.stringify(cornerSession.data()) : null;
+  },
+
+  /** A quick check's picture (the side facing the camera), once it's taken. */
+  faceShot(): (Lab | null)[] | null {
+    return cornerSession?.faceShots.B ?? null;
   },
 
   /** `time` is when the frame was taken, in milliseconds. */

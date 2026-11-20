@@ -1,9 +1,17 @@
 /** Words for stages and cases: every one comes from the text file (en.ts). */
 import { caseById, TWO_LOOK } from "@solvepath/algs";
-import { FACES, faceWord, OPPOSITE_FACE, type ColorWord, type Face } from "@solvepath/cube-core";
+import {
+  FACES,
+  faceWord,
+  OPPOSITE_FACE,
+  type ColorWord,
+  type Face,
+  type Move,
+} from "@solvepath/cube-core";
 import type { SolvePlan, SolveStage } from "@solvepath/solvers";
 import type { TFunction } from "i18next";
 import { activeProfile } from "../settings/profiles";
+import { moveWay } from "./moveWords";
 
 const KNOWN_STAGES = [
   "hold",
@@ -27,6 +35,8 @@ const KNOWN_STAGES = [
   "beginner.yellow-edges",
   "beginner.yellow-corners",
   "beginner.orient",
+  "fix",
+  "setup",
 ] as const;
 type StageKind = (typeof KNOWN_STAGES)[number];
 
@@ -82,4 +92,15 @@ export function caseName(t: TFunction, caseId: string): string {
     if (pll) return t("cases.pll", { name: pll.name });
   }
   return caseId;
+}
+
+/** Plain words for a move: "Turn the right side up, away from you." */
+export function moveText(t: TFunction, move: Move): string {
+  const way = moveWay(move);
+  let wayText: string = t(`moveWords.ways.${way}`);
+  // Clockwise for the back means as seen from the front (the way the arrow shows it).
+  if ((move.family === "B" || move.family === "Bw") && way !== "twice") {
+    wayText = t("moveWords.fromFront", { way: wayText });
+  }
+  return t("moveWords.turn", { part: t(`moveWords.parts.${move.family}`), way: wayText });
 }

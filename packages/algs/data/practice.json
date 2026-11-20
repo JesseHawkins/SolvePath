@@ -1,0 +1,19 @@
+{
+  "about": "Practice positions (PLAN.md 7.4). Each is a sequence from a solved cube: a case's own setup (from its source, already checked in verify.test.ts), a pattern's moves, or a short random scramble made when picked. practice.test.ts checks each says what it is: a case's signature with the rest solved, a scramble's exact length with no turns that cancel, a pattern equal to the pattern.",
+  "positions": [
+    { "id": "practice.scramble-3", "kind": "scramble", "length": 3, "level": "easy" },
+    { "id": "practice.scramble-5", "kind": "scramble", "length": 5, "level": "easy" },
+    { "id": "practice.scramble-8", "kind": "scramble", "length": 8, "level": "medium" },
+    { "id": "practice.f2l-1", "kind": "case", "case": "f2l.1", "level": "medium" },
+    { "id": "practice.oll-27", "kind": "case", "case": "oll.27", "level": "medium" },
+    { "id": "practice.oll-26", "kind": "case", "case": "oll.26", "level": "medium" },
+    { "id": "practice.pll-t", "kind": "case", "case": "pll.t", "level": "medium" },
+    { "id": "practice.pll-ua", "kind": "case", "case": "pll.ua", "level": "medium" },
+    {
+      "id": "practice.superflip",
+      "kind": "pattern",
+      "pattern": "pattern.superflip",
+      "level": "hard"
+    }
+  ]
+}

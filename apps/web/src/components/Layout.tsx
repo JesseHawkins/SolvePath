@@ -65,6 +65,9 @@ export function Layout() {
               <NavLink to="/patterns" className={navLinkClass}>
                 {t("nav.patterns")}
               </NavLink>
+              <NavLink to="/practice" className={navLinkClass}>
+                {t("nav.practice")}
+              </NavLink>
               <NavLink to="/scan" className={navLinkClass}>
                 {t("nav.scan")}
               </NavLink>

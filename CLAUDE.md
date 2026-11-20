@@ -4,7 +4,7 @@ Working notes for anyone (human or AI) building SolvePath. Keep this file curren
 
 ## Current milestone
 
-**M4 (camera scan product): closed (2026-11-19).** The owner's review fixes are in: the grip lesson is a lesson scene (hand, phone, blurred room, no Inspect), a popped cube names one piece to fix, usual-color cubes all share "Usual colors", and Diagnostics has a Testing tools section. Next: M5 (Scan, Follow, Rescan; PLAN.md 12). The rest of the M4 try-list (`docs/milestones/M04.md`) carries over: the owner reports anything off.
+**M5 (Scan, Follow, Rescan): built (2026-11-20), waiting for the owner's try-out** (`docs/milestones/M05.md`). Rescan by camera or typing, Quick check, move words, practice positions, and the sources package. Next: M6 (Timer; PLAN.md 12). The M4 and M5 try-lists carry over: the owner reports anything off.
 
 Milestone plan: `docs/PLAN.md` Section 12. **Queued owner requests: `docs/PLAN.md` 12.3. Check it at the start of every build.** Changelogs: `docs/milestones/`. Lessons: `docs/LESSONS.md`.
 
@@ -71,12 +71,17 @@ tools/                 Node scripts (run directly with Node's TypeScript support
 - **One three.js:** the root `package.json` `overrides` pins `three` and `@types/three`, because cubing.js asks for an older three. Check `npm ls three` after upgrades.
 - **Algorithm data (`packages/algs`):** never add or change an algorithm without its source URL. `verify.test.ts` checks each one against the source's own setup and picture, a second source, and a count of every case (`cases.ts`). Patterns must match the source picture's net.
 - **Solvers (`packages/solvers`):** start from the real cube in the user's frame and think about `asSeen(state)`, worked out again after every stage (`Tracker`). Every stage `kind` needs a title and purpose in `en.ts` (`stages.*`) and an entry in `apps/web/src/solver/labels.ts`. `methods.test.ts` runs 1,000 cubes per method; keep the average move limits there.
+- **Rescan (`packages/solvers/src/rescan.ts`, `apps/web/src/solver/arrival.ts`):** compare up to how the cube is held; a mistake is up to `MISTAKE_DEPTH` turns. The Scan page and net editor hand a reading to Solve through `rescanInbox.ts` (session storage, an id per reading). Solve handles a reading once per id and clears it after showing it.
+- **Sources (`packages/sources`):** where a cube state or moves come from (camera, manual, virtual, smart cube). Smart cubes are a stub behind `SMART_CUBE_ENABLED = false`.
+- **Practice positions (`packages/algs/data/practice.json`):** a case's position is its source's setup; mix-ups come from `easyScramble`. `practice.test.ts` checks each.
+- **Effects:** give `useEffect` a body in braces unless the arrow returns a clean-up on purpose (a returned value is called as the clean-up and crashes).
 - **Workers:** anything slow (vision, solvers) runs in a Web Worker. cubing.js manages its own workers.
 - **Lesson scenes** (`apps/web/src/cube3d/lesson.tsx`): a how-to picture is a `CubeView` with `lesson` set: its own camera, a cartoon hand and phone, a blurred room behind, and no Inspect button. A lesson's picture shows everything its words say. Lesson colors are `LESSON_DRAWING` in `tokens.ts`.
 - **Scan page (`apps/web/src/routes/Scan.tsx`, `apps/web/src/scan/`):** which cube a scan is, and what to ask, is decided in `scan/decide.ts` (pure, tested). Scan Lab (`/scan-lab`) is the testing bench; share pieces through `apps/web/src/vision/` rather than copying.
 - **Your cubes (`apps/web/src/settings/profiles.ts`):** on this device only, checked on load, names from `PROFILE_NAMES` (never typed). Usual-color cubes all match "Usual colors"; a scan matches a profile only with the same color words (`bestProfile`). Use `useActiveProfile()` for colors and `colorWord`/`faceWord` for color words; never assume the usual layout (the Beginner start face is `whiteFace()`).
 - **Vision (`packages/vision`):** pure TypeScript, no DOM, runs in `apps/web/src/vision/worker.ts` via Comlink. Images are raw camera pixels (never mirrored). Test with the synthetic camera (`packages/vision/src/synthetic`) and the owner's real photos (`packages/test-fixtures/vision/photos/`, cropped to the cube, colors read by the owner). Never hand-label stickers yourself. Every change to vision should keep `npm run vision:report` at or above `packages/vision/accuracy-baseline.json` (`UPDATE_BASELINE=1` to raise it). The browser scan test uses Chrome's fake webcam playing a synthetic .y4m clip (made by `apps/web/e2e/support/fake-camera.ts`).
 - **Vite build settings for cubing.js** (`apps/web/vite.config.ts`): `modulePreload: false` plus a separate `vite-preload-helper` chunk. Without both, cubing.js's search worker imports the main app bundle and crashes on `document`. The Diagnostics e2e test guards this. Don't remove either without rerunning it.
+- **Browser test names:** a file named `*scan.spec.ts` (even `rescan.spec.ts`) runs only in the fake-camera project.
 - **Tests:** unit tests next to the code (`*.test.ts`). Property tests with fast-check. Browser tests in `apps/web/e2e/`, including axe accessibility scans in every theme.
 - **Formatting:** Prettier, 100 columns, double quotes, trailing commas.
 - **Commits:** one per milestone (plus fixes). Author is the owner's GitHub noreply address, set in this repo's local git config.

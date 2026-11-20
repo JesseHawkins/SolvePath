@@ -36,7 +36,7 @@ import {
 import * as Comlink from "comlink";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { Link } from "react-router";
+import { Link, useSearchParams } from "react-router";
 import { STICKY_ACTIONS_LG, STICKY_STAGE_LG } from "../components/phoneLayout";
 import { GuideLink } from "../guide/GuideLink";
 import { GripLesson, LESSON_SEEN_KEY } from "../scan/GripLesson";
@@ -56,6 +56,7 @@ import {
   useProfiles,
   type ProfileName,
 } from "../settings/profiles";
+import { useRescanInbox } from "../solver/rescanInbox";
 import { ScanToSolve } from "../solver/ScanToSolve";
 import { useThemeTokens } from "../theme/useThemeTokens";
 import { grabFrame, saveMirror, savedMirror, useCamera, useFramePump } from "../vision/camera";
@@ -89,7 +90,15 @@ export function Scan() {
   const saveProfile = useProfiles((s) => s.save);
   const setActive = useProfiles((s) => s.setActive);
 
-  const [lesson, setLesson] = useState(() => localStorage.getItem(LESSON_SEEN_KEY) !== "true");
+  const [params] = useSearchParams();
+  const returnTo = useRescanInbox((s) => s.returnTo);
+  const asked = useRescanInbox((s) => s.expected !== null);
+  /** A rescan for the Solve page: the cube goes back there to be checked. */
+  const rescan = params.get("for") === "rescan" && asked;
+  const typeLink = rescan ? "/scan/type?for=rescan" : "/scan/type";
+  const [lesson, setLesson] = useState(
+    () => !rescan && localStorage.getItem(LESSON_SEEN_KEY) !== "true",
+  );
   const [frame, setFrame] = useState<CornerWorkerFrame | null>(null);
   /** Each side's center color as read so far (for the ring), in the order read. */
   const [sides, setSides] = useState<string[]>([]);
@@ -339,6 +348,18 @@ export function Scan() {
         {t("scan.privacy")} <GuideLink anchor="privacy.camera">{t("nav.guide")}</GuideLink>
       </p>
 
+      {rescan && (
+        <p
+          className="flex flex-wrap items-center gap-3 rounded-2xl border border-accent bg-surface p-3"
+          data-testid="scan-rescan"
+        >
+          {t("solve.rescan.checking")}
+          <Link to={returnTo} className="underline underline-offset-4">
+            {t("solve.rescan.back")}
+          </Link>
+        </p>
+      )}
+
       {lesson && (
         <GripLesson
           onDone={() => {
@@ -448,7 +469,7 @@ export function Scan() {
               >
                 {t("scanPage.lesson.replay")}
               </button>
-              <Link to="/scan/type" className={`${button} flex items-center max-lg:flex-1`}>
+              <Link to={typeLink} className={`${button} flex items-center max-lg:flex-1`}>
                 {t("scanPage.typeIt")}
               </Link>
             </div>
@@ -463,7 +484,7 @@ export function Scan() {
             <button type="button" className={primaryButton} onClick={startScan}>
               {t("scanPage.again")}
             </button>
-            <Link to="/scan/type" className={`${button} flex items-center`}>
+            <Link to={typeLink} className={`${button} flex items-center`}>
               {t("scanPage.typeIt")}
             </Link>
           </div>
@@ -584,7 +605,18 @@ export function Scan() {
               <>
                 <ProfileNote profile={profile} draftName={draftName} onName={setDraftName} />
                 {decision && decision.kind !== "ask" && (
-                  <ScanToSolve state={decision.cube} onSolve={keepProfile} />
+                  <ScanToSolve
+                    state={decision.cube}
+                    onSolve={keepProfile}
+                    {...(rescan
+                      ? {
+                          rescan: {
+                            source: "camera" as const,
+                            sure: !decision.answer.unsure && decision.answer.doubtful.length === 0,
+                          },
+                        }
+                      : {})}
+                  />
                 )}
               </>
             )}
@@ -592,7 +624,7 @@ export function Scan() {
               <button type="button" className={button} onClick={startScan}>
                 {t("scanPage.again")}
               </button>
-              <Link to="/scan/type" className={`${button} flex items-center`}>
+              <Link to={typeLink} className={`${button} flex items-center`}>
                 {t("scanPage.typeIt")}
               </Link>
             </div>

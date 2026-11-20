@@ -211,3 +211,25 @@ A candid log, updated at the end of every milestone. It's the raw material for t
 - Measure what a setting does before picking its number (dot share, patch size): two rounds of measuring found the patch that works on both cube styles, where a guess picked one that fails on stickered cubes.
 - Make testing tools easy to find. A small link at the bottom of a page was missed; a labeled section near the top wasn't.
 - "We can't tell which one" is the start of the answer, not the end. A popped cube can't say which piece popped, but it can name one piece whose fix makes the cube solvable.
+
+## M5: Scan, Follow, Rescan
+
+**What worked**
+
+- **Compare cubes up to how they're held.** The rescan compares the cube's pieces, not which way you hold it, so a cube picked up the other way round still counts as on track. The answer then says how to hold it.
+- **Search from the real cube, not the plan.** Looking up to three turns away from the scanned cube, then matching against every step of the plan, finds "ahead", "behind", and small mistakes in one go, and the fewest-turns answer is the one a person most likely made.
+- **Hand data between pages through a small inbox** (a session store with an id on each reading). The scan page doesn't need to know about the Solve page's plan, and the Solve page can take the reading when it's ready.
+- **Practice positions reuse the setups we already check.** Each case's position is its source's own setup, which `verify.test.ts` already proves; the practice tests only check that the rest of the cube is as the case expects.
+
+**Surprises**
+
+- **React can run a page's first-draw code twice** (a lazy page drawn again after it loads). Taking the rescan reading in a `useState` starter lost it on the second run. Reading it without taking it, remembering the answer per reading id, and clearing it once it's shown fixed it.
+- **An effect that returns a value crashes when the part goes away.** `useEffect(() => el.scrollIntoView())` returns whatever the call returns, and React tried to call it as the clean-up. Always give effects a body in braces unless the arrow returns a clean-up on purpose.
+- **A test's "mistake" can be the plan's next move.** One extra D turn was what the plan did next, so the app rightly said "ahead". Tests that fake a mistake must pick a turn the plan doesn't do next.
+- **Any browser test named `...scan.spec.ts` only runs with the fake camera** (the `testIgnore` pattern). `rescan.spec.ts` ran nowhere else; it's `follow.spec.ts` now.
+- **`pkill -f` with a pattern that's also in the command kills its own shell** (again). Stop servers by their port's process id.
+
+**Do differently next time**
+
+- When a test times out waiting for a button, read the trace's console errors first: the page had crashed one step earlier.
+- Scroll a new answer into a spot the sticky cube and buttons don't cover (`block: "end"` with a bottom scroll margin), and check it in a phone screenshot.
