@@ -1,7 +1,8 @@
 import { easyScramble } from "@solvepath/algs";
 import { applyMoves, solvedState, statesEqual } from "@solvepath/cube-core";
 import { describe, expect, it } from "vitest";
-import { DRILLS, drillById, isDrillState, makeDrill } from "./drills";
+import { DRILLS, drillById, drillSteps, isDrillState, makeDrill, methodStages } from "./drills";
+import { moveCount, progressOf } from "@solvepath/solvers";
 import { seeded } from "./random";
 import { heldUsual } from "./setup";
 
@@ -18,6 +19,13 @@ describe("stage drills (made from solved by legal moves, PLAN.md 8.1)", () => {
         const fromSetup = applyMoves(solvedState(), drill.setup);
         expect(statesEqual(fromSetup, heldUsual(drill.state))).toBe(true);
         expect(isDrillState(def, fromSetup)).toBe(true);
+        // "See it": the step's moves finish the step (and every part of it).
+        const steps = drillSteps(def, drill.state)!;
+        expect(steps.moves.length).toBeGreaterThan(0);
+        const after = applyMoves(steps.held, steps.moves);
+        if (def.lastPair) expect(progressOf(after, "U").f2l).toBe(true);
+        const left = methodStages(def.method, after).filter((s) => s.kind === def.stage);
+        expect(left.every((s) => moveCount(s.moves) === 0)).toBe(true);
       }
       expect(made).toBe(6);
     });

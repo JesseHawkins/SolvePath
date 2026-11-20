@@ -73,7 +73,9 @@ export const en = {
     inspectHint: "Drag to look around.",
     marks: {
       button: "Mark pieces",
-      hint: "Tap a piece to mark it. Tap it again to take the mark off. Marks stay on the piece as it moves, until you take them off.",
+      hint: "Tap a piece to mark it. Tap it again to take the mark off. Marks stay on the piece as it moves, until you take them off. With a keyboard: click the cube, move with the arrow keys, and press Enter to mark.",
+      cursor: "{{side}} side, row {{row}}, column {{col}}",
+      sides: { U: "Top", F: "Front", R: "Right" },
       what: "Mark:",
       target: {
         piece: "Whole piece",
@@ -800,6 +802,104 @@ export const en = {
       boxNew: "New",
       clock: "Trainer clock",
     },
+    coach: {
+      heading: "What should I work on next?",
+      none: "Nothing to suggest right now. Keep solving, and check back later!",
+      why: "Why?",
+      hideWhy: "Hide why",
+      go: "Let's go",
+      rules: {
+        "start.notation": {
+          title: "Learn the move letters",
+          reason: "Learning the move letters makes every other lesson easier.",
+          why: "Shown until you finish the Notation lesson.",
+        },
+        "continue.lesson": {
+          title: "Finish {{lesson}}",
+          reason: "You started {{lesson}}. Pick up where you left off.",
+          why: "Shown when a lesson is started but not done.",
+        },
+        "quiz.weak-lesson": {
+          title: "Replay {{lesson}}",
+          reason: "{{wrong}} of your last {{tries}} {{lesson}} answers were tricky.",
+          why: 'Shown when {{wrong}} or more of your last {{lookBack}} "Next move?" answers from one lesson weren\'t right.',
+        },
+        "phase.f2l-heavy": {
+          title: "Practice your pairs",
+          reason: "Your pairs (F2L) took {{seconds}} seconds, which is {{percent}}% of your solve.",
+          why: "Shown when F2L is more than {{share}}% of your solve time, over your last {{solves}} timed solves with 4 split times.",
+        },
+        "phase.cross-slow": {
+          title: "Practice your cross",
+          reason:
+            "Your cross took {{seconds}} seconds on average. Try planning it while you inspect.",
+          why: "Shown when your cross takes more than {{limit}} seconds or more than {{share}}% of your solve, over your last {{solves}} timed solves with 4 split times.",
+        },
+        "phase.ll-heavy": {
+          title: "Train your last layer",
+          reason: "Your last layer takes {{percent}}% of your solve ({{seconds}} seconds).",
+          why: "Shown when OLL and PLL together are more than {{share}}% of your solve, over your last {{solves}} timed solves with 4 split times.",
+        },
+        "trainer.weak-cases": {
+          title: "Train your tricky cases",
+          reason: "You missed {{case}} {{missed}} of {{tries}} times.",
+          why: "Shown when you've tried a case at least {{minTries}} times and got it right less than {{accuracy}}% of the time.",
+        },
+        "srs.due": {
+          title: "Review your cases",
+          reason: "{{due}} cases are ready for review.",
+          why: "Shown when {{minDue}} or more trainer cases are due again.",
+        },
+        "path.to-cfop2": {
+          title: "Start 2-Look CFOP",
+          reason: "You finished Beginner and your average of 12 is {{ao12}} seconds. You're ready!",
+          why: "Shown when the Beginner course is done and your Beginner average of 12 is under {{limit}} seconds.",
+        },
+        "path.full-pll": {
+          title: "Learn full PLL",
+          reason:
+            "You know the 2-Look cases. PLL has fewer cases than OLL and saves more time, so it comes first.",
+          why: "Shown when 2-Look CFOP is done and all 4 edge cases are in box {{box}} or higher in the trainer.",
+        },
+        "path.full-oll": {
+          title: "Learn full OLL",
+          reason: "You know {{known}} of {{of}} PLLs. OLL is next!",
+          why: "Shown when you know {{minKnown}} or more PLLs.",
+        },
+        "path.alt-methods": {
+          title: "Other ways to solve",
+          reason: "Curious about other ways to solve? There's more than one!",
+          why: "Shown after Beginner, once you've started 2-Look CFOP and done {{minSolves}} timed solves.",
+        },
+        "variety.plateau": {
+          title: "Try a drill",
+          reason: "Drills are a great way to break through. Your best time was {{days}} days ago.",
+          why: "Shown after {{minSolves}} timed solves, when your best time is more than {{minDays}} days old.",
+        },
+        "fun.patterns": {
+          title: "Make a pattern",
+          reason: "Want to make a checkerboard?",
+          why: "Shown when you've done {{minSolves}} timed solves but haven't made a pattern yet.",
+        },
+      },
+    },
+    quiz: {
+      heading: "Next move?",
+      intro:
+        "Here's a cube partway through a step. What would you do next? Questions come from lessons you've started.",
+      noLessons:
+        "Start a lesson first, and questions from it will show up here. For now, here are questions from the Beginner course.",
+      from: "From: {{lesson}}",
+      which: "Which move comes next?",
+      right: "Yes! {{move}} is next.",
+      wrong: "Not this time. The next move is {{move}}.",
+      showRight: "Show me the right move",
+      replay: "Replay the lesson",
+      next: "Next question",
+      making: "Getting a question ready...",
+      score: "{{right}} of {{tries}} right",
+      choice: "{{move}}: {{words}}",
+    },
     drills: {
       heading: "Drills",
       intro:
@@ -824,6 +924,17 @@ export const en = {
       },
       start: "Drill it",
       drill: "Drill: {{name}}",
+      timeTitle: "Time this step",
+      timeHelp: "When your cube is set up, start the clock, do just this step, then stop it.",
+      worked: "I did it",
+      failed: "It didn't work",
+      saved: "Saved: {{time}} seconds.",
+      savedMiss: "Saved as a miss. Try again!",
+      again: "Time another",
+      record_one: "{{count}} done, best {{best}} seconds",
+      record_other: "{{count}} done, best {{best}} seconds",
+      recordNone: "No times yet.",
+      newCube: "A new cube for this drill",
     },
     tools: {
       drills: "Drills",
@@ -847,6 +958,13 @@ export const en = {
       another: "Another cube",
       stepOf: "Move {{n}} of {{count}}",
       stepDone: "That's the whole step!",
+      watch: "Watch {{pieces}} over the next {{count}} moves.",
+      watchOne: "Watch {{pieces}} over the next move.",
+      piece: "the {{color}} {{kind}}",
+      corner: "corner",
+      edge: "edge",
+      and: "{{first}} and {{last}}",
+      markColors: { pink: "pink", teal: "teal", violet: "purple", black: "black" },
       algs: "Algorithms in this lesson",
       alsoIn: "You'll see this one again in: {{where}}.",
       practice: "Practice",

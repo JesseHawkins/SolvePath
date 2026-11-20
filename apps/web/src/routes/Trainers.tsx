@@ -27,6 +27,7 @@ import { CasePicture } from "../learn/CasePicture";
 import { addTrainerResult, srsCards } from "../learn/data";
 import { caseTitle } from "../learn/names";
 import { useLearnPrefs } from "../learn/prefs";
+import { seconds, TapClockButton, useTapClock } from "../learn/TapClock";
 import { faceColor } from "../solver/labels";
 import { solver } from "../solver/client";
 import { casePath } from "./Algorithms";
@@ -284,9 +285,6 @@ function Recognize({
 
 // ---- Solve it ----
 
-type Clock =
-  { kind: "ready" } | { kind: "running"; since: number } | { kind: "stopped"; ms: number };
-
 function Execute({
   set,
   cards,
@@ -300,8 +298,8 @@ function Execute({
   const [last, setLast] = useState<string | null>(null);
   const [round, setRound] = useState(0);
   const [made, setMade] = useState<{ caseId: string; setup: string } | null>(null);
-  const [clock, setClock] = useState<Clock>({ kind: "ready" });
-  const [shown, setShown] = useState(0);
+  const tap = useTapClock();
+  const { clock } = tap;
   const [result, setResult] = useState<boolean | null>(null);
   const [showAlg, setShowAlg] = useState(false);
   const cardsRef = useRef(cards);
@@ -322,40 +320,6 @@ function Execute({
     };
   }, [set, last, round]);
 
-  // The clock's numbers, while it runs.
-  useEffect(() => {
-    if (clock.kind !== "running") return;
-    let frame = requestAnimationFrame(function tick() {
-      setShown(performance.now() - clock.since);
-      frame = requestAnimationFrame(tick);
-    });
-    return () => cancelAnimationFrame(frame);
-  }, [clock]);
-
-  const press = () => {
-    if (clock.kind === "ready") setClock({ kind: "running", since: performance.now() });
-    else if (clock.kind === "running") {
-      const ms = Math.round(performance.now() - clock.since);
-      setShown(ms);
-      setClock({ kind: "stopped", ms });
-    }
-  };
-  const pressRef = useRef(press);
-  useEffect(() => {
-    pressRef.current = press;
-  });
-  useEffect(() => {
-    const down = (e: KeyboardEvent) => {
-      if (e.code !== "Space" || e.repeat) return;
-      const target = e.target as HTMLElement | null;
-      if (target?.closest("button, a, input, select, textarea")) return;
-      e.preventDefault();
-      pressRef.current();
-    };
-    window.addEventListener("keydown", down);
-    return () => window.removeEventListener("keydown", down);
-  }, []);
-
   const finish = (worked: boolean) => {
     if (!made || clock.kind !== "stopped") return;
     setResult(worked);
@@ -371,13 +335,11 @@ function Execute({
     setLast(made?.caseId ?? null);
     setRound((r) => r + 1);
     setMade(null);
-    setClock({ kind: "ready" });
-    setShown(0);
+    tap.reset();
     setResult(null);
     setShowAlg(false);
   };
 
-  const seconds = (ms: number) => (ms / 1000).toFixed(2);
   const target = TARGET_MS[set];
 
   return (
@@ -402,23 +364,7 @@ function Execute({
           <p className="text-sm text-muted">
             {t("learn.trainers.target", { time: target / 1000 })} · {t("learn.trainers.startHelp")}
           </p>
-          <button
-            type="button"
-            onClick={press}
-            disabled={clock.kind === "stopped"}
-            aria-label={t("learn.trainers.clock")}
-            className="min-h-32 rounded-2xl bg-raised font-mono text-6xl font-bold tabular-nums disabled:opacity-100"
-            data-testid="execute-clock"
-          >
-            {seconds(clock.kind === "stopped" ? clock.ms : shown)}
-            <span className="block font-sans text-base font-medium text-muted">
-              {clock.kind === "ready"
-                ? t("learn.trainers.tapToStart")
-                : clock.kind === "running"
-                  ? t("learn.trainers.tapToStop")
-                  : ""}
-            </span>
-          </button>
+          <TapClockButton tap={tap} testId="execute-clock" />
           {clock.kind === "stopped" && result === null && (
             <div className="flex flex-wrap gap-2">
               <button type="button" className={primary} onClick={() => finish(true)}>

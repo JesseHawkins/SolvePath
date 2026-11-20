@@ -29,6 +29,7 @@ const Algorithms = lazy(() =>
 );
 const AlgCase = lazy(() => import("./routes/AlgCase").then((m) => ({ default: m.AlgCase })));
 const Trainers = lazy(() => import("./routes/Trainers").then((m) => ({ default: m.Trainers })));
+const Quiz = lazy(() => import("./routes/Quiz").then((m) => ({ default: m.Quiz })));
 const Drills = lazy(() => import("./routes/Drills").then((m) => ({ default: m.Drills })));
 const Benchmark = lazy(() => import("./routes/Benchmark").then((m) => ({ default: m.Benchmark })));
 
@@ -128,6 +129,14 @@ const router = createBrowserRouter(
           element: (
             <Suspense fallback={null}>
               <AlgCase />
+            </Suspense>
+          ),
+        },
+        {
+          path: "learn/quiz",
+          element: (
+            <Suspense fallback={null}>
+              <Quiz />
             </Suspense>
           ),
         },

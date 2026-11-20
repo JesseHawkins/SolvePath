@@ -251,3 +251,24 @@ A candid log, updated at the end of every milestone. It's the raw material for t
 **Do differently next time**
 
 - Write the browser test's helper (one full solve) first; every other timer test reused it.
+
+## M7: Learning Center
+
+**What worked**
+
+- **Build the engine as a pure package first, then the pages.** Drills, case cubes, Leitner boxes, quiz questions, and the Coach were all tested before any page used them, so the pages were mostly layout.
+- **Screenshots of every new page, desktop and phone.** They caught a stretched course card, a duplicated algorithm, a set button that didn't look picked, and an example cube that didn't match its lesson.
+- **Check pictures against data the package already verifies.** Testing case pictures against `caseOf` (which is checked against each source's own picture) found two wrong ways of drawing them before anyone saw them.
+
+**Surprises**
+
+- **"Earlier stages done" can still leave whole-cube turns.** A Beginner corners drill cube still needed "turn it over" first, so the example played the corner moves on an unturned cube. Do every earlier stage (they're only turns of the whole cube) before showing a step.
+- **Algorithms can start with y, end with the cube turned, or use wide moves.** Drawing a case by undoing its algorithm and then straightening the cube shows the wrong side. Draw the case as the verified package sees it (`caseOf`), and swap the colors to put yellow on top.
+- **Two records saved in the same millisecond come back in any order.** Sort by time, then by number, and make new record times always go up.
+- **A link's name includes its picture's label.** "T perm" didn't match a link named "T perm, seen from above T perm". Find cards by their text.
+- **`npm run preview -- --port N` through a workspace drops the flag** and serves the wrong folder. Run `npx vite preview --port N` in `apps/web`.
+- **More pages in one axe test can pass 30 seconds** when the whole suite runs at once. Give that test more time.
+
+**Do differently next time**
+
+- When a lesson shows a cube, check the first screenshot against the lesson's own words ("white on the bottom"). That would have caught the unturned example at once.

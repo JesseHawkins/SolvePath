@@ -296,3 +296,26 @@ test("the inverted arrow shows what's under it with its colors flipped", async (
   expect(result.flipped / result.top).toBeGreaterThan(0.9);
   expect(errors).toEqual([]);
 });
+
+test("marks by keyboard: arrow keys move a cursor, Enter marks the piece under it", async ({
+  page,
+}) => {
+  const { cube, errors } = await open(page, "cube");
+  await page.getByRole("button", { name: "Mark pieces" }).click();
+  await cube.focus();
+  await page.keyboard.press("ArrowUp"); // shows the cursor on the front's middle
+  await expect(cube).toHaveAttribute("data-key-cursor", "22");
+  await expect(page.getByTestId("key-cursor")).toBeVisible();
+  await page.keyboard.press("ArrowUp");
+  await expect(cube).toHaveAttribute("data-key-cursor", "19");
+  await page.keyboard.press("ArrowRight");
+  await expect(cube).toHaveAttribute("data-key-cursor", "20");
+  await page.keyboard.press("Enter");
+  // The front top right corner: front, top, and right stickers (the cube is solved).
+  expect(await places(cube)).toEqual([8, 9, 20]);
+  await page.keyboard.press("Enter");
+  await expect(cube).toHaveAttribute("data-marked", "");
+  // No layer turned along the way.
+  await expect(cube).toHaveAttribute("data-facelets", /^U{9}R{9}F{9}D{9}L{9}B{9}$/);
+  expect(errors).toEqual([]);
+});

@@ -102,3 +102,52 @@ test("trainers: name a case, then solve one with the clock", async ({ page }) =>
   await expect(page.getByTestId("execute-result")).toContainText("Fast enough!");
   await expect(page.getByRole("button", { name: "Next case" })).toBeVisible();
 });
+
+test("Next move?: pick the move, and the cube does it", async ({ page }) => {
+  await page.goto("learn/quiz");
+  await expect(page.getByText("Start a lesson first")).toBeVisible();
+  const right = page.locator("[data-answer]");
+  await expect(right).toHaveCount(1, { timeout: 20_000 });
+  const cube = page.getByTestId("cube-view");
+  const before = await cube.getAttribute("data-facelets");
+  await right.click();
+  await expect(page.getByTestId("quiz-result")).toContainText("Yes!");
+  await expect(cube).not.toHaveAttribute("data-facelets", before!);
+  await page.getByRole("button", { name: "Next question" }).click();
+  await expect(page.locator("[data-answer]")).toHaveCount(1, { timeout: 20_000 });
+});
+
+test("the Coach suggests the Notation lesson first, and Why? shows its rule", async ({ page }) => {
+  await page.goto("learn");
+  const tip = page.getByTestId("coach-tip").first();
+  await expect(tip).toHaveAttribute("data-rule", "start.notation");
+  await tip.getByRole("button", { name: "Why?" }).click();
+  await expect(tip.getByTestId("coach-why")).toHaveText(
+    "Shown until you finish the Notation lesson.",
+  );
+  await tip.getByRole("link", { name: "Let's go" }).click();
+  await expect(page.getByRole("heading", { name: "Turning the cube", level: 1 })).toBeVisible();
+});
+
+test("a drill is timed on Solve, and the try is saved", async ({ page }) => {
+  await page.goto("learn/drills");
+  await page.getByRole("button", { name: "Drill it: Yellow cross" }).first().click();
+  const timer = page.getByTestId("drill-timer");
+  await expect(timer).toContainText("No times yet.");
+  const clock = timer.getByRole("button", { name: "Trainer clock" });
+  await clock.click();
+  await clock.click();
+  await timer.getByRole("button", { name: "I did it" }).click();
+  await expect(page.getByTestId("drill-saved")).toContainText("Saved:");
+  await expect(page.getByTestId("drill-record")).toContainText("1 done, best");
+  const setup = await page.getByTestId("solve-practice").textContent();
+  await timer.getByRole("button", { name: "A new cube for this drill" }).click();
+  await expect(page.getByTestId("solve-practice")).not.toHaveText(setup!);
+  await expect(page.getByTestId("drill-record")).toContainText("1 done, best");
+});
+
+test("a lesson's example marks the pieces to watch", async ({ page }) => {
+  await page.goto("learn/beginner/corners");
+  await expect(page.getByTestId("lesson-watch")).toContainText(/^Watch the pink corner/);
+  await expect(page.getByTestId("cube-view")).not.toHaveAttribute("data-marked", "");
+});

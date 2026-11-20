@@ -681,14 +681,12 @@ Tests pass, build works, `docs/milestones/MXX.md` changelog, `docs/LESSONS.md` u
 
 ### 12.3 Owner requests queued for later
 
-Small requests from the owner that wait for a later build. Do each one in the build named, then move it to that milestone's changelog. Done so far: the highlight glow (M2); remembered Solve cube, one six-sides scan, piece marks, and cube looks (M3); "too much light" coaching, less eager extra sides, and chained "Give me moves" (M4). Closed without work: scan speed on the iPhone 14 Pro (the owner finds it plenty fast, 2026-11-19).
+Small requests from the owner that wait for a later build. Do each one in the build named, then move it to that milestone's changelog. Done so far: the highlight glow (M2); remembered Solve cube, one six-sides scan, piece marks, and cube looks (M3); "too much light" coaching, less eager extra sides, and chained "Give me moves" (M4); lessons that point at marks and marks by keyboard (M7). Closed without work: scan speed on the iPhone 14 Pro (the owner finds it plenty fast, 2026-11-19).
 
-| Asked      | Request                                                                                                                                               | Do in |
-| ---------- | ----------------------------------------------------------------------------------------------------------------------------------------------------- | ----- |
-| 2026-11-17 | Other cubes (the Duncan cube, stickered cubes): run real scans and save their Scan data as tests.                                                     | M4    |
-| 2026-11-17 | Recheck the "Six sides" scan (now the same as the low-light flow, one side at a time by color) on the real camera.                                    | M4    |
-| 2026-11-18 | Lessons that point at marks ("watch the pink corner and the teal corner over the next 7 moves"): the mark engine is in (M3), the lesson text uses it. | M7    |
-| 2026-11-18 | Marks by keyboard: marking is tap-only for now. Add a way to pick a piece with the keys.                                                              | M7    |
+| Asked      | Request                                                                                                            | Do in |
+| ---------- | ------------------------------------------------------------------------------------------------------------------ | ----- |
+| 2026-11-17 | Other cubes (the Duncan cube, stickered cubes): run real scans and save their Scan data as tests.                  | M4    |
+| 2026-11-17 | Recheck the "Six sides" scan (now the same as the low-light flow, one side at a time by color) on the real camera. | M4    |
 
 ---
 

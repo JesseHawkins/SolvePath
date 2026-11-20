@@ -4,13 +4,13 @@
  */
 import * as Comlink from "comlink";
 import { easyScramble } from "@solvepath/algs";
-import { applyMoves, formatAlg, type CubeState, type Move } from "@solvepath/cube-core";
+import { formatAlg, type CubeState, type Move } from "@solvepath/cube-core";
 import {
   caseCube,
   drillById,
+  drillSteps,
   makeDrill,
   makeQuestion,
-  methodStages,
   type DrillMethod,
   type QuizQuestion,
 } from "@solvepath/learning";
@@ -43,19 +43,13 @@ function drill(id: string): DrillCube | null {
   for (let tries = 0; tries < 50; tries++) {
     const made = makeDrill(def, mix());
     if (!made) continue;
-    const stages = methodStages(def.method, made.state);
-    const at = def.lastPair
-      ? stages.map((s) => s.kind).lastIndexOf("f2l")
-      : stages.findIndex((s) => s.kind === def.stage);
-    // Show it already held the way the step starts: whole-cube turns at the start are done.
-    const moves = stages[at]?.moves ?? [];
-    const turns = moves.findIndex((m) => m.family !== "x" && m.family !== "y" && m.family !== "z");
-    const lead = turns === -1 ? moves.length : turns;
+    const steps = drillSteps(def, made.state);
+    if (!steps) continue;
     return {
       state: made.state,
-      held: applyMoves(made.state, moves.slice(0, lead)),
+      held: steps.held,
       setup: formatAlg(made.setup),
-      stage: moves.slice(lead),
+      stage: steps.moves,
     };
   }
   return null;

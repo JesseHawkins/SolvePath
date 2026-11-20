@@ -88,6 +88,7 @@ import {
 } from "./sound";
 import { RotationIcon } from "./RotationIcon";
 import type { CubeStore } from "./store";
+import { isArrowKey, KEY_CURSOR_START, nextPlace, stickerPoint } from "./keyCursor";
 import { moveForSwipe } from "./swipe";
 
 const QUARTER_TURN_MS = 280;
@@ -135,6 +136,29 @@ interface Bridge {
   rotateView: (dx: number, dy: number) => void;
   /** The cube as drawn right now (it can be a turn behind the store). */
   shown: () => CubeState;
+}
+
+/** The keyboard marking cursor: a ring on the sticker, and words for screen readers. */
+function KeyCursorRing({ place, at }: { place: number; at: { x: number; y: number } }) {
+  const { t } = useTranslation();
+  const info = STICKERS[place]!;
+  return (
+    <>
+      <span
+        aria-hidden="true"
+        className="pointer-events-none absolute size-9 -translate-x-1/2 -translate-y-1/2 rounded-lg ring-4 ring-focus"
+        style={{ left: at.x, top: at.y }}
+        data-testid="key-cursor"
+      />
+      <span role="status" className="sr-only">
+        {t("cube.marks.cursor", {
+          side: t(`cube.marks.sides.${info.face as "U" | "F" | "R"}`),
+          row: info.row + 1,
+          col: info.col + 1,
+        })}
+      </span>
+    </>
+  );
 }
 
 function hasWebGL(): boolean {
@@ -205,10 +229,33 @@ export function CubeView({
     };
   }, [interactive]);
 
+  // Marking by keyboard: a cursor the arrow keys move, and Enter or Space to mark.
+  const [keyCursorAt, setKeyCursorAt] = useState<{
+    place: number;
+    at: { x: number; y: number };
+  } | null>(null);
+  const keyCursor = marking && viewHome ? (keyCursorAt?.place ?? null) : null;
+
   const onKeyDown = (e: React.KeyboardEvent) => {
     if (e.key === "Escape" && inspecting) {
       setInspecting(false);
       return;
+    }
+    if (marking && viewHome && bridge.current && !e.ctrlKey && !e.metaKey && !e.altKey) {
+      const { project } = bridge.current;
+      const at = keyCursor ?? KEY_CURSOR_START;
+      const show = (place: number) => setKeyCursorAt({ place, at: project(stickerPoint(place)) });
+      if (isArrowKey(e.key)) {
+        e.preventDefault();
+        show(keyCursor === null ? at : nextPlace(at, e.key, project));
+        return;
+      }
+      if (e.key === "Enter" || e.key === " ") {
+        e.preventDefault();
+        show(at);
+        useMarks.getState().tap(bridge.current.shown(), at);
+        return;
+      }
     }
     if (!interactive || !keyMoves || e.ctrlKey || e.metaKey || e.altKey) return;
     const move = keyMoves.get(e.code);
@@ -281,7 +328,7 @@ export function CubeView({
         aria-label={label}
         aria-describedby={describedBy}
         // eslint-disable-next-line jsx-a11y/no-noninteractive-tabindex
-        tabIndex={interactive ? 0 : -1}
+        tabIndex={interactive || marking ? 0 : -1}
         data-testid="cube-view"
         data-facelets={facelets}
         data-ready={ready}
@@ -290,6 +337,7 @@ export function CubeView({
         data-look={look}
         data-marking={marking}
         data-marked={marked}
+        data-key-cursor={keyCursor ?? undefined}
         onKeyDown={onKeyDown}
         onPointerDown={onPointerDown}
         onPointerMove={onPointerMove}
@@ -336,6 +384,9 @@ export function CubeView({
         )}
         {webgl && ready && interactive && (
           <WholeCubeBar onMove={(move) => store.getState().doMoves([move])} />
+        )}
+        {keyCursor !== null && keyCursorAt && (
+          <KeyCursorRing place={keyCursorAt.place} at={keyCursorAt.at} />
         )}
       </div>
     </>

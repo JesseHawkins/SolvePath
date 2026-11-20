@@ -7,6 +7,7 @@ import { useLiveQuery } from "dexie-react-hooks";
 import { useTranslation } from "react-i18next";
 import { Link } from "react-router";
 import { GuideLink } from "../guide/GuideLink";
+import { CoachCard } from "../learn/Coach";
 import { lessonStatuses } from "../learn/data";
 import { courseText, lessonTitle } from "../learn/text";
 
@@ -23,6 +24,7 @@ export function Learn() {
       name: t("learn.tools.trainers"),
       about: t("learn.tools.trainersAbout"),
     },
+    { to: "/learn/quiz", name: t("learn.tools.quiz"), about: t("learn.tools.quizAbout") },
     { to: "/learn/algs", name: t("learn.tools.algs"), about: t("learn.tools.algsAbout") },
   ];
 
@@ -34,6 +36,8 @@ export function Learn() {
         </h1>
         <p className="mt-2 text-muted">{t("learn.intro")}</p>
       </div>
+
+      <CoachCard />
 
       <div className="flex flex-col gap-4">
         <h2 className="text-xl font-semibold">{t("learn.coursesTitle")}</h2>
