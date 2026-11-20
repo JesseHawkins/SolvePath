@@ -56,6 +56,9 @@ const PAGES = [
   "learn/beginner/cross",
   "learn/notation/turns",
   "learn/drills",
+  "learn/algs",
+  "learn/algs/oll.27",
+  "learn/trainers",
   "guide/learn",
 ];
 const THEMES = ["dark", "light", "high-contrast"];
@@ -63,6 +66,8 @@ const THEMES = ["dark", "light", "high-contrast"];
 for (const theme of THEMES) {
   test(`no automatic accessibility problems in the ${theme} theme`, async ({ page }, testInfo) => {
     test.skip(testInfo.project.name !== "chromium", "One browser is enough for axe scans.");
+    // Many pages, one after another: more time than one page needs.
+    test.setTimeout(120_000);
     await page.addInitScript((t) => localStorage.setItem("solvepath.theme", t), theme);
     for (const path of PAGES) {
       await page.goto(path);

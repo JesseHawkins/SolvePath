@@ -20,6 +20,7 @@ import { createCubeStore } from "../cube3d/store";
 import { STICKY_ACTIONS, STICKY_STAGE } from "../components/phoneLayout";
 import { GuideLink } from "../guide/GuideLink";
 import { isPracticeId, practiceName } from "../learn/names";
+import { useLearnPrefs } from "../learn/prefs";
 import { useCubeSettings } from "../settings/cubeSettings";
 import { CROSS_CHOICES, METHODS, useSolveSettings } from "../settings/solveSettings";
 import { solver } from "../solver/client";
@@ -166,6 +167,27 @@ export function Solve() {
     useRescanInbox.getState().ask(formatAlg(expected), `${location.pathname}${location.search}`);
     void navigate(how === "scan" ? "/scan?for=rescan" : "/scan/type?for=rescan");
   };
+
+  // "Times done" on the algorithm pages: a stage counts when you reach its end (once per plan).
+  const counted = useRef<{ plan: SolvePlan | null; done: Set<number> }>({
+    plan: null,
+    done: new Set(),
+  });
+  useEffect(() => {
+    if (!following) return;
+    const fresh = counted.current.plan !== following.plan;
+    if (fresh) counted.current = { plan: following.plan, done: new Set() };
+    let end = 0;
+    following.plan.stages.forEach((stage, i) => {
+      end += stage.moves.length;
+      if (cursor < end || stage.moves.length === 0 || counted.current.done.has(i)) return;
+      counted.current.done.add(i);
+      // Stages already done when the plan was loaded don't count.
+      if (!fresh && cursor === end && stage.algIds.length > 0) {
+        useLearnPrefs.getState().ran(stage.algIds);
+      }
+    });
+  }, [following, cursor]);
 
   const forward = () => {
     if (!next) return;

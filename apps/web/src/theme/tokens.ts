@@ -136,4 +136,6 @@ export const CUBE_DRAWING = {
   wire: "#9aa6b8",
   uvBody: "#06060a",
   uvEdge: "#7a3cff",
+  /** Stickers a case picture leaves out (the sides in an OLL picture). */
+  ignored: "#4a4f5c",
 } as const;
