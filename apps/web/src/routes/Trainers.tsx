@@ -220,6 +220,7 @@ function Recognize({
         <CasePicture
           state={question.state}
           topOnly={set === "ocll" || set === "oll"}
+          cornersOnly={set === "cmll"}
           label={t("learn.trainers.which")}
           className="w-full max-w-64"
         />

@@ -5,7 +5,8 @@ import { applyMoves, formatAlg, invertMoves, parseAlg, solvedState } from "@solv
 const caseState = (alg: string) =>
   applyMoves(solvedState(), [...parseAlg("x2"), ...invertMoves(parseAlg(alg))]);
 import { afterEach, describe, expect, it } from "vitest";
-import { cfopStages, setPreferredAlgs } from "./cfop";
+import { cfopStages } from "./cfop";
+import { setPreferredAlgs } from "./preferred";
 
 describe("My algorithms (preferred algorithms)", () => {
   afterEach(() => setPreferredAlgs({}));

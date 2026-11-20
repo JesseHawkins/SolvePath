@@ -9,6 +9,7 @@ import {
   compose,
   cubieFromStickers,
   facelets,
+  invertMoves,
   parseAlg,
   solvedState,
   type CubeState,
@@ -32,7 +33,18 @@ import {
   SOLVED_OLL,
   SOLVED_PLL,
 } from "./cases";
-import { BEGINNER, F2L, OLL, PLL, TWO_LOOK, caseById, type CaseEntry } from "./data";
+import { cmllCaseOf, cmllKey, isCmllAlg, SOLVED_CMLL } from "./cmll";
+import {
+  BEGINNER,
+  CMLL,
+  F2L,
+  OLL,
+  PLL,
+  TWO_LOOK,
+  caseById,
+  type CaseEntry,
+  type CmllEntry,
+} from "./data";
 
 const cubie = (s: CubeState) => cubieFromStickers(s);
 const uTurn = (n: number) =>
@@ -347,5 +359,120 @@ describe("beginner algorithms do what the lesson says", () => {
     // Both ways a corner can be twisted wrong get fixed.
     expect(twists).toEqual(new Set([1, 2]));
     expect(power(c, 6)).toEqual(cubie(solvedState()));
+  });
+});
+
+// ---- CMLL (Roux step 3): the top corners, with both side blocks kept ----
+
+describe("CMLL data", () => {
+  const CMLL_GROUPS: Record<string, string> = {
+    Solved: "PLL",
+    H: "H",
+    Pi: "Pi",
+    U: "U",
+    T: "T",
+    Sune: "Sune",
+    "Anti Sune": "Antisune",
+    L: "L",
+  };
+  const J_PERM_GROUP = (name: string) =>
+    ({ AS: "Antisune", S: "Sune", P: "Pi", L: "L", U: "U", T: "T", H: "H" })[
+      name.replace(/\d+$/, "")
+    ] ?? "PLL";
+  const setupKey = (setup: string) => cmllKey(cubie(applyMoves(solvedState(), parseAlg(setup))));
+
+  // The corner stickers in a source picture: the top's four corners and each side's top corners.
+  const CORNER_SPOTS = { us: [0, 2, 6, 8], ur: [9, 11], uf: [18, 20], ul: [36, 38], ub: [45, 47] };
+  const CORNER_INDEX = { us: [0, 2, 6, 8], ur: [0, 2], uf: [0, 2], ul: [0, 2], ub: [0, 2] };
+  function cmllPictureMatches(entry: CmllEntry, state: CubeState): boolean {
+    const pic = entry.picture!;
+    // Each side's color letter, from its left column (the middle column is the free M slice).
+    const faceOf = new Map<string, Face>([["y", "U"]]);
+    for (const [k, f] of Object.entries(SIDE_FACE)) faceOf.set(pic[k as keyof typeof pic][3]!, f);
+    const wanted: [number, Face][] = [];
+    for (const [k, spots] of Object.entries(CORNER_SPOTS)) {
+      const at = CORNER_INDEX[k as keyof typeof CORNER_INDEX];
+      spots.forEach((pos, i) =>
+        wanted.push([pos, faceOf.get(pic[k as keyof typeof pic][at[i]!]!)!]),
+      );
+    }
+    for (let before = 0; before < 4; before++) {
+      for (let after = 0; after < 4; after++) {
+        const seen = facelets(compose(uTurn(before), compose(state, uTurn(after))));
+        if (wanted.every(([pos, want]) => seen[pos] === want)) return true;
+      }
+    }
+    return false;
+  }
+  const caseState = (alg: string) => applyMoves(solvedState(), invertMoves(parseAlg(alg)));
+
+  it("has one entry for every case that exists (counted, not trusted), and no two alike", () => {
+    const all = new Set<string>();
+    const corners = [0, 1, 2, 3];
+    const perms = (items: number[]): number[][] =>
+      items.length <= 1
+        ? [items]
+        : items.flatMap((x, i) => perms(items.filter((_, j) => j !== i)).map((p) => [x, ...p]));
+    for (const p of perms(corners)) {
+      for (let twists = 0; twists < 27; twists++) {
+        const co = [twists % 3, Math.floor(twists / 3) % 3, Math.floor(twists / 9) % 3];
+        const last = (6 - co[0]! - co[1]! - co[2]!) % 3;
+        const c = cubie(solvedState());
+        p.forEach((v, i) => (c.cp[i] = v));
+        [...co, last].forEach((v, i) => (c.co[i] = v));
+        all.add(cmllKey(c));
+      }
+    }
+    all.delete(SOLVED_CMLL);
+    expect(all.size).toBe(42);
+    const keys = CMLL.map((e) => setupKey(e.setup));
+    expect(new Set(keys)).toEqual(all);
+  });
+
+  for (const entry of CMLL) {
+    it(`${entry.id}: every algorithm keeps both blocks and solves the source's own case`, () => {
+      const want = setupKey(entry.setup);
+      expect(entry.algs.filter((a) => a.default)).toHaveLength(1);
+      for (const alg of entry.algs) {
+        expect(alg.source).toMatch(/^https:\/\//);
+        expect(isCmllAlg(alg.moves), alg.moves).toBe(true);
+        expect(cmllKey(cmllCaseOf(alg.moves)), alg.moves).toBe(want);
+      }
+      expect(cmllPictureMatches(entry, caseState(entry.algs[0]!.moves))).toBe(true);
+      // A second source, J Perm's 2x2 CLL list, has this case in the same family.
+      expect(entry.secondSource.source).toMatch(/^https:\/\//);
+      expect(cmllKey(cmllCaseOf(entry.secondSource.moves))).toBe(want);
+      expect(J_PERM_GROUP(entry.secondSource.name)).toBe(CMLL_GROUPS[entry.group]);
+    });
+  }
+
+  it("each picture matches its own case and no other, and each second-source case is used once", () => {
+    const states = CMLL.map((e) => caseState(e.algs[0]!.moves));
+    for (const entry of CMLL) {
+      expect(
+        states.filter((st) => cmllPictureMatches(entry, st)),
+        entry.id,
+      ).toHaveLength(1);
+    }
+    expect(new Set(CMLL.map((e) => e.secondSource.name)).size).toBe(CMLL.length);
+  });
+
+  it("catches nearly every algorithm with one move turned the other way", () => {
+    // Edges and the middle slice are free in CMLL, so now and then a changed move happens
+    // to make another real CMLL algorithm. The check must still catch almost all of them.
+    const change = (move: string) =>
+      move.endsWith("2") ? move.slice(0, -1) : move.endsWith("'") ? move.slice(0, -1) : move + "'";
+    let typos = 0;
+    let caught = 0;
+    for (const entry of CMLL) {
+      const moves = entry.algs[0]!.moves.split(" ");
+      moves.forEach((move, at) => {
+        if (move.startsWith("U") && (at === 0 || at === moves.length - 1)) return;
+        const typo = moves.map((m, i) => (i === at ? change(m) : m)).join(" ");
+        typos++;
+        if (!(isCmllAlg(typo) && cmllKey(cmllCaseOf(typo)) === setupKey(entry.setup))) caught++;
+      });
+    }
+    expect(caught / typos).toBeGreaterThan(0.97);
   });
 });

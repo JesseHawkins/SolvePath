@@ -67,9 +67,11 @@ The Solve page remembers your cube on this device: after a scan, when you go to 
 - **Beginner:** layer by layer, the way most people learn first. You build a white cross on top, flip the cube over, then finish the white layer, the middle layer, and the yellow side. It takes more moves, but each step is easy to follow.
 - **2-Look CFOP:** the first speedcubing method. A cross on the bottom, four corner and edge pairs, then the last layer in four short steps. There are 16 algorithms to learn for the last layer.
 - **Full CFOP:** what fast cubers use. Like 2-Look CFOP, but the last layer takes just two steps, using 78 algorithms.
+- **Roux:** build a block on the left and one on the right, then solve the top corners with one algorithm, then the last six edges with only M and U turns. M turns move the middle centers, so partway through, the middle centers can look out of place. That's fine: the last step puts them back.
+- **ZZ:** first turn every edge the right way and put two bottom edges in a line. Then build each side with only L, U, and R turns, and finish with the last layer in two algorithms.
 - **Shortest found:** the fewest moves we can find in half a second. It's great for checking a cube, but the moves are hard to learn from. We call it "shortest found" because there could be an even shorter way.
 
-Your choice is saved on this device.
+Your choice is saved on this device. When you practice a drill or a case from Learn, the Solve page uses that drill's own method instead (a Roux drill is solved with Roux), whatever you picked here.
 
 ## Cross color {#settings.solve.cross}
 

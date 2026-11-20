@@ -5,7 +5,7 @@ import { create } from "zustand";
 import { createJSONStorage, persist } from "zustand/middleware";
 import type { MethodId } from "@solvepath/solvers";
 
-export const METHODS: readonly MethodId[] = ["beginner", "cfop2", "cfop", "shortest"];
+export const METHODS: readonly MethodId[] = ["beginner", "cfop2", "cfop", "roux", "zz", "shortest"];
 export const CROSS_CHOICES = ["white", "any"] as const;
 export type CrossChoice = (typeof CROSS_CHOICES)[number];
 

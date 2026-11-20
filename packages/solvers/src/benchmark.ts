@@ -15,7 +15,9 @@ import { now } from "./clock";
 import { edgeTable } from "./edgetables";
 import type { MethodId } from "./plan";
 import { initShortest } from "./shortest";
+import { warmUpRoux } from "./roux";
 import { planReachesGoal, solve } from "./solve";
+import { warmUpZz } from "./zz";
 
 export interface WarmUpTimes {
   /** Building the CFOP cross table, in milliseconds. */
@@ -24,6 +26,10 @@ export interface WarmUpTimes {
   beginnerMs: number;
   /** Building the Shortest search's tables. */
   shortestMs: number;
+  /** Building the Roux tables (blocks and the last six edges). */
+  rouxMs: number;
+  /** Building the ZZ tables (EOLine and blocks). */
+  zzMs: number;
 }
 
 function timed(work: () => void): number {
@@ -39,6 +45,8 @@ export function warmUp(): WarmUpTimes {
     crossMs: timed(() => edgeTable([4, 5, 6, 7])),
     beginnerMs: timed(() => subsets.forEach((s) => edgeTable(s))),
     shortestMs: timed(() => initShortest()),
+    rouxMs: timed(() => warmUpRoux()),
+    zzMs: timed(() => warmUpZz()),
   };
 }
 
@@ -88,7 +96,7 @@ export interface BenchmarkOptions {
 export function runBenchmark(options: BenchmarkOptions = {}): BenchmarkResult {
   const warm = warmUp();
   const cubes = seededCubes(options.count ?? 50, 2026);
-  const methods = (["beginner", "cfop2", "cfop"] as const).map((method) => {
+  const methods = (["beginner", "cfop2", "cfop", "roux", "zz"] as const).map((method) => {
     let total = 0;
     let slowest = 0;
     let moves = 0;

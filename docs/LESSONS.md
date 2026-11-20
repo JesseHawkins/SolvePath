@@ -272,3 +272,23 @@ A candid log, updated at the end of every milestone. It's the raw material for t
 **Do differently next time**
 
 - When a lesson shows a cube, check the first screenshot against the lesson's own words ("white on the bottom"). That would have caught the unturned example at once.
+
+## M8: More methods (Roux and ZZ)
+
+**What worked**
+
+- **Measure before choosing a design.** The PLAN suggested IDA* with two small tables for each block. A 30-line timing test showed both searches under a millisecond, so there was no need for the bigger 8 MB table.
+- **Define a step's goal by the moves that keep it.** "Edges turned right" in Roux is every position that U and M2 alone can solve. "Left and right edges in" is what M and U2 can solve, and edges still right. There's no orientation rule to get wrong, and each goal comes straight from a search.
+- **One generic piece table (corners and edges both have 24 codes)** served Roux's two blocks and ZZ's two blocks with no special cases.
+- **A second source for a set with no second CMLL list:** a 2x2 CLL list has the same corner cases, so matching cases (and groups) checks the first source independently.
+
+**Surprises**
+
+- **M turns move centers, and "as seen" names faces by their centers.** A cube with Roux blocks built looks turned over, so a solver that starts with "as seen" starts again from scratch. Keep the cube in one fixed hold after the start (the left and right centers never move), and let the hold search try middle centers a turn away.
+- **"Shortest total" can undo finished work.** With a block already built, another hold was sometimes a move or two shorter overall, so a drill cube got solved from the start. Prefer the hold that keeps the most steps done, then the fewest moves.
+- **A typo check can't be all-or-nothing when parts are free.** In CMLL, the edges and middle slice don't matter, so a changed move now and then makes another valid algorithm. The test checks the catch rate (over 97%) instead.
+- **An x2 turn after a cube changes "as seen" by conjugation, not by nothing.** Test case cubes in the hold they were made in.
+
+**Do differently next time**
+
+- When a solver adds slice moves, test "solve again from after each stage gives zero moves for the done stages" right away. It found the centers problem and the "shortest total" problem at once.

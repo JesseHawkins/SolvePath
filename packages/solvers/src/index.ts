@@ -13,4 +13,7 @@ export * from "./benchmark";
 export * from "./rescan";
 export { mergeTurns } from "./tracker";
 export { beginnerStages } from "./beginner";
-export { cfopStages, setPreferredAlgs, type CfopOptions } from "./cfop";
+export { cfopStages, type CfopOptions } from "./cfop";
+export { setPreferredAlgs } from "./preferred";
+export { rouxStages, rouxView, rouxStageDone } from "./roux";
+export { zzStages, eoLineDone } from "./zz";

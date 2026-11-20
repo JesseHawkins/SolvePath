@@ -9,11 +9,13 @@ import {
   cfopStages,
   moveCount,
   progressOf,
+  rouxStages,
+  zzStages,
   type SolveStage,
 } from "@solvepath/solvers";
 import { setupMoves } from "./setup";
 
-export type DrillMethod = "beginner" | "cfop2" | "cfop";
+export type DrillMethod = "beginner" | "cfop2" | "cfop" | "roux" | "zz";
 
 export interface DrillDef {
   id: string;
@@ -22,6 +24,8 @@ export interface DrillDef {
   stage: string;
   /** For F2L: practice only the last pair (the other three done). */
   lastPair?: boolean;
+  /** Later stages that are part of the same step (like Roux's last six edges, in three parts). */
+  through?: string[];
 }
 
 export const DRILLS: readonly DrillDef[] = [
@@ -41,6 +45,14 @@ export const DRILLS: readonly DrillDef[] = [
   { id: "drill.cfop2.ep", method: "cfop2", stage: "ep" },
   { id: "drill.cfop.oll", method: "cfop", stage: "oll" },
   { id: "drill.cfop.pll", method: "cfop", stage: "pll" },
+  { id: "drill.roux.fb", method: "roux", stage: "roux.fb" },
+  { id: "drill.roux.sb", method: "roux", stage: "roux.sb" },
+  { id: "drill.roux.cmll", method: "roux", stage: "roux.cmll" },
+  { id: "drill.roux.lse", method: "roux", stage: "roux.eo", through: ["roux.ulur", "roux.lse"] },
+  { id: "drill.zz.eoline", method: "zz", stage: "zz.eoline" },
+  { id: "drill.zz.left", method: "zz", stage: "zz.left" },
+  { id: "drill.zz.right", method: "zz", stage: "zz.right" },
+  { id: "drill.zz.ll", method: "zz", stage: "ocll", through: ["pll", "auf"] },
 ];
 
 export function drillById(id: string): DrillDef | undefined {
@@ -59,9 +71,10 @@ export interface Drill {
 const WHITE = "U";
 
 export function methodStages(method: DrillMethod, state: CubeState): SolveStage[] {
-  return method === "beginner"
-    ? beginnerStages(state, WHITE)
-    : cfopStages(state, { twoLook: method === "cfop2", crossFace: WHITE });
+  if (method === "beginner") return beginnerStages(state, WHITE);
+  if (method === "roux") return rouxStages(state, WHITE);
+  if (method === "zz") return zzStages(state, WHITE);
+  return cfopStages(state, { twoLook: method === "cfop2", crossFace: WHITE });
 }
 
 /** Where the drill's stage starts in the method's stages, or -1. */
@@ -122,7 +135,9 @@ export function drillSteps(def: DrillDef, state: CubeState): DrillSteps | null {
   const first = targetIndex(def, stages);
   if (first < 0) return null;
   let last = first;
-  while (!def.lastPair && stages[last + 1]?.kind === def.stage) last++;
+  const partOf = (kind: string | undefined) =>
+    kind === def.stage || (kind !== undefined && (def.through ?? []).includes(kind));
+  while (!def.lastPair && partOf(stages[last + 1]?.kind)) last++;
   const before = stages.slice(0, first).flatMap((s) => s.moves);
   if (before.some((m) => !isRotation(m))) return null;
   const moves = stages.slice(first, last + 1).flatMap((s) => s.moves);

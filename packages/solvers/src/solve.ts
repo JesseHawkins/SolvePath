@@ -17,6 +17,8 @@ import {
 } from "@solvepath/cube-core";
 import { beginnerStages } from "./beginner";
 import { cfopStages } from "./cfop";
+import { rouxStages } from "./roux";
+import { zzStages } from "./zz";
 import { shortestTo } from "./goals";
 import {
   makePlan,
@@ -50,6 +52,8 @@ function patternMoves(goal: GoalId) {
 
 function humanStages(state: CubeState, method: MethodId, face: Face): SolveStage[] {
   if (method === "beginner") return beginnerStages(state, face);
+  if (method === "roux") return rouxStages(state, face);
+  if (method === "zz") return zzStages(state, face);
   return cfopStages(state, { twoLook: method === "cfop2", crossFace: face });
 }
 

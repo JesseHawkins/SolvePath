@@ -11,7 +11,6 @@
 import {
   BEGINNER,
   caseOf,
-  defaultAlg,
   F2L,
   f2lKey,
   OLL,
@@ -44,6 +43,7 @@ import {
   topOriented,
 } from "./pieces";
 import { moveCount, type SolveStage } from "./plan";
+import { picksVersion, preferredAlg } from "./preferred";
 import { piecesAfter, ROTATIONS_Y, Tracker, U_TURNS } from "./tracker";
 
 interface Choice {
@@ -68,30 +68,21 @@ function byKey(entries: readonly CaseEntry[], key: (c: CubieState) => string) {
   return map;
 }
 
-/** The player's picks ("My algorithms"): case id → moves, each one of the case's own algorithms. */
-let preferred: Readonly<Record<string, string>> = {};
-
-/**
- * Uses these algorithms instead of the defaults, for cases that have them. A pick that
- * isn't one of the case's own checked algorithms is ignored.
- */
-export function setPreferredAlgs(picks: Readonly<Record<string, string>>): void {
-  preferred = { ...picks };
-  tables = null;
-}
-
-function preferredAlg(entry: CaseEntry): string {
-  const pick = preferred[entry.id];
-  return pick !== undefined && entry.algs.some((a) => a.moves === pick) ? pick : defaultAlg(entry);
-}
-
 let tables: {
+  version: number;
   f2l: ReturnType<typeof byKey>;
   oll: ReturnType<typeof byKey>;
   pll: ReturnType<typeof byKey>;
 } | null = null;
 function lookup() {
-  tables ??= { f2l: byKey(F2L, f2lKey), oll: byKey(OLL, ollKey), pll: byKey(PLL, pllKey) };
+  if (tables?.version !== picksVersion()) {
+    tables = {
+      version: picksVersion(),
+      f2l: byKey(F2L, f2lKey),
+      oll: byKey(OLL, ollKey),
+      pll: byKey(PLL, pllKey),
+    };
+  }
   return tables;
 }
 
@@ -207,7 +198,11 @@ function finishTop(t: Tracker): void {
   t.push({ kind: "auf", moves: turn.moves, algIds: [] });
 }
 
-function fullLastLayer(t: Tracker): void {
+/**
+ * The last layer in two algorithms: OLL, then PLL. ZZ uses it too, with the edges already
+ * turned right, so its first algorithm is always one of the seven OCLL cases.
+ */
+export function fullLastLayer(t: Tracker, orientKind: "oll" | "ocll" = "oll"): void {
   const c = t.pieces();
   if (!topOriented(c)) {
     const found = lookup().oll.get(ollKey(c))!;
@@ -219,7 +214,7 @@ function fullLastLayer(t: Tracker): void {
       ),
       "OLL case",
     );
-    t.push({ kind: "oll", moves: pick.moves, algIds: pick.algIds, caseId: found.entry.id });
+    t.push({ kind: orientKind, moves: pick.moves, algIds: pick.algIds, caseId: found.entry.id });
   }
   const p = t.pieces();
   if (pllKey(p) !== SOLVED_PLL) {

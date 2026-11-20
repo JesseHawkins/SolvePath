@@ -481,6 +481,8 @@ A **rule-based teaching solver**, not a search, so every step matches what the l
 - **CMLL:** case lookup over the verified CMLL set with pre-AUF.
 - **LSE:** the `<M, U>` state space is small enough for full BFS. Solved in the human order: 4a edge orientation, 4b UL/UR, 4c last 4 edges, each as an optimal sub-goal so it stays teachable.
 
+**M8 built:** both blocks use IDA* with two small tables each (under 1 ms per search). The last six edges use full tables of every position for each part's goal. The solver also tries holds with the middle centers turned, so it can carry on from partway (see `docs/milestones/M08.md`).
+
 ### 6.6 ZZ (M8)
 
 - **EOLine:** IDA* with combined pruning (edge orientation 2,048 states x line edges DF/DB).

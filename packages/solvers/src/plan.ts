@@ -7,7 +7,7 @@
  */
 import type { Move, Orientation } from "@solvepath/cube-core";
 
-export type MethodId = "shortest" | "beginner" | "cfop2" | "cfop";
+export type MethodId = "shortest" | "beginner" | "cfop2" | "cfop" | "roux" | "zz";
 
 /** "solved", or a pattern from the library. */
 export type GoalId = "solved" | `pattern:${string}`;

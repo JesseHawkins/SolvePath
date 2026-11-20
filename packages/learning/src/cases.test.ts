@@ -1,5 +1,12 @@
-import { caseById } from "@solvepath/algs";
-import { applyMoves, solvedState, statesEqual } from "@solvepath/cube-core";
+import { blocksSolved, caseById } from "@solvepath/algs";
+import {
+  applyMoves,
+  asSeen,
+  cubieFromStickers,
+  orientationOf,
+  solvedState,
+  statesEqual,
+} from "@solvepath/cube-core";
 import { describe, expect, it } from "vitest";
 import { caseCube, showsCase } from "./cases";
 import { seeded } from "./random";
@@ -16,6 +23,23 @@ describe("case trainers", () => {
     }
   });
 
+  it("every CMLL case cube is that case, with both blocks and every center home", () => {
+    const random = seeded(8);
+    for (const id of TRAINER_SETS.cmll) {
+      for (let n = 0; n < 4; n++) {
+        const cube = caseCube(id, random);
+        const fromSetup = applyMoves(solvedState(), cube.setup);
+        expect(statesEqual(fromSetup, heldUsual(cube.state))).toBe(true);
+        const seen = cubieFromStickers(asSeen(cube.state));
+        expect(blocksSolved(seen), id).toBe(true);
+        expect(seen.centers).toEqual([0, 1, 2, 3, 4, 5]);
+        // Yellow (the solved cube's D) on top, as you'd hold it.
+        expect(orientationOf(cube.state).up).toBe("D");
+        expect(showsCase(caseById(id)!, cube.state)).toBe(true);
+      }
+    }
+  });
+
   it("a cube isn't taken for a different case", () => {
     const t = caseById("pll.t")!;
     expect(showsCase(t, solvedState())).toBe(false);
@@ -29,6 +53,7 @@ describe("case trainers", () => {
     expect(TRAINER_SETS.oll).toHaveLength(57);
     expect(TRAINER_SETS.ocll).toHaveLength(7);
     expect(TRAINER_SETS.epll).toHaveLength(4);
+    expect(TRAINER_SETS.cmll).toHaveLength(42);
   });
 
   it("recognition choices: four different names, the answer among them", () => {

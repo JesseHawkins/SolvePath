@@ -5,7 +5,7 @@ test("Learn: courses in order, a lesson with an example cube, and finishing it",
 }) => {
   await page.goto("learn");
   await expect(page.getByRole("heading", { name: "Learn", level: 1 })).toBeVisible();
-  await expect(page.getByTestId("course")).toHaveCount(4);
+  await expect(page.getByTestId("course")).toHaveCount(6);
   await expect(page.getByTestId("course-progress").nth(1)).toHaveText("0 of 7 done");
 
   await page.getByRole("link", { name: "White corners (Not started)" }).click();
@@ -54,7 +54,7 @@ test("algorithms: pick your own for a case, and it's listed under My algorithms"
   page,
 }) => {
   await page.goto("learn/algs");
-  await expect(page.getByTestId("alg-case")).toHaveCount(7 + 4 + 21 + 57 + 41);
+  await expect(page.getByTestId("alg-case")).toHaveCount(7 + 4 + 21 + 57 + 41 + 42);
   await expect(page.getByTestId("my-algs")).toContainText("You haven't picked any yet.");
   await page
     .getByTestId("alg-case")
@@ -150,4 +150,30 @@ test("a lesson's example marks the pieces to watch", async ({ page }) => {
   await page.goto("learn/beginner/corners");
   await expect(page.getByTestId("lesson-watch")).toContainText(/^Watch the pink corner/);
   await expect(page.getByTestId("cube-view")).not.toHaveAttribute("data-marked", "");
+});
+
+test("a Roux drill is solved with Roux, whatever the Solve page is set to", async ({ page }) => {
+  await page.goto("solve");
+  await page.getByLabel("Beginner", { exact: true }).check();
+  await page.goto("learn/drills");
+  await page.getByRole("button", { name: "Drill it: CMLL" }).click();
+  await expect(page.getByTestId("solve-practice")).toContainText("Practice: CMLL");
+  await page.getByRole("button", { name: "Solve it" }).click();
+  await expect(page.getByText(/^Roux · \d+ moves in all$/)).toBeVisible();
+});
+
+test("CMLL trainer: a case shown by its corners, and four names to pick from", async ({ page }) => {
+  await page.goto("learn/trainers?set=cmll");
+  await expect(page.getByTestId("trainer-known").nth(4)).toHaveText("You know 0 of 42");
+  await page.getByRole("button", { name: /Name it/ }).click();
+  const panel = page.getByTestId("recognize");
+  await expect(panel).toHaveAttribute("data-case", /^cmll\./);
+  await expect(panel.getByRole("img", { name: "Which case is this?" })).toBeVisible();
+  await expect(panel.getByRole("button", { name: /^CMLL / })).toHaveCount(4);
+});
+
+test("the last Roux lesson doesn't lead into ZZ", async ({ page }) => {
+  await page.goto("learn/roux/lse");
+  await expect(page.getByRole("heading", { name: "Last six edges", level: 1 })).toBeVisible();
+  await expect(page.getByRole("button", { name: /Next lesson/ })).toHaveCount(0);
 });
