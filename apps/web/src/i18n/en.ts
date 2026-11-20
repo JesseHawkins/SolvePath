@@ -16,7 +16,8 @@ export const en = {
     home: "Home",
     guide: "Guide",
     cube: "Cube",
-    scan: "Scan Lab",
+    scan: "Scan",
+    scanLab: "Scan Lab",
     solve: "Solve",
     patterns: "Patterns",
     diagnostics: "Diagnostics",
@@ -186,6 +187,123 @@ export const en = {
     stepDone: "All done!",
     stepProgress: "Move {{current}} of {{total}}",
     badMoves: "We couldn't read that. Check the letters and try again.",
+  },
+  scanPage: {
+    heading: "Scan your cube",
+    intro:
+      "Show your cube to the camera in two pictures. Then we help you solve it, one step at a time.",
+    lesson: {
+      title: "How to hold your cube",
+      step: "Step {{current}} of {{total}}",
+      corner: {
+        title: "One corner toward the camera",
+        text: "Hold the cube so one corner points at the camera. The camera sees three sides: one on top and two below.",
+      },
+      grip: {
+        title: "Hold it from behind",
+        text: "Hold the cube with your fingertips by the corner farthest from the camera. Keep your fingers off the three sides the camera sees.",
+      },
+      over: {
+        title: "Turn it over",
+        text: "After the first picture, turn the cube over, so the corner that was farthest away points at the camera. Now the camera sees the other three sides.",
+      },
+      done: {
+        title: "That's it",
+        text: "Two pictures read the whole cube. If we're not sure about a square, we ask for one more side, straight on.",
+      },
+      cubeLabel: "A cube showing how to hold it",
+      next: "Next",
+      back: "Back",
+      start: "Got it, let's scan",
+      replay: "How to hold it",
+    },
+    light: {
+      dark: "More light please. Turn on a lamp, or face a window.",
+      bright: "Too much light on the cube. Move away from the lamp or the sun a little.",
+      behind: "The light is behind you. Turn around so the light shines on the cube.",
+      warm: "This light is very yellow, so red and orange look alike. Daylight or a white lamp works better.",
+    },
+    progress: "Sides read: {{count}} of 6",
+    settings: "Camera settings",
+    review: {
+      title: "What we read",
+      doubtful_one:
+        "We might have read 1 square wrong. It has a dashed outline: tap it to check it.",
+      doubtful_other:
+        "We might have read {{count}} squares wrong. They have dashed outlines: tap them to check them.",
+      tap: "Tap any square to change its color.",
+      pick: "Which color is this square on your cube?",
+      square: "Square {{number}} of the {{color}} side, now {{now}}",
+      cancel: "Never mind",
+      netLabel: "Your cube, laid flat",
+    },
+    popped: {
+      "twisted-corner":
+        "One corner looks twisted. This happens when a cube pops apart and goes back together wrong. A cube like this can't be solved.",
+      "flipped-edge":
+        "One edge looks flipped. This happens when a cube pops apart and goes back together wrong. A cube like this can't be solved.",
+      "swapped-pieces":
+        "Two pieces look swapped. This happens when a cube pops apart and goes back together wrong. A cube like this can't be solved.",
+      fix: "How to fix a popped cube",
+      misread: "Or maybe we read a square wrong. If so, tap it and pick its real color.",
+    },
+    mirror: {
+      question:
+        "Hold the cube like you did for the first picture. Which color is on the side next to your right hand?",
+      help: "We haven't seen these colors before, and your camera might show things like a mirror. This tells us which way round it is. We only ask once for each camera.",
+    },
+    profile: {
+      known: "Cube: {{name}}.",
+      new: "We haven't seen these colors before. Save this cube as:",
+      saved: "Saved on this device only.",
+    },
+    typeIt: "Type it in instead",
+    again: "Scan again",
+  },
+  profiles: {
+    title: "Your cubes",
+    help: "Each cube you scan is saved here with its colors, so the next scan is quicker and the 3D cube looks like yours. Saved on this device only.",
+    standard: "Usual colors",
+    inUse: "In use",
+    use: "Use this cube",
+    rename: "Name",
+    remove: "Remove",
+    names: {
+      speed: "Speed cube",
+      smart: "Smart cube",
+      classic: "Classic cube",
+      sticker: "Sticker cube",
+      big: "Big cube",
+      small: "Small cube",
+      rainbow: "Rainbow cube",
+      spare: "Spare cube",
+      travel: "Travel cube",
+      practice: "Practice cube",
+    },
+    numbered: "{{name}} {{number}}",
+  },
+  netEditor: {
+    title: "Type in your cube",
+    help: "Hold your cube with {{top}} on top and {{front}} facing you. Pick a color, then tap squares to match your cube. The middle squares never move, so they're set for you.",
+    colors: "Colors",
+    paint: "Paint with {{color}}",
+    square: "Square {{number}} of the {{color}} side, now {{now}}",
+    solved: "Start from a solved cube",
+    ok: "Looks like a real cube!",
+    problem: {
+      "color-count": "{{color}}: {{count}} squares. Every color needs exactly 9.",
+      "unknown-corner": "A corner has colors that no real corner has. Check the corners.",
+      "unknown-edge": "An edge has colors that no real edge has. Check the edges.",
+      "duplicate-corner": "Two corners have the same colors. Check the corners.",
+      "duplicate-edge": "Two edges have the same colors. Check the edges.",
+      "twisted-corner":
+        "One corner is twisted. Check the corners, or see how to fix a popped cube.",
+      "flipped-edge": "One edge is flipped. Check the edges, or see how to fix a popped cube.",
+      "swapped-pieces": "Two pieces are swapped. Check them, or see how to fix a popped cube.",
+    },
+    solve: "Solve this cube",
+    back: "Back to the scan",
+    netLabel: "Your cube, laid flat, to fill in",
   },
   scan: {
     heading: "Scan Lab",
@@ -530,5 +648,6 @@ export const en = {
     solution: "Solution",
     timing: "Time",
     benchmark: "Open the Benchmark",
+    scanLab: "Open Scan Lab (scan testing tools)",
   },
 } as const;

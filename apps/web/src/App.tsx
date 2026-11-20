@@ -12,7 +12,9 @@ const VirtualCube = lazy(() =>
   import("./routes/VirtualCube").then((m) => ({ default: m.VirtualCube })),
 );
 
-// The scan test page loads only when opened.
+// The scan pages load only when opened.
+const Scan = lazy(() => import("./routes/Scan").then((m) => ({ default: m.Scan })));
+const NetEditor = lazy(() => import("./routes/NetEditor").then((m) => ({ default: m.NetEditor })));
 const ScanLab = lazy(() => import("./routes/ScanLab").then((m) => ({ default: m.ScanLab })));
 
 // Solving pages load only when opened (they bring the solver and the 3D cube).
@@ -41,6 +43,22 @@ const router = createBrowserRouter(
         },
         {
           path: "scan",
+          element: (
+            <Suspense fallback={null}>
+              <Scan />
+            </Suspense>
+          ),
+        },
+        {
+          path: "scan/type",
+          element: (
+            <Suspense fallback={null}>
+              <NetEditor />
+            </Suspense>
+          ),
+        },
+        {
+          path: "scan-lab",
           element: (
             <Suspense fallback={null}>
               <ScanLab />

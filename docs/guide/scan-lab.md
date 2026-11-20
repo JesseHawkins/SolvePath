@@ -1,10 +1,10 @@
 # Scan Lab {#guide.scan-lab}
 
-Scan Lab is an early test of reading a real cube with the camera. It's rough on purpose. We're using it to find out how well scanning works before we build the real scan screen.
+Scan Lab is for testing how well scanning works: other ways to scan, calibrating the camera, and checking a scan against a known cube. To scan your cube for solving, use **Scan** instead. Open Scan Lab from **Diagnostics**.
 
 ## Scanning a cube {#feature.scan-lab}
 
-Open **Scan Lab** at the top of the page and press **Turn on the camera**. Your browser will ask if SolvePath may use the camera. The video stays on your device: nothing is recorded, saved, or sent.
+Open **Scan Lab** from **Diagnostics** and press **Turn on the camera**. Your browser will ask if SolvePath may use the camera. The video stays on your device: nothing is recorded, saved, or sent.
 
 Press **Start scan**, then follow the words under the picture.
 

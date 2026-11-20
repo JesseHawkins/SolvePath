@@ -12,9 +12,14 @@
  *
  * The capture rules (countdown or Space, wait for a change) are in capture.ts.
  */
-import { DEFAULT_PROFILE, type Face, type StickerColor } from "@solvepath/cube-core";
+import {
+  DEFAULT_PROFILE,
+  type CubeProfile,
+  type Face,
+  type StickerColor,
+} from "@solvepath/cube-core";
 import { CaptureGate, type CaptureMode, type CaptureState } from "./capture";
-import { nameScannedColors } from "./check";
+import { nameWithProfile } from "./profile";
 import { colorDistance, medianLab, type Lab } from "./color";
 import {
   CORNER_FOUND,
@@ -108,6 +113,11 @@ export interface CornerSessionOptions {
   mode?: CaptureMode;
   /** For testing: always ask for one extra face picture, even when sure. */
   alwaysAskExtra?: boolean;
+  /**
+   * The cube being scanned (M4): its color layout names the colors we ask for. Pass its
+   * colors as `knownColors` too. The standard cube if not given.
+   */
+  profile?: CubeProfile;
   /**
    * "faces" starts with the six faces straight on (the "Six sides" choice): the
    * same steps as the switch for low light, asking for each side by its usual
@@ -234,6 +244,11 @@ function bounds(points: readonly Point[], grow: number, image: LabImage): Box {
 }
 
 export class CornerScanSession {
+  /** The scanned cube's color layout (standard unless a profile was given). */
+  private get scheme() {
+    return (this.options.profile ?? DEFAULT_PROFILE).scheme;
+  }
+
   private readonly options: CornerSessionOptions;
   private readonly gate: CaptureGate<CornerFrame | FaceFrame>;
   step: CornerStep = "first";
@@ -264,7 +279,7 @@ export class CornerScanSession {
     if (options.start === "faces") {
       if (!options.knownColors) throw new Error("Six sides needs the usual colors.");
       // No corner picture to learn the hold from: ask for each side by its usual color.
-      this.allColors = { ...DEFAULT_PROFILE.scheme };
+      this.allColors = { ...this.scheme };
       this.step = "faces";
       this.faceQueue = [...FACE_ORDER];
       this.askNextFace();
@@ -519,7 +534,7 @@ export class CornerScanSession {
     // Unknown counts as not flipped: raw camera pictures almost never are.
     const pick = (f: CornerFrame) => (this.options.mirrored === true ? f.flipped : f.normal);
     const centers = [4, 13, 22].map((i) => medianLab(frames.map((f) => pick(f)[i]!)));
-    return secondCornerColors(centers as [Lab, Lab, Lab], known, DEFAULT_PROFILE.scheme);
+    return secondCornerColors(centers as [Lab, Lab, Lab], known, this.scheme);
   }
 
   /** Too little light: ask for all six faces straight on, by their centers' colors. */
@@ -534,7 +549,7 @@ export class CornerScanSession {
         : ((this.options.mirrored === true ? first.flipped : first.normal)[i] ??
           medianLab(frames.map((f) => pick(f)[i]!))),
     ) as [Lab, Lab, Lab];
-    this.allColors = heldColors(centers, this.options.knownColors!, DEFAULT_PROFILE.scheme);
+    this.allColors = heldColors(centers, this.options.knownColors!, this.scheme);
     this.lowLight = true;
     this.step = "faces";
     this.faceQueue = [...FACE_ORDER];
@@ -583,7 +598,7 @@ export class CornerScanSession {
     if (result.ok && (forced ?? ask) && this.extras.length < MAX_EXTRAS) {
       this.step = "extra";
       this.askFace = (forced ?? ask)!;
-      this.askColor = nameScannedColors(result.faceColors)[this.askFace];
+      this.askColor = nameWithProfile(result.faceColors, this.options.profile).names[this.askFace];
       this.previousPose = null;
       this.last = null;
       this.gate.reset();

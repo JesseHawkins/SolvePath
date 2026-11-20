@@ -6,7 +6,6 @@ import {
   applyMoves,
   DEFAULT_PROFILE,
   FACES,
-  facelets,
   faceletString,
   parseAlg,
   solvedState,
@@ -15,15 +14,12 @@ import {
   type StickerColor,
 } from "@solvepath/cube-core";
 import {
-  faceMaps,
   hexToOklab,
   nameScannedColors,
   realCube,
-  oklabToHex,
   sameCube,
   type CaptureMode,
   type Lab,
-  type Point,
 } from "@solvepath/vision";
 import * as Comlink from "comlink";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
@@ -31,18 +27,13 @@ import { useTranslation } from "react-i18next";
 import { STICKY_ACTIONS_LG, STICKY_STAGE_LG } from "../components/phoneLayout";
 import { GuideLink } from "../guide/GuideLink";
 import { ScanToSolve } from "../solver/ScanToSolve";
-import { contrastRatio } from "../theme/contrast";
+import { drawCornerGuide, type CenterMark } from "../vision/drawGuide";
+import { CameraMessage, CameraPicker } from "../vision/CameraControls";
+import { CubeNet, FaceSwatch } from "../vision/ScanPictures";
+import { useVisionWorker } from "../vision/useVisionWorker";
 import { useThemeTokens } from "../theme/useThemeTokens";
-import {
-  grabFrame,
-  saveMirror,
-  savedMirror,
-  useCamera,
-  useFramePump,
-  type CameraChoice,
-  type CameraStatus,
-} from "../vision/camera";
-import type { CornerWorkerFrame, VisionApi } from "../vision/worker";
+import { grabFrame, saveMirror, savedMirror, useCamera, useFramePump } from "../vision/camera";
+import type { CornerWorkerFrame } from "../vision/worker";
 
 const button =
   "min-h-11 rounded-xl bg-raised px-4 font-semibold hover:bg-border disabled:opacity-60";
@@ -70,15 +61,6 @@ const METHOD_KEY = "solvepath.scan.method";
 const ALWAYS_EXTRA_KEY = "solvepath.scan.alwaysExtra";
 const CALIBRATION_SECONDS = 3;
 const CALIBRATION_FRAMES = 30;
-
-function useVisionWorker() {
-  const api = useMemo(() => {
-    const worker = new Worker(new URL("../vision/worker.ts", import.meta.url), { type: "module" });
-    return { worker, remote: Comlink.wrap<VisionApi>(worker) };
-  }, []);
-  useEffect(() => () => api.worker.terminate(), [api]);
-  return api.remote;
-}
 
 export function ScanLab() {
   const { t } = useTranslation();
@@ -438,34 +420,15 @@ export function ScanLab() {
         </div>
 
         <div className="flex flex-col gap-4">
-          <label className="flex flex-col gap-1 rounded-2xl border border-border bg-surface p-4">
-            <span className="font-semibold">
-              <GuideLink anchor="settings.scan.camera">{t("scan.cameraChoice.label")}</GuideLink>
-            </span>
-            <select
-              value={cameraChoice}
-              onChange={(e) => {
-                // A different camera may flip its picture differently: use what we know for it.
-                setFlip(null);
-                chooseCamera(e.target.value as CameraChoice);
-              }}
-              className="min-h-11 rounded-xl border border-border bg-raised px-2"
-              data-testid="scan-camera"
-            >
-              <option value="front">{t("scan.cameraChoice.front")}</option>
-              <option value="back">{t("scan.cameraChoice.back")}</option>
-              {cameras.length > 2 &&
-                cameras.map((c, i) => (
-                  <option key={c.deviceId} value={`device:${c.deviceId}`}>
-                    {c.label || t("scan.cameraChoice.numbered", { number: i + 1 })}
-                  </option>
-                ))}
-              {cameraChoice.startsWith("device:") &&
-                !cameras.some((c) => `device:${c.deviceId}` === cameraChoice) && (
-                  <option value={cameraChoice}>{t("scan.cameraChoice.picked")}</option>
-                )}
-            </select>
-          </label>
+          <CameraPicker
+            choice={cameraChoice}
+            cameras={cameras}
+            onChoose={(choice) => {
+              // A different camera may flip its picture differently: use what we know for it.
+              setFlip(null);
+              chooseCamera(choice);
+            }}
+          />
           <div className={`flex flex-wrap gap-2 max-lg:order-last ${STICKY_ACTIONS_LG}`}>
             <button
               type="button"
@@ -692,242 +655,4 @@ export function ScanLab() {
       </div>
     </section>
   );
-}
-
-function CameraMessage({ status, onStart }: { status: CameraStatus; onStart: () => void }) {
-  const { t } = useTranslation();
-  if (status === "starting") return <p>{t("scan.camera.starting")}</p>;
-  const problem = status === "denied" || status === "missing" || status === "error" ? status : null;
-  return (
-    <div className="flex flex-col items-center gap-3">
-      {problem && <p className="text-danger">{t(`scan.camera.${problem}`)}</p>}
-      <button type="button" className={primaryButton} onClick={onStart}>
-        {t("scan.camera.start")}
-      </button>
-    </div>
-  );
-}
-
-/** A captured face: 9 squares in the colors we read, as the camera saw them. */
-function FaceSwatch({ colors, label }: { colors: Lab[]; label: string }) {
-  return (
-    <figure className="flex flex-col items-center gap-1">
-      <div
-        className="grid grid-cols-3 gap-0.5 rounded-md bg-bg p-0.5"
-        role="img"
-        aria-label={label}
-      >
-        {colors.map((c, i) => (
-          <span key={i} className="size-4 rounded-sm" style={{ backgroundColor: oklabToHex(c) }} />
-        ))}
-      </div>
-      <figcaption className="text-xs text-muted">{label}</figcaption>
-    </figure>
-  );
-}
-
-/** The whole cube laid flat: U on top, then L F R B, then D. */
-function CubeNet({
-  state,
-  colors,
-  doubtful = [],
-}: {
-  state: CubeState;
-  colors: Record<Face, Lab>;
-  /** Sticker positions we're not sure about: drawn with an outline. */
-  doubtful?: readonly number[];
-}) {
-  const { t } = useTranslation();
-  const labels = facelets(state);
-  const spots: Record<Face, [number, number]> = {
-    U: [1, 0],
-    L: [0, 1],
-    F: [1, 1],
-    R: [2, 1],
-    B: [3, 1],
-    D: [1, 2],
-  };
-  return (
-    <div className="my-2 grid w-fit grid-cols-4 gap-1" role="img" aria-label={t("scan.netLabel")}>
-      {FACES.map((face) => (
-        <div
-          key={face}
-          className="grid grid-cols-3 gap-0.5"
-          style={{ gridColumn: spots[face][0] + 1, gridRow: spots[face][1] + 1 }}
-        >
-          {labels.slice(FACES.indexOf(face) * 9, FACES.indexOf(face) * 9 + 9).map((l, i) => (
-            <span
-              key={i}
-              className={`size-4 rounded-sm ${
-                doubtful.includes(FACES.indexOf(face) * 9 + i)
-                  ? "outline-2 outline-offset-1 outline-text outline-dashed"
-                  : ""
-              }`}
-              data-doubtful={doubtful.includes(FACES.indexOf(face) * 9 + i) || undefined}
-              style={{ backgroundColor: oklabToHex(colors[l]) }}
-            />
-          ))}
-        </div>
-      ))}
-    </div>
-  );
-}
-
-type Tokens = ReturnType<typeof useThemeTokens>;
-
-/** A line that shows on any background: dark underneath, light (or green) on top. */
-function strokeTwice(ctx: CanvasRenderingContext2D, top: string) {
-  ctx.lineWidth = 5;
-  ctx.strokeStyle = "rgba(0,0,0,0.55)";
-  ctx.stroke();
-  ctx.lineWidth = 2.5;
-  ctx.strokeStyle = top;
-  ctx.stroke();
-}
-
-/** A center square to show: its color (as #rrggbb) and letter. */
-interface CenterMark {
-  color: string;
-  letter: string;
-}
-
-/**
- * The letter color that stands out most on a square's color: black or white,
- * whichever has the higher contrast. (The most contrast any color can have
- * against another is always with black or white, never with a hue across the
- * color wheel: opposite hues can be equally bright and blur together.)
- */
-function letterColor(background: string): string {
-  return contrastRatio(background, "#000000") >= contrastRatio(background, "#ffffff")
-    ? "#000000"
-    : "#ffffff";
-}
-
-/**
- * Fills a center square (given by its 4 corners, any perspective) with a
- * color, and writes a bold letter in the middle (black or white, whichever stands out more). `size` is the letter
- * height, the same for every square. Readable in a mirrored preview too.
- */
-function centerMark(
-  ctx: CanvasRenderingContext2D,
-  corners: readonly Point[],
-  middle: Point,
-  size: number,
-  mark: CenterMark,
-  mirrored: boolean,
-) {
-  ctx.beginPath();
-  corners.forEach((p, i) => (i === 0 ? ctx.moveTo(p.x, p.y) : ctx.lineTo(p.x, p.y)));
-  ctx.closePath();
-  ctx.fillStyle = mark.color;
-  ctx.fill();
-  ctx.save();
-  ctx.translate(middle.x, middle.y);
-  if (mirrored) ctx.scale(-1, 1);
-  ctx.fillStyle = letterColor(mark.color);
-  ctx.font = `bold ${Math.round(size)}px sans-serif`;
-  ctx.textAlign = "center";
-  ctx.textBaseline = "middle";
-  ctx.fillText(mark.letter, 0, size * 0.06);
-  ctx.restore();
-}
-
-/** The 3x3 grid of each face of a corner view, through its corner points. */
-function cornerGrid(ctx: CanvasRenderingContext2D, points: readonly Point[]) {
-  ctx.beginPath();
-  for (const map of faceMaps(points)) {
-    for (let k = 0; k <= 3; k++) {
-      for (const [a, b] of [
-        [map(k / 3, 0), map(k / 3, 1)],
-        [map(0, k / 3), map(1, k / 3)],
-      ] as const) {
-        ctx.moveTo(a.x, a.y);
-        ctx.lineTo(b.x, b.y);
-      }
-    }
-  }
-}
-
-/**
- * Draws the guide for a two-corner scan: the hexagon with each face's grid
- * for a corner picture, or a square with the center's color letter for an
- * extra face picture.
- */
-function drawCornerGuide(
-  ctx: CanvasRenderingContext2D,
-  frame: CornerWorkerFrame,
-  ask: CenterMark | null,
-  topMark: CenterMark | null,
-  wanted: CenterMark[] | null,
-  lit: boolean,
-  mirrored: boolean,
-  tokens: Tokens,
-) {
-  const top = lit ? tokens.success : "rgba(255,255,255,0.95)";
-  if (frame.step === "extra" || frame.step === "faces") {
-    const tg = frame.extraTarget;
-    const cell = tg.width / 3;
-    // Low light: a bar above the square, in the color of the side that goes on top.
-    if (topMark) {
-      const height = cell * 0.36;
-      const y = tg.y - height - cell * 0.05;
-      const bar = [
-        { x: tg.x, y },
-        { x: tg.x + tg.width, y },
-        { x: tg.x + tg.width, y: y + height },
-        { x: tg.x, y: y + height },
-      ];
-      const middle = { x: tg.x + tg.width / 2, y: y + height / 2 };
-      centerMark(ctx, bar, middle, height * 0.8, topMark, mirrored);
-    }
-    // The center square shows which side: its color, with a bold black letter.
-    if (ask) {
-      const x = tg.x + cell;
-      const y = tg.y + cell;
-      const square = [
-        { x, y },
-        { x: x + cell, y },
-        { x: x + cell, y: y + cell },
-        { x, y: y + cell },
-      ];
-      centerMark(ctx, square, { x: x + cell / 2, y: y + cell / 2 }, cell * 0.55, ask, mirrored);
-    }
-    ctx.beginPath();
-    for (let k = 0; k <= 3; k++) {
-      ctx.moveTo(tg.x + (k * tg.width) / 3, tg.y);
-      ctx.lineTo(tg.x + (k * tg.width) / 3, tg.y + tg.height);
-      ctx.moveTo(tg.x, tg.y + (k * tg.height) / 3);
-      ctx.lineTo(tg.x + tg.width, tg.y + (k * tg.height) / 3);
-    }
-    strokeTwice(ctx, top);
-    return;
-  }
-  if (frame.step === "done") return;
-  // Second picture: each face's center square shows the color that goes there.
-  // Filled first, so the grid lines sit on top. One letter size for all three.
-  if (wanted) {
-    const g = frame.guide;
-    const size = (Math.hypot(g[2]!.x - g[0]!.x, g[2]!.y - g[0]!.y) / 3) * 0.5;
-    faceMaps(g).forEach((map, i) => {
-      const mark = wanted[i];
-      if (!mark) return;
-      const square = [map(1 / 3, 1 / 3), map(2 / 3, 1 / 3), map(2 / 3, 2 / 3), map(1 / 3, 2 / 3)];
-      centerMark(ctx, square, map(0.5, 0.5), size, mark, mirrored);
-    });
-  }
-  cornerGrid(ctx, frame.guide);
-  strokeTwice(ctx, top);
-  // Where we see the cube, if it isn't lined up yet: a thin dashed hexagon.
-  if (frame.corner && !lit) {
-    ctx.beginPath();
-    frame.corner
-      .slice(1)
-      .forEach((p, i) => (i === 0 ? ctx.moveTo(p.x, p.y) : ctx.lineTo(p.x, p.y)));
-    ctx.closePath();
-    ctx.lineWidth = 1.5;
-    ctx.strokeStyle = tokens.warning;
-    ctx.setLineDash([4, 4]);
-    ctx.stroke();
-    ctx.setLineDash([]);
-  }
 }
