@@ -37,6 +37,12 @@ async function runCubeCheck(): Promise<CheckState> {
   };
 }
 
+/** The testing tools, linked from here (they aren't in the menu). */
+const TOOLS = [
+  { to: "/scan-lab", key: "scanLab" },
+  { to: "/benchmark", key: "benchmark" },
+] as const;
+
 export function Diagnostics() {
   const { t } = useTranslation();
   const [state, setState] = useState<CheckState>({ status: "idle" });
@@ -58,6 +64,27 @@ export function Diagnostics() {
         </h1>
         <p className="mt-2 text-muted">{t("diagnostics.intro")}</p>
       </div>
+      <nav
+        aria-labelledby="tools-heading"
+        className="flex flex-col gap-3 rounded-3xl border border-border bg-surface p-4"
+      >
+        <h2 id="tools-heading" className="text-xl font-bold">
+          {t("diagnostics.tools")}
+        </h2>
+        <ul className="grid gap-3 sm:grid-cols-2">
+          {TOOLS.map((tool) => (
+            <li key={tool.to} className="flex flex-col gap-1">
+              <Link
+                to={tool.to}
+                className="flex min-h-11 items-center rounded-xl bg-raised px-4 font-semibold hover:bg-border"
+              >
+                {t(`diagnostics.${tool.key}`)}
+              </Link>
+              <span className="text-sm text-muted">{t(`diagnostics.${tool.key}Help`)}</span>
+            </li>
+          ))}
+        </ul>
+      </nav>
       <div>
         <button
           type="button"
@@ -85,16 +112,6 @@ export function Diagnostics() {
         )}
         {state.status === "fail" && <p className="mt-2 font-mono text-sm">{state.error}</p>}
       </div>
-      <p>
-        <Link to="/benchmark" className="underline underline-offset-4">
-          {t("diagnostics.benchmark")}
-        </Link>
-      </p>
-      <p>
-        <Link to="/scan-lab" className="underline underline-offset-4">
-          {t("diagnostics.scanLab")}
-        </Link>
-      </p>
     </section>
   );
 }

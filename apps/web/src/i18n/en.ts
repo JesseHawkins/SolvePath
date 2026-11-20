@@ -244,6 +244,14 @@ export const en = {
         "One edge looks flipped. This happens when a cube pops apart and goes back together wrong. A cube like this can't be solved.",
       "swapped-pieces":
         "Two pieces look swapped. This happens when a cube pops apart and goes back together wrong. A cube like this can't be solved.",
+      anyOne:
+        "We can't tell which piece popped, and that's OK: fixing any one piece the right way makes the cube solvable. Here's one to fix (outlined on the flat cube):",
+      twist:
+        "Twist the {{a}}, {{b}}, and {{c}} corner in place, so its {{from}} square goes where its {{to}} square is now.",
+      flip: "Flip the {{a}} and {{b}} edge over, so its two colors trade places.",
+      swap: "Swap the {{a}} and {{b}} edge with the {{c}} and {{d}} edge: put each one where the other was, with the {{from}} square where the {{to}} square is now.",
+      thenScan: "Then scan your cube again.",
+      thenType: "Then change the squares here to match your cube.",
       fix: "How to fix a popped cube",
       misread: "Or maybe we read a square wrong. If so, tap it and pick its real color.",
     },
@@ -270,7 +278,7 @@ export const en = {
   },
   profiles: {
     title: "Your cubes",
-    help: "Each cube you scan is saved here with its colors, so the next scan is quicker and the 3D cube looks like yours. Saved on this device only.",
+    help: "Cubes with the usual colors all share Usual colors. A cube with other colors (or with dots on) is saved here, so the next scan is quicker and the 3D cube looks like yours. Saved on this device only.",
     standard: "Usual colors",
     inUse: "In use",
     use: "Use this cube",
@@ -660,7 +668,10 @@ export const en = {
     scramble: "Scramble",
     solution: "Solution",
     timing: "Time",
-    benchmark: "Open the Benchmark",
-    scanLab: "Open Scan Lab (scan testing tools)",
+    tools: "Testing tools",
+    benchmark: "Benchmark",
+    benchmarkHelp: "How fast this device solves cubes.",
+    scanLab: "Scan Lab",
+    scanLabHelp: "Test the camera scan, see what it read, and check it with moves.",
   },
 } as const;

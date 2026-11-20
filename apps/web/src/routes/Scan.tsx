@@ -43,6 +43,7 @@ import { GripLesson, LESSON_SEEN_KEY } from "../scan/GripLesson";
 import { asNew, decide, DRAFT_ID, redecide, type ScanDecision } from "../scan/decide";
 import { loadMixedUp, sameMixUp, saveMixedUp, type MixedUp } from "../scan/mixedUp";
 import { profileLabel } from "../scan/profileLabel";
+import { poppedFixText } from "../scan/poppedFix";
 import { ProfilesPanel } from "../scan/ProfilesPanel";
 import { ProgressRing } from "../scan/ProgressRing";
 import { StickerNet } from "../scan/StickerNet";
@@ -248,6 +249,7 @@ export function Scan() {
   );
   const faceText = (f: Face) =>
     slots && profile ? t(`colors.${colorWord(profile, slots[f])}`) : "";
+  const poppedWords = answer?.popped ? poppedFixText(answer.popped, faceText) : null;
   const netColors = useMemo(
     () => (answer && hexes ? facelets(answer.state).map((f) => hexes[f]) : []),
     [answer, hexes],
@@ -519,6 +521,7 @@ export function Scan() {
               squareLabel={squareWords}
               onTap={setPicking}
               doubtful={answer.doubtful}
+              pointed={answer.popped?.positions ?? []}
               selected={picking}
               testId="scan-net"
             />
@@ -564,6 +567,16 @@ export function Scan() {
                 data-testid="scan-popped"
               >
                 <p>{t(`scanPage.popped.${answer.popped.kind}`)}</p>
+                <p className="text-sm">{t("scanPage.popped.anyOne")}</p>
+                <p className="font-semibold" data-testid="scan-popped-fix">
+                  {poppedWords?.key === "scanPage.popped.twist" &&
+                    t(poppedWords.key, poppedWords.values)}
+                  {poppedWords?.key === "scanPage.popped.flip" &&
+                    t(poppedWords.key, poppedWords.values)}
+                  {poppedWords?.key === "scanPage.popped.swap" &&
+                    t(poppedWords.key, poppedWords.values)}
+                </p>
+                <p className="text-sm">{t("scanPage.popped.thenScan")}</p>
                 <p className="text-sm">{t("scanPage.popped.misread")}</p>
                 <GuideLink anchor="help.popped-cube">{t("scanPage.popped.fix")}</GuideLink>
               </div>

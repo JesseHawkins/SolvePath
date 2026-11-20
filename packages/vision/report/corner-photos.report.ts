@@ -12,6 +12,7 @@ import {
   type Face,
 } from "@solvepath/cube-core";
 import { hexToOklab, type Lab } from "../src/color";
+import { bestProfile } from "../src/profile";
 import { expect, test } from "vitest";
 import { cornerTemplate, fitCorner, sampleCorner, upsideDown, type Point } from "../src/corner";
 import { nameScannedColors } from "../src/check";
@@ -455,4 +456,33 @@ test("a moving phone light (bad on purpose): not sure, with many doubtful sticke
   });
   expect(result.ok && result.unsure).toBe(true);
   expect(result.ok && result.doubtful.length).toBeGreaterThan(4);
+});
+
+test("the owner's cube (usual colors) is the usual cube in every right scan, not a new one", () => {
+  const dir = path.resolve(DIR, "../scans");
+  let checked = 0;
+  for (const name of fs.readdirSync(dir).filter((n) => n.endsWith(".json"))) {
+    const data = JSON.parse(fs.readFileSync(path.join(dir, name), "utf8")) as {
+      confirmed?: string;
+      mirrored: boolean | "unknown";
+      corners: CornerReading[];
+      extras?: ExtraReading[];
+    };
+    if (!data.confirmed || data.corners.length !== 2) continue;
+    const corners = data.corners as [CornerReading, CornerReading];
+    for (const knownColors of [undefined, KNOWN]) {
+      const result = assembleTwoCorners({
+        corners,
+        extras: data.extras ?? [],
+        mirrored: data.mirrored,
+        ...(knownColors ? { knownColors } : {}),
+      });
+      if (!result.ok || facelets(result.state).join("") !== data.confirmed) continue;
+      const fit = bestProfile(result.state, result.faceColors, [DEFAULT_PROFILE]);
+      expect(fit?.profile.id, name).toBe("default");
+      checked++;
+    }
+  }
+  console.log(JSON.stringify({ usualCubeChecks: checked }));
+  expect(checked).toBeGreaterThanOrEqual(4);
 });

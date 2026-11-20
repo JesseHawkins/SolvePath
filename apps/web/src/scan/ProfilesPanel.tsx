@@ -11,6 +11,8 @@ const button =
 export function ProfilesPanel() {
   const { t } = useTranslation();
   const { profiles, activeId, setActive, rename, remove, update } = useProfiles();
+  // Nothing to pick until a cube with other colors (or dots) is saved.
+  if (profiles.length === 0) return null;
   const all: CubeProfile[] = [DEFAULT_PROFILE, ...profiles];
   return (
     <details className="rounded-2xl border border-border bg-surface p-3" data-testid="profiles">

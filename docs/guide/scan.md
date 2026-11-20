@@ -67,13 +67,17 @@ If the camera can't read your cube, press **Type it in instead**.
 
 ## Your cubes {#settings.cube-profiles}
 
-Each cube you scan is saved with its colors, under a name you pick from a list (like "Speed cube" or "Big cube"). That helps in three ways:
+All cubes with the usual six colors (white, yellow, red, orange, blue, green, in the usual places) are the same to SolvePath: **Usual colors**. You don't need to save them, and scanning a second one doesn't make a new entry.
+
+A cube with **any color that's different** (pink instead of orange, say) is saved as its own cube the first time you scan it, under a name you pick from a list (like "Rainbow cube"). Then:
 
 - The next scan of that cube is quicker and surer.
 - The 3D cube is drawn in your cube's real colors.
-- Cubes with other colors work too. A cube with pink instead of orange says "pink".
+- The app says your cube's colors: a cube with pink instead of orange says "pink".
 
-Open **Your cubes** on the Scan page to pick the cube you're using, change a name, or remove one. Your cubes are saved on this device only. The usual colors are always there.
+A cube with the usual colors is saved on its own only if you put [dots](#scan.marking) on it, so the scan knows to look for them.
+
+Once you have a saved cube, **Your cubes** shows up on the Scan page: pick the cube you're using, change a name, or remove one. Your cubes are saved on this device only. The usual colors are always there.
 
 ## A popped cube {#help.popped-cube}
 
@@ -83,11 +87,17 @@ Sometimes a cube pops apart, and a piece goes back in the wrong way. Then the cu
 - **One edge looks flipped**: one edge piece is the wrong way round.
 - **Two pieces look swapped**: two pieces traded places.
 
-How to fix it:
+**Which piece is it?** We can't tell, and nobody can by looking: once a piece goes back wrong, every piece looks fine on its own. The good news is that it doesn't matter. Fixing **any one** piece the right way makes the cube solvable again. So we pick one for you, outline it on the flat cube, and say what to do, by its colors:
+
+- **Twist** a corner in place, so one of its colors goes where another one is now.
+- **Flip** an edge over, so its two colors trade places.
+- **Swap** two edges, putting each one where the other was.
+
+How to do it:
 
 1. Twist one face 45 degrees (halfway between turns).
-2. Pry out the wrong piece gently with your fingers. Edges come out most easily.
-3. Put it back the right way: for a twisted corner, turn it so its colors match its neighbors on a solved cube; for a flipped edge, flip it over.
-4. Scan again.
+2. Pry out the piece gently with your fingers. Edges come out most easily. (A corner can often be twisted in place with a firm push, without taking it out.)
+3. Put it back the way we said.
+4. Scan again. If you typed the cube in, change those squares to match.
 
 If the cube is fine, we may just have read a square wrong. Tap that square and pick its real color.

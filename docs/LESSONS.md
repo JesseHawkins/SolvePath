@@ -202,7 +202,12 @@ A candid log, updated at the end of every milestone. It's the raw material for t
 - **A black dot looks like the gaps between stickers.** Without the guide's hint, the grid fit locked onto a single sticker of a stickered cube with black dots. With the hint (as the app does) it's fine, and tests now fit the way the app fits.
 - **A synthetic corner view isn't a steady corner fit yet.** It flickers between found and lost, so the browser test can't run a whole two-corner scan. Unit tests on readings and the owner's saved real scans cover it.
 - **Formatting slipped through a commit** (PLAN.md in the M3-close commit). Run `npm run ci` before every commit, even a docs-only one.
+- **"Closest of the usual six" isn't "the usual colors".** Profile matching only checked the layout, so a cube with pink for orange matched the usual cube. A match now also needs the same color words. The owner found this by asking how a second cube gets made, not by a test.
+- **A picture next to words must show the words.** The grip lesson showed a cube alone, but the words talk about a hand, a phone, and turning it over. A lesson scene now draws all of them. Check a lesson by reading its words while looking at its picture.
+- **Two swapped pieces cost only about two wrong squares** (another pair that looks almost the same gets swapped instead), just under the old popped-cube margin. Only one swap case was tested, and it happened to clear the margin. Test a few of each kind.
 
 **Do differently next time**
 
 - Measure what a setting does before picking its number (dot share, patch size): two rounds of measuring found the patch that works on both cube styles, where a guess picked one that fails on stickered cubes.
+- Make testing tools easy to find. A small link at the bottom of a page was missed; a labeled section near the top wasn't.
+- "We can't tell which one" is the start of the answer, not the end. A popped cube can't say which piece popped, but it can name one piece whose fix makes the cube solvable.

@@ -96,6 +96,24 @@ export function isThemeId(value: unknown): value is ThemeId {
 }
 
 /**
+ * Colors for the lesson scenes (how-to pictures with the 3D cube): a cartoon hand, a
+ * phone, and a soft, out-of-focus room behind them. The same in every theme, like the
+ * cube: they're a picture of real things.
+ */
+export const LESSON_DRAWING = {
+  skin: "#e9b48f",
+  sleeve: "#3d6fb6",
+  phoneBody: "#1c1f26",
+  phoneScreen: "#0f141c",
+  phoneGuide: "#ffffff",
+  phoneLens: "#05070a",
+  /** The room: top and bottom of the wall, and the blurred lights in it. */
+  roomTop: "#3a3128",
+  roomBottom: "#15130f",
+  roomLights: ["#ffcf8a", "#ffe6bf", "#9fd3e6", "#ffb36b", "#fff4e0", "#c9b8ff"],
+} as const;
+
+/**
  * Colors drawn on the 3D cube itself, the same in every theme (the cube is
  * a real object, not part of the page). The sticker colors come from the
  * cube's color profile; these are everything else.

@@ -14,3 +14,14 @@ test("cubing.js scrambles and solves a cube in the browser", async ({ page }) =>
   await expect(page.getByTestId("diag-scramble")).toHaveText(/^([URFDLB]['2]? ?){15,}$/);
   expect(errors).toEqual([]);
 });
+
+test("the testing tools are linked from Diagnostics", async ({ page }) => {
+  await page.goto("diagnostics");
+  const tools = page.getByRole("navigation", { name: "Testing tools" });
+  await tools.getByRole("link", { name: "Scan Lab" }).click();
+  await expect(page).toHaveURL(/\/scan-lab$/);
+  await expect(page.getByRole("heading", { level: 1 })).toContainText("Scan Lab");
+  await page.goBack();
+  await tools.getByRole("link", { name: "Benchmark" }).click();
+  await expect(page).toHaveURL(/\/benchmark$/);
+});
