@@ -4,7 +4,7 @@ Working notes for anyone (human or AI) building SolvePath. Keep this file curren
 
 ## Current milestone
 
-**M5 (Scan, Follow, Rescan): built (2026-11-20), waiting for the owner's try-out** (`docs/milestones/M05.md`). Rescan by camera or typing, Quick check, move words, practice positions, and the sources package. Next: M6 (Timer; PLAN.md 12). The M4 and M5 try-lists carry over: the owner reports anything off.
+**M6 (Timer): built (2026-11-20), waiting for the owner's try-out** (`docs/milestones/M06.md`). Timer page with inspection, penalties, stats, chart, sessions, split times, method tag, focus mode, saving to a file, and csTimer import. M5 (`docs/milestones/M05.md`) is also waiting for its try-out. Next: M7 (PLAN.md 12). The M4, M5, and M6 try-lists carry over: the owner reports anything off.
 
 Milestone plan: `docs/PLAN.md` Section 12. **Queued owner requests: `docs/PLAN.md` 12.3. Check it at the start of every build.** Changelogs: `docs/milestones/`. Lessons: `docs/LESSONS.md`.
 
@@ -75,6 +75,7 @@ tools/                 Node scripts (run directly with Node's TypeScript support
 - **Sources (`packages/sources`):** where a cube state or moves come from (camera, manual, virtual, smart cube). Smart cubes are a stub behind `SMART_CUBE_ENABLED = false`.
 - **Practice positions (`packages/algs/data/practice.json`):** a case's position is its source's setup; mix-ups come from `easyScramble`. `practice.test.ts` checks each.
 - **Effects:** give `useEffect` a body in braces unless the arrow returns a clean-up on purpose (a returned value is called as the clean-up and crashes).
+- **Timer (`packages/timer`, `apps/web/src/timer/`):** the timer is a pure state machine (`step(state, event, options)`, every event timed). Stats follow PLAN.md C7 (WCA ao5, csTimer's 5% trim above). Sessions and solves live in Dexie (`timer/data.ts`, database "solvepath") in the PLAN's record shapes; session names come from `SESSION_NAMES`. Imports are checked field by field and never bring in free text.
 - **Workers:** anything slow (vision, solvers) runs in a Web Worker. cubing.js manages its own workers.
 - **Lesson scenes** (`apps/web/src/cube3d/lesson.tsx`): a how-to picture is a `CubeView` with `lesson` set: its own camera, a cartoon hand and phone, a blurred room behind, and no Inspect button. A lesson's picture shows everything its words say. Lesson colors are `LESSON_DRAWING` in `tokens.ts`.
 - **Scan page (`apps/web/src/routes/Scan.tsx`, `apps/web/src/scan/`):** which cube a scan is, and what to ask, is decided in `scan/decide.ts` (pure, tested). Scan Lab (`/scan-lab`) is the testing bench; share pieces through `apps/web/src/vision/` rather than copying.

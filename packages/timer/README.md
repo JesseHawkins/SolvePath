@@ -2,4 +2,7 @@
 
 The speedcubing timer state machine, inspection, penalties, averages, stats, and phase splits. No DOM.
 
-Status: skeleton (M0). See `docs/PLAN.md` for the design and the milestone that fills it in.
+- `machine.ts`: the timer as a state machine (hold, inspection, phases, penalties).
+- `stats.ts`: single, mo3, ao5 to ao1000 (WCA for ao5, csTimer's 5% trim above), mean, deviation, bests.
+- `format.ts`: showing times.
+- `cstimer.ts`: reading csTimer's export file.

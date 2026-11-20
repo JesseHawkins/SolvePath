@@ -233,3 +233,21 @@ A candid log, updated at the end of every milestone. It's the raw material for t
 
 - When a test times out waiting for a button, read the trace's console errors first: the page had crashed one step earlier.
 - Scroll a new answer into a spot the sticky cube and buttons don't cover (`block: "end"` with a bottom scroll margin), and check it in a phone screenshot.
+
+## M6: Timer
+
+**What worked**
+
+- **A pure state machine with times passed in.** Every event carries its own time, so tests can try "held 299 ms", "started at 15.001 s", and thousands of random event lists without waiting. The page only feeds it key presses, touches, and animation frames.
+- **Check a convention against the other app's code, not memory.** csTimer's trimming (`Math.ceil(n / 100 * 5)`) and its export layout (phase ends last-first, timestamps in seconds) came straight from its source, so the import and the averages match what people see in csTimer.
+- **Use the record shapes the plan already has.** The solves table is the PLAN's `solves` collection, so sync and accounts later need no new shapes.
+
+**Surprises**
+
+- **The same clock drawn twice confused the tests** (one on the page, one in focus mode). Draw it in one place at a time.
+- **Unchecking a box at the bottom scrolls the page,** so a test's later "touch the timer here" landed off screen. Scroll a thing into view right before measuring where it is.
+- **Spoken callouts can leave the device.** Some browsers send speech to an online voice. Beeps made in the browser stay private.
+
+**Do differently next time**
+
+- Write the browser test's helper (one full solve) first; every other timer test reused it.

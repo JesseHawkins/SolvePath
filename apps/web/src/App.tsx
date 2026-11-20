@@ -20,6 +20,7 @@ const ScanLab = lazy(() => import("./routes/ScanLab").then((m) => ({ default: m.
 // Solving pages load only when opened (they bring the solver and the 3D cube).
 const Solve = lazy(() => import("./routes/Solve").then((m) => ({ default: m.Solve })));
 const Patterns = lazy(() => import("./routes/Patterns").then((m) => ({ default: m.Patterns })));
+const Timer = lazy(() => import("./routes/Timer").then((m) => ({ default: m.Timer })));
 const Practice = lazy(() => import("./routes/Practice").then((m) => ({ default: m.Practice })));
 const Benchmark = lazy(() => import("./routes/Benchmark").then((m) => ({ default: m.Benchmark })));
 
@@ -79,6 +80,14 @@ const router = createBrowserRouter(
           element: (
             <Suspense fallback={null}>
               <Patterns />
+            </Suspense>
+          ),
+        },
+        {
+          path: "timer",
+          element: (
+            <Suspense fallback={null}>
+              <Timer />
             </Suspense>
           ),
         },

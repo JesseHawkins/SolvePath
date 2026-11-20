@@ -23,6 +23,7 @@ export function StickerNet({
   doubtful = [],
   pointed = [],
   selected = null,
+  small = false,
   testId,
 }: {
   /** Each of the 54 squares' color, as #rrggbb, in facelet order. */
@@ -37,11 +38,13 @@ export function StickerNet({
   /** Squares we're pointing at (a piece to fix): drawn with a thick solid outline. */
   pointed?: readonly number[];
   selected?: number | null;
+  /** Small squares, for a picture that isn't for tapping (the timer's scramble). */
+  small?: boolean;
   testId?: string;
 }) {
   return (
     <div
-      className="grid w-fit grid-cols-4 gap-1.5"
+      className={`grid w-fit grid-cols-4 ${small ? "gap-0.5" : "gap-1.5"}`}
       role="group"
       aria-label={label}
       data-testid={testId}
@@ -51,7 +54,7 @@ export function StickerNet({
         return (
           <div
             key={face}
-            className="grid grid-cols-3 gap-0.5"
+            className={`grid grid-cols-3 ${small ? "gap-px" : "gap-0.5"}`}
             style={{ gridColumn: SPOTS[face][0] + 1, gridRow: SPOTS[face][1] + 1 }}
           >
             {Array.from({ length: 9 }, (_, i) => {
@@ -65,7 +68,7 @@ export function StickerNet({
                   ? "outline-2 outline-offset-1 outline-text outline-dashed"
                   : "";
               const picked = selected === pos ? "ring-4 ring-focus" : "";
-              const size = "size-7 rounded-sm max-md:size-6";
+              const size = small ? "size-3 rounded-[2px]" : "size-7 rounded-sm max-md:size-6";
               if (!onTap || CENTERS.has(pos)) {
                 return (
                   <span
