@@ -67,7 +67,16 @@ test("the phone menu opens, and closes when you go somewhere", async ({ page }) 
 
 test("no page is wider than a phone (which would make the phone zoom out)", async ({ page }) => {
   await page.setViewportSize({ width: 393, height: 660 });
-  for (const path of ["./", "cube", "solve", "patterns", "scan", "guide", "guide/settings"]) {
+  for (const path of [
+    "./",
+    "cube",
+    "solve",
+    "patterns",
+    "scan",
+    "scan/type",
+    "guide",
+    "guide/settings",
+  ]) {
     await page.goto(path);
     await page.waitForLoadState("networkidle");
     const [scroll, inner] = await page.evaluate(() => [

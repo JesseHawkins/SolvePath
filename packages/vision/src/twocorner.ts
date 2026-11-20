@@ -88,6 +88,12 @@ export type TwoCornerResult =
        * your right?"). Null when the colors settled it.
        */
       mirrorAnswer: MirrorAnswer | null;
+      /**
+       * With an unknown flip: the best answer the other way round, even when the known
+       * colors ruled it out. For a cube whose colors aren't the known ones (a new cube),
+       * the known colors can't really settle the flip, so the app asks with this.
+       */
+      flipped: MirrorAnswer | null;
     }
   | { ok: false; reason: "impossible-colors" };
 
@@ -403,19 +409,23 @@ function solve(
 
   // An unknown flip that the colors can't settle (a new color set, two-corner scan): the
   // mirror image fits about as well, and only the user can say which is real.
+  const asMirror = (a: Answer): MirrorAnswer => ({
+    state: a.state,
+    cubie: a.cubie,
+    faceColors: colorsOf(a),
+    mirrored: a.mirrored,
+    samples: a.all,
+    costs: a.costs,
+  });
   let mirrorAnswer: MirrorAnswer | null = null;
+  let flipped: MirrorAnswer | null = null;
   if (mirrorUnknown) {
     const other = allowed.find((a) => a.mirrored !== best.mirrored);
-    if (other && other.cost - best.cost < SURE_MARGIN) {
-      mirrorAnswer = {
-        state: other.state,
-        cubie: other.cubie,
-        faceColors: colorsOf(other),
-        mirrored: other.mirrored,
-        samples: other.all,
-        costs: other.costs,
-      };
-    }
+    if (other && other.cost - best.cost < SURE_MARGIN) mirrorAnswer = asMirror(other);
+    const any = [...answers]
+      .sort((a, b) => a.cost - b.cost)
+      .find((a) => a.mirrored !== best.mirrored);
+    if (any) flipped = asMirror(any);
   }
 
   return {
@@ -433,6 +443,7 @@ function solve(
     samples: best.all,
     costs: best.costs,
     mirrorAnswer,
+    flipped,
   };
 }
 
@@ -506,9 +517,14 @@ export function refit(answer: ScanAnswer, pins: Pins): ScanAnswer {
   };
 }
 
-/** The scan's answer the other way round (the user said the mirror image is the real one). */
-export function takeMirrorAnswer(answer: ScanAnswer): ScanAnswer {
-  const other = answer.mirrorAnswer;
+/**
+ * The scan's answer the other way round (the user said the mirror image is the real one).
+ * `other` is `mirrorAnswer` unless given (for a new cube: `flipped`).
+ */
+export function takeMirrorAnswer(
+  answer: ScanAnswer,
+  other: MirrorAnswer | null = answer.mirrorAnswer,
+): ScanAnswer {
   if (!other) return answer;
   const cost = costOf(other.costs, other.cubie);
   return {
@@ -520,6 +536,7 @@ export function takeMirrorAnswer(answer: ScanAnswer): ScanAnswer {
     doubtful: doubtfulStickers(other.samples, other.faceColors, other.state),
     popped: poppedCube(other.costs, { cubie: other.cubie, cost }),
     mirrorAnswer: null,
+    flipped: null,
   };
 }
 

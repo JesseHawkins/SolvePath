@@ -90,6 +90,11 @@ export function Diagnostics() {
           {t("diagnostics.benchmark")}
         </Link>
       </p>
+      <p>
+        <Link to="/scan-lab" className="underline underline-offset-4">
+          {t("diagnostics.scanLab")}
+        </Link>
+      </p>
     </section>
   );
 }

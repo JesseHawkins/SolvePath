@@ -31,7 +31,14 @@ export async function movesFromSolved(state: CubeState): Promise<string | null> 
   return ORIENTATIONS.some((o) => statesEqual(applyMoves(state, o.rotation), made)) ? setup : null;
 }
 
-export function ScanToSolve({ state }: { state: CubeState }) {
+export function ScanToSolve({
+  state,
+  onSolve,
+}: {
+  state: CubeState;
+  /** Called just before opening the Solve page (to save the cube's profile). */
+  onSolve?: () => void;
+}) {
   const { t } = useTranslation();
   const navigate = useNavigate();
   // The answer, kept with the cube it's for (so a new scan never shows old moves).
@@ -66,7 +73,10 @@ export function ScanToSolve({ state }: { state: CubeState }) {
           <button
             type="button"
             className="min-h-11 self-start rounded-xl bg-accent px-5 font-semibold text-on-accent"
-            onClick={() => void navigate(`/solve?setup=${encodeURIComponent(setup)}`)}
+            onClick={() => {
+              onSolve?.();
+              void navigate(`/solve?setup=${encodeURIComponent(setup)}`);
+            }}
           >
             {t("scan.confirm.yes")}
           </button>

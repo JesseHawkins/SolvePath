@@ -17,7 +17,7 @@ test("scans a cube from the camera, in a worker, and gets it right", async ({ pa
   page.on("pageerror", (e) => errors.push(e.message));
   page.on("console", (m) => m.type() === "error" && errors.push(m.text()));
 
-  await page.goto("scan");
+  await page.goto("scan-lab");
   await page.getByRole("button", { name: "Turn on the camera" }).click();
   // The fake camera's picture is not flipped.
   await page.getByLabel("Normal").check();
@@ -69,7 +69,7 @@ test("starts a two-corner scan in the worker and asks for a corner", async ({ pa
   page.on("pageerror", (e) => errors.push(e.message));
   page.on("console", (m) => m.type() === "error" && errors.push(m.text()));
 
-  await page.goto("scan");
+  await page.goto("scan-lab");
   await page.getByRole("button", { name: "Turn on the camera" }).click();
   await page.getByLabel(/^Two corners/).check();
   await page.getByRole("button", { name: "Start scan" }).click();
@@ -87,7 +87,7 @@ test("picks the back camera, remembers it, and switches while the camera is on",
   page.on("pageerror", (e) => errors.push(e.message));
   page.on("console", (m) => m.type() === "error" && errors.push(m.text()));
 
-  await page.goto("scan");
+  await page.goto("scan-lab");
   const camera = page.getByTestId("scan-camera");
   await expect(camera).toHaveValue("front");
   await camera.selectOption("back");
@@ -114,7 +114,7 @@ test("on a phone, the camera, what to do, and Start scan are on screen together"
 }) => {
   // The iPhone 14 Pro in Safari, with its bars showing: the least room we plan for.
   await page.setViewportSize({ width: 393, height: 660 });
-  await page.goto("scan");
+  await page.goto("scan-lab");
   await page.getByRole("button", { name: "Turn on the camera" }).click();
   await page.getByLabel(/^Six sides/).check();
   const start = page.getByRole("button", { name: "Start scan" });
@@ -126,4 +126,51 @@ test("on a phone, the camera, what to do, and Start scan are on screen together"
   await expectOnScreen(page, view, hint, again);
   await scrollToBottom(page);
   await expectOnScreen(page, view, hint, again);
+});
+
+test("the Scan page: the holding lesson first, then the camera, coaching, and the ring", async ({
+  page,
+}) => {
+  const errors: string[] = [];
+  page.on("pageerror", (e) => errors.push(e.message));
+  page.on("console", (m) => m.type() === "error" && errors.push(m.text()));
+
+  await page.goto("scan");
+  const lesson = page.getByTestId("grip-lesson");
+  await expect(lesson).toHaveAttribute("data-step", "corner");
+  for (const step of ["grip", "over", "done"]) {
+    await lesson.getByRole("button", { name: "Next" }).click();
+    await expect(lesson).toHaveAttribute("data-step", step);
+  }
+  await lesson.getByRole("button", { name: "Got it, let's scan" }).click();
+  await page.getByRole("button", { name: "Turn on the camera" }).click();
+  // The scan starts by itself. The fake camera shows one side at a time, never a
+  // corner, so we stay on the first corner.
+  await expect(page.getByTestId("scan-view")).toHaveAttribute("data-step", "first");
+  await expect(page.getByTestId("scan-hint")).toContainText(/corner|hexagon|closer|back|Hold/);
+  await expect(page.getByTestId("scan-ring")).toHaveAttribute("data-done", "0");
+  await expect(page.getByRole("img", { name: "Sides read: 0 of 6" })).toBeVisible();
+
+  // The lesson shows only the first time, and can be watched again.
+  await page.reload();
+  await expect(page.getByTestId("grip-lesson")).toHaveCount(0);
+  await page.getByRole("button", { name: "How to hold it" }).click();
+  await expect(page.getByTestId("grip-lesson")).toBeVisible();
+  expect(errors).toEqual([]);
+});
+
+test("on a phone, the Scan page keeps the camera, what to do, and its buttons on screen", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 393, height: 660 });
+  await page.addInitScript(() => localStorage.setItem("solvepath.scan.lessonSeen", "true"));
+  await page.goto("scan");
+  await page.getByRole("button", { name: "Turn on the camera" }).click();
+  const view = page.getByTestId("scan-view");
+  await expect(view).toHaveAttribute("data-step", "first");
+  const hint = page.getByTestId("scan-hint");
+  const replay = page.getByRole("button", { name: "How to hold it" });
+  await expectOnScreen(page, view, hint, replay);
+  await scrollToBottom(page);
+  await expectOnScreen(page, view, hint, replay);
 });
