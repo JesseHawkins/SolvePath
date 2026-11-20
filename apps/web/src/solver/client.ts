@@ -4,6 +4,7 @@
  * tables right away, so the first solve is quick.
  */
 import * as Comlink from "comlink";
+import { useLearnPrefs } from "../learn/prefs";
 import type { SolverApi } from "./worker";
 
 let shared: Comlink.Remote<SolverApi> | null = null;
@@ -16,8 +17,14 @@ function startWorker(): { worker: Worker; remote: Comlink.Remote<SolverApi> } {
 /** The shared solver (already warming up). */
 export function solver(): Comlink.Remote<SolverApi> {
   if (!shared) {
-    shared = startWorker().remote;
-    void shared.warmUp();
+    const remote = startWorker().remote;
+    shared = remote;
+    // "My algorithms": the worker uses your picks, now and whenever they change.
+    void remote.setPreferred(useLearnPrefs.getState().preferred);
+    useLearnPrefs.subscribe((s, before) => {
+      if (s.preferred !== before.preferred) void remote.setPreferred(s.preferred);
+    });
+    void remote.warmUp();
   }
   return shared;
 }

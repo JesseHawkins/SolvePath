@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Link, useLocation, useNavigate, useSearchParams } from "react-router";
-import { patternById, practiceById } from "@solvepath/algs";
+import { patternById } from "@solvepath/algs";
 import {
   applyMoves,
   formatAlg,
@@ -19,7 +19,7 @@ import { CubeTools, CubeView } from "../cube3d/CubeView";
 import { createCubeStore } from "../cube3d/store";
 import { STICKY_ACTIONS, STICKY_STAGE } from "../components/phoneLayout";
 import { GuideLink } from "../guide/GuideLink";
-import { practiceKey } from "./Practice";
+import { isPracticeId, practiceName } from "../learn/names";
 import { useCubeSettings } from "../settings/cubeSettings";
 import { CROSS_CHOICES, METHODS, useSolveSettings } from "../settings/solveSettings";
 import { solver } from "../solver/client";
@@ -81,7 +81,7 @@ export function Solve() {
     const practiceId = params.get("practice");
     if (linked !== null) {
       try {
-        if (practiceId && practiceById(practiceId)) {
+        if (practiceId && isPracticeId(practiceId)) {
           useSavedCube.getState().loadPractice(practiceId, linked);
         } else {
           useSavedCube.getState().loadScan(linked);
@@ -347,7 +347,7 @@ export function Solve() {
                   <div className="mt-3 flex flex-col gap-2 text-sm" data-testid="solve-practice">
                     <p className="font-medium">
                       {t("practice.note", {
-                        name: t(`practice.names.${practiceKey(practice.id)}`),
+                        name: practiceName(t, practice.id),
                         top: t(`colors.${faceColor("U")}`),
                         front: t(`colors.${faceColor("F")}`),
                         moves: practice.setup,

@@ -3,72 +3,24 @@
  * the PLAN's `sessions` and `solves` collections, so they can sync later unchanged.
  * Everything stays on this device for now.
  */
-import Dexie, { type Table } from "dexie";
 import type { Penalty, TimerResult } from "@solvepath/timer";
 import { cleanScramble, isCsTimerExport, readCsTimer } from "@solvepath/timer";
+import {
+  db,
+  SESSION_NAMES,
+  type SessionName,
+  type SessionRecord,
+  type SolveRecord,
+} from "../data/db";
 import { TIMER_METHODS, type ScrambleKind, type TimerMethod } from "./settings";
 
-/** Session names come from this list, plus a number ("Practice 2"). Never typed. */
-export const SESSION_NAMES = [
-  "practice",
-  "warmup",
-  "morning",
-  "evening",
-  "weekend",
-  "challenge",
-  "imported",
-] as const;
-export type SessionName = (typeof SESSION_NAMES)[number];
-
-export interface SessionRecord {
-  id: string;
-  name: SessionName;
-  number: number;
-  order: number;
-  created_at: number;
-  updated_at: number;
-  deleted_at: number | null;
-}
-
-export interface SolveRecord {
-  id: string;
-  session: string;
-  /** The puzzle (WCA event id). Only 3x3 for now. */
-  event: "333";
-  /** This player's running solve count when the solve was saved. */
-  player_solve_number: number;
-  time_ms: number;
-  penalty: Penalty;
-  scramble: string;
-  scramble_id: string | null;
-  scramble_kind: ScrambleKind | "practice" | "weekly";
-  method: TimerMethod;
-  guided: boolean;
-  /** Each phase's time (ms); empty without phases. */
-  phase_splits: number[];
-  inspection_ms: number | null;
-  source: "timer" | "guided" | "virtual" | "import";
-  created_at: number;
-  updated_at: number;
-  deleted_at: number | null;
-}
-
-class SolvePathDb extends Dexie {
-  sessions!: Table<SessionRecord, string>;
-  solves!: Table<SolveRecord, string>;
-
-  constructor() {
-    super("solvepath");
-    this.version(1).stores({
-      sessions: "id, order",
-      solves: "id, session, created_at, player_solve_number",
-    });
-  }
-}
-
-export const db = new SolvePathDb();
+export { db, SESSION_NAMES, type SessionName, type SessionRecord, type SolveRecord };
 
 const now = () => Date.now();
+
+/** Oldest first; solves saved in the same millisecond go by their number. */
+const byTime = (a: SolveRecord, b: SolveRecord) =>
+  a.created_at - b.created_at || a.player_solve_number - b.player_solve_number;
 const newId = () => crypto.randomUUID();
 
 /** Sessions not deleted, in their order. */
@@ -80,7 +32,7 @@ export async function listSessions(): Promise<SessionRecord[]> {
 /** A session's solves, oldest first (not deleted ones). */
 export async function sessionSolves(session: string): Promise<SolveRecord[]> {
   const list = await db.solves.where("session").equals(session).toArray();
-  return list.filter((s) => s.deleted_at === null).sort((a, b) => a.created_at - b.created_at);
+  return list.filter((s) => s.deleted_at === null).sort(byTime);
 }
 
 export async function addSession(name: SessionName): Promise<SessionRecord> {
@@ -208,9 +160,7 @@ export interface TimerExport {
 /** Everything saved (not deleted), as one object to save as a JSON file. */
 export async function exportAll(): Promise<TimerExport> {
   const sessions = await listSessions();
-  const solves = (await db.solves.toArray())
-    .filter((s) => s.deleted_at === null)
-    .sort((a, b) => a.created_at - b.created_at);
+  const solves = (await db.solves.toArray()).filter((s) => s.deleted_at === null).sort(byTime);
   return { format: EXPORT_FORMAT, version: 1, exported_at: now(), sessions, solves };
 }
 
@@ -242,7 +192,11 @@ function cleanSolve(raw: unknown, sessions: Map<string, string>): SolveRecord | 
     id: r.id,
     session,
     event: "333",
-    player_solve_number: 0,
+    // Kept for ordering only (solves done in the same millisecond); renumbered on import.
+    player_solve_number:
+      typeof r.player_solve_number === "number" && Number.isFinite(r.player_solve_number)
+        ? r.player_solve_number
+        : 0,
     time_ms: Math.round(r.time_ms),
     penalty: r.penalty as Penalty,
     scramble: cleanScramble(r.scramble),
@@ -277,7 +231,7 @@ async function addImported(
     const session = await addSession(group.name);
     sessions++;
     let number = await nextSolveNumber();
-    fresh.sort((a, b) => a.created_at - b.created_at);
+    fresh.sort(byTime);
     await db.solves.bulkAdd(
       fresh.map((s) => ({ ...s, session: session.id, player_solve_number: number++ })),
     );
