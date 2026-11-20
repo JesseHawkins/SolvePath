@@ -1,0 +1,76 @@
+{
+  "about": "The Coach's rules (PLAN.md 8.4). Each rule has a category, a base score, its numbers (thresholds), and what it suggests. coach.ts checks the conditions; the words are in the app's text file under coach.rules.<id>. Every rule has a Guide entry.",
+  "categories": { "start": 60, "learn": 50, "drill": 40, "train": 40, "path": 30, "fun": 10 },
+  "rules": [
+    { "id": "start.notation", "category": "start", "action": { "lesson": "notation.turns" } },
+    { "id": "continue.lesson", "category": "learn", "action": { "lesson": "*" } },
+    {
+      "id": "quiz.weak-lesson",
+      "category": "learn",
+      "numbers": { "lookBack": 20, "wrong": 3 },
+      "action": { "lesson": "*" }
+    },
+    {
+      "id": "phase.f2l-heavy",
+      "category": "drill",
+      "numbers": { "solves": 12, "share": 0.5 },
+      "action": { "drill": "drill.cfop.f2l" }
+    },
+    {
+      "id": "phase.cross-slow",
+      "category": "drill",
+      "numbers": { "solves": 12, "seconds": 8, "share": 0.2 },
+      "action": { "drill": "drill.cfop.cross" }
+    },
+    {
+      "id": "phase.ll-heavy",
+      "category": "drill",
+      "numbers": { "solves": 12, "share": 0.35 },
+      "action": { "trainer": "pll" }
+    },
+    {
+      "id": "trainer.weak-cases",
+      "category": "train",
+      "numbers": { "accuracy": 0.7, "tries": 3, "most": 5 },
+      "action": { "trainer": "*" }
+    },
+    { "id": "srs.due", "category": "train", "numbers": { "due": 5 }, "action": { "trainer": "*" } },
+    {
+      "id": "path.to-cfop2",
+      "category": "path",
+      "numbers": { "ao12Seconds": 120 },
+      "action": { "lesson": "cfop2.cross" }
+    },
+    {
+      "id": "path.full-pll",
+      "category": "path",
+      "numbers": { "box": 3 },
+      "action": { "lesson": "cfop.pll" }
+    },
+    {
+      "id": "path.full-oll",
+      "category": "path",
+      "numbers": { "known": 18 },
+      "action": { "lesson": "cfop.oll" }
+    },
+    {
+      "id": "path.alt-methods",
+      "category": "path",
+      "score": -15,
+      "numbers": { "solves": 100 },
+      "action": { "guide": "learn.methods" }
+    },
+    {
+      "id": "variety.plateau",
+      "category": "drill",
+      "numbers": { "solves": 100, "days": 30 },
+      "action": { "drill": "drill.cfop.f2l" }
+    },
+    {
+      "id": "fun.patterns",
+      "category": "fun",
+      "numbers": { "solves": 10 },
+      "action": { "page": "patterns" }
+    }
+  ]
+}
