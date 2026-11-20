@@ -4,7 +4,8 @@
  */
 import { BEGINNER, TWO_LOOK } from "@solvepath/algs";
 import type { CubeState, Move } from "@solvepath/cube-core";
-import { COURSES, LESSONS, lessonById, type Lesson } from "@solvepath/learning";
+import { COURSES, drillById, LESSONS, lessonById, type Lesson } from "@solvepath/learning";
+import type { TFunction } from "i18next";
 import { useLiveQuery } from "dexie-react-hooks";
 import { useEffect, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
@@ -18,6 +19,7 @@ import { StepperControls, useStepper } from "../learn/MoveStepper";
 import { NotationPractice } from "../learn/NotationPractice";
 import { lessonText, lessonTitle } from "../learn/text";
 import { solver } from "../solver/client";
+import { markedPieces, type MarkedPiece } from "../solver/stageMarks";
 import { useCubeSettings } from "../settings/cubeSettings";
 import { lessonPath } from "./Learn";
 
@@ -190,6 +192,13 @@ function Example({ drillId }: { drillId: string }) {
   const [round, setRound] = useState(0);
   const arrowStyle = useCubeSettings((s) => s.arrowStyle);
   const stepper = useStepper(store, cube?.start ?? null, cube?.moves ?? NO_MOVES);
+  // Mark the pieces this step puts in place, and say which to watch.
+  const kind = drillById(drillId)?.stage ?? "";
+  const marked = useMemo(
+    () => (cube ? markedPieces(kind, cube.start, cube.moves) : null),
+    [cube, kind],
+  );
+  const turns = cube ? cube.moves.filter((m) => !"xyz".includes(m.family)).length : 0;
   useEffect(() => {
     let live = true;
     void solver()
@@ -213,12 +222,18 @@ function Example({ drillId }: { drillId: string }) {
             arrow={stepper.next}
             arrowStyle={arrowStyle}
             highlightMove={stepper.next}
+            {...(marked ? { autoMarks: marked.marks } : {})}
           />
         </div>
       </div>
       <div className="flex flex-col gap-3">
         <h2 className="text-lg font-semibold">{t("learn.lesson.example")}</h2>
         <p>{t("learn.lesson.exampleHelp")}</p>
+        {marked && marked.pieces.length > 0 && (
+          <p className="font-semibold" data-testid="lesson-watch">
+            {watchText(t, marked.pieces, turns)}
+          </p>
+        )}
         {cube ? (
           <StepperControls stepper={stepper} count={cube.moves.length} />
         ) : (
@@ -237,6 +252,21 @@ function Example({ drillId }: { drillId: string }) {
       </div>
     </div>
   );
+}
+
+/** "Watch the pink corner and the teal corner over the next 7 moves." */
+function watchText(t: TFunction, pieces: readonly MarkedPiece[], turns: number): string {
+  const names = pieces.map((p) =>
+    t("learn.lesson.piece", {
+      color: t(`learn.lesson.markColors.${p.color}`),
+      kind: t(p.corner ? "learn.lesson.corner" : "learn.lesson.edge"),
+    }),
+  );
+  const last = names.pop()!;
+  const all = names.length === 0 ? last : t("learn.lesson.and", { first: names.join(", "), last });
+  return turns === 1
+    ? t("learn.lesson.watchOne", { pieces: all })
+    : t("learn.lesson.watch", { pieces: all, count: turns });
 }
 
 /** "Set it up on my cube": a fresh cube for this step, opened on Solve to set up and solve. */

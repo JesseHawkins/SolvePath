@@ -20,6 +20,7 @@ import { createCubeStore } from "../cube3d/store";
 import { STICKY_ACTIONS, STICKY_STAGE } from "../components/phoneLayout";
 import { GuideLink } from "../guide/GuideLink";
 import { isPracticeId, practiceName } from "../learn/names";
+import { DrillTimer } from "../learn/DrillTimer";
 import { useLearnPrefs } from "../learn/prefs";
 import { useCubeSettings } from "../settings/cubeSettings";
 import { CROSS_CHOICES, METHODS, useSolveSettings } from "../settings/solveSettings";
@@ -177,6 +178,12 @@ export function Solve() {
     if (!following) return;
     const fresh = counted.current.plan !== following.plan;
     if (fresh) counted.current = { plan: following.plan, done: new Set() };
+    // A pattern counts as made when you reach its end (for the Coach).
+    const total = following.plan.stages.reduce((n, st) => n + st.moves.length, 0);
+    if (following.plan.goal !== "solved" && cursor === total && total > 0) {
+      if (!counted.current.done.has(-1) && !fresh) useLearnPrefs.getState().madePattern();
+      counted.current.done.add(-1);
+    }
     let end = 0;
     following.plan.stages.forEach((stage, i) => {
       end += stage.moves.length;
@@ -284,6 +291,18 @@ export function Solve() {
     useSavedCube.getState().setFollow(null);
   };
 
+  /** A fresh cube for the drill being practiced. */
+  const newDrillCube = (id: string) => {
+    void solver()
+      .drill(id)
+      .then((made) => {
+        if (!made) return;
+        stopFollowing();
+        useSavedCube.getState().loadPractice(id, made.setup);
+        setCube(parseAlg(useSavedCube.getState().moves));
+      });
+  };
+
   const patternName = pattern ? t(`patterns.names.${patternKey as "superflip"}`) : null;
 
   return (
@@ -382,6 +401,13 @@ export function Solve() {
                     >
                       {t("practice.showSetup")}
                     </button>
+                    {practice.id.startsWith("drill.") && (
+                      <DrillTimer
+                        key={practice.setup}
+                        drillId={practice.id}
+                        onNewCube={() => newDrillCube(practice.id)}
+                      />
+                    )}
                   </div>
                 )}
                 {fromScan !== null && (

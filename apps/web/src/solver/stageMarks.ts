@@ -13,9 +13,10 @@ import {
   parseAlg,
   STICKERS,
   type CubeState,
+  type Move,
 } from "@solvepath/cube-core";
 import type { SolvePlan } from "@solvepath/solvers";
-import { MARK_COLORS, type Marks } from "../cube3d/marks";
+import { MARK_COLORS, type MarkColor, type Marks } from "../cube3d/marks";
 import { stageStarts, stateAfter } from "./follow";
 
 /**
@@ -76,14 +77,24 @@ function bestTop(state: CubeState) {
   );
 }
 
-/** The marks for stage `index` of a plan that starts from `start`. */
-export function stageMarks(start: CubeState, plan: SolvePlan, index: number): Marks {
-  const stage = plan.stages[index];
-  const kind = stage ? PLACING[stage.kind] : undefined;
-  if (!stage || !kind || stage.moves.length === 0) return {};
-  const from = stageStarts(plan)[index]!;
-  const before = stateAfter(start, plan, from);
-  const after = stateAfter(start, plan, from + stage.moves.length);
+/** A marked piece, for words like "the pink corner". */
+export interface MarkedPiece {
+  color: MarkColor;
+  corner: boolean;
+}
+
+/**
+ * The pieces that `moves` (a step of this kind) put in place, starting from `before`, with
+ * a mark for each. Empty when the step doesn't place pieces, or places too many to mark.
+ */
+export function markedPieces(
+  kindId: string,
+  before: CubeState,
+  moves: readonly Move[],
+): { marks: Marks; pieces: MarkedPiece[] } {
+  const kind = PLACING[kindId];
+  if (!kind || moves.length === 0) return { marks: {}, pieces: [] };
+  const after = applyMoves(before, moves);
   const was = bestTop(before);
   const now = bestTop(after);
   const pieces = PIECES.filter(
@@ -99,7 +110,7 @@ export function stageMarks(start: CubeState, plan: SolvePlan, index: number): Ma
         (now.placed.has(id) && !was.placed.has(id)) || (now.solved.has(id) && !was.solved.has(id))
       );
     });
-  if (pieces.length > MOST) return {};
+  if (pieces.length > MOST) return { marks: {}, pieces: [] };
   const marks: Record<number, Marks[number]> = {};
   pieces.forEach((ids, i) => {
     const mark = {
@@ -108,5 +119,19 @@ export function stageMarks(start: CubeState, plan: SolvePlan, index: number): Ma
     };
     for (const id of ids) marks[id] = mark;
   });
-  return marks;
+  return {
+    marks,
+    pieces: pieces.map((ids, i) => ({
+      color: MARK_COLORS[i % MARK_COLORS.length]!,
+      corner: ids.length === 3,
+    })),
+  };
+}
+
+/** The marks for stage `index` of a plan that starts from `start`. */
+export function stageMarks(start: CubeState, plan: SolvePlan, index: number): Marks {
+  const stage = plan.stages[index];
+  if (!stage) return {};
+  const from = stageStarts(plan)[index]!;
+  return markedPieces(stage.kind, stateAfter(start, plan, from), stage.moves).marks;
 }

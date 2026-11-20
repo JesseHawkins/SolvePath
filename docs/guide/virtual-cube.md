@@ -63,6 +63,8 @@ Marks help you watch where pieces go. Press **Mark pieces** under the cube, then
 
 Tap a marked piece again (with the same color and pattern) to take its mark off, or press **Take off all marks**. While **Mark pieces** is on, swiping doesn't turn the cube, so you can't turn it by accident. Turn it with the buttons or keys, or press **Mark pieces** again to go back to swiping. You can mark the hidden sides too: press [Inspect](#feature.inspect), spin the cube around, and tap.
 
+**With a keyboard:** turn on **Mark pieces**, then click the cube (or Tab to it). Press an arrow key to show a square outline on the front, and keep pressing arrow keys to move it around the top, front, and right sides. Press **Enter** (or the space bar) to mark what's under it, and again to take the mark off. Screen readers say which side, row, and column it's on.
+
 Your marks are saved on this device. They show on every cube in the app, on the same pieces, even after you close the page.
 
 ## How the cube looks {#settings.cube.look}

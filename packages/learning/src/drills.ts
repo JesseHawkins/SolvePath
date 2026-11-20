@@ -101,3 +101,35 @@ export function makeDrill(def: DrillDef, scramble: readonly Move[]): Drill | nul
   if (!isDrillState(def, state)) return null;
   return { def, state, setup: setupMoves(state) };
 }
+
+const isRotation = (m: Move) => m.family === "x" || m.family === "y" || m.family === "z";
+
+/** A drill's step, ready to show move by move. */
+export interface DrillSteps {
+  /** The drill cube turned the way the step starts (earlier whole-cube turns done). */
+  held: CubeState;
+  /** The method's moves for the whole step from there (every corner, every pair). */
+  moves: Move[];
+}
+
+/**
+ * The method's moves for a drill cube's step, for a lesson's "See it". Earlier stages of a
+ * drill cube are only whole-cube turns (like turning it over), so they're done first, along
+ * with the step's own opening whole-cube turns. Null if the cube isn't a drill cube.
+ */
+export function drillSteps(def: DrillDef, state: CubeState): DrillSteps | null {
+  const stages = methodStages(def.method, state);
+  const first = targetIndex(def, stages);
+  if (first < 0) return null;
+  let last = first;
+  while (!def.lastPair && stages[last + 1]?.kind === def.stage) last++;
+  const before = stages.slice(0, first).flatMap((s) => s.moves);
+  if (before.some((m) => !isRotation(m))) return null;
+  const moves = stages.slice(first, last + 1).flatMap((s) => s.moves);
+  const turns = moves.findIndex((m) => !isRotation(m));
+  const lead = turns === -1 ? moves.length : turns;
+  return {
+    held: applyMoves(state, [...before, ...moves.slice(0, lead)]),
+    moves: moves.slice(lead),
+  };
+}
