@@ -52,6 +52,11 @@ const PAGES = [
   "diagnostics",
   "guide/solve",
   "guide/patterns",
+  "learn",
+  "learn/beginner/cross",
+  "learn/notation/turns",
+  "learn/drills",
+  "guide/learn",
 ];
 const THEMES = ["dark", "light", "high-contrast"];
 

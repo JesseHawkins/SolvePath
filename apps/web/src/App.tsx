@@ -22,6 +22,9 @@ const Solve = lazy(() => import("./routes/Solve").then((m) => ({ default: m.Solv
 const Patterns = lazy(() => import("./routes/Patterns").then((m) => ({ default: m.Patterns })));
 const Timer = lazy(() => import("./routes/Timer").then((m) => ({ default: m.Timer })));
 const Practice = lazy(() => import("./routes/Practice").then((m) => ({ default: m.Practice })));
+const Learn = lazy(() => import("./routes/Learn").then((m) => ({ default: m.Learn })));
+const LessonPage = lazy(() => import("./routes/Lesson").then((m) => ({ default: m.LessonPage })));
+const Drills = lazy(() => import("./routes/Drills").then((m) => ({ default: m.Drills })));
 const Benchmark = lazy(() => import("./routes/Benchmark").then((m) => ({ default: m.Benchmark })));
 
 // BASE_URL is "/" normally, or "/cube/" when hosted inside a folder.
@@ -88,6 +91,30 @@ const router = createBrowserRouter(
           element: (
             <Suspense fallback={null}>
               <Timer />
+            </Suspense>
+          ),
+        },
+        {
+          path: "learn",
+          element: (
+            <Suspense fallback={null}>
+              <Learn />
+            </Suspense>
+          ),
+        },
+        {
+          path: "learn/drills",
+          element: (
+            <Suspense fallback={null}>
+              <Drills />
+            </Suspense>
+          ),
+        },
+        {
+          path: "learn/:course/:lesson",
+          element: (
+            <Suspense fallback={null}>
+              <LessonPage />
             </Suspense>
           ),
         },

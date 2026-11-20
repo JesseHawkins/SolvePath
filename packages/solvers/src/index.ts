@@ -13,4 +13,4 @@ export * from "./benchmark";
 export * from "./rescan";
 export { mergeTurns } from "./tracker";
 export { beginnerStages } from "./beginner";
-export { cfopStages, type CfopOptions } from "./cfop";
+export { cfopStages, setPreferredAlgs, type CfopOptions } from "./cfop";

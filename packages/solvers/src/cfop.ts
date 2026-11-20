@@ -62,10 +62,27 @@ const best = (choices: Choice[]): Choice | undefined =>
 function byKey(entries: readonly CaseEntry[], key: (c: CubieState) => string) {
   const map = new Map<string, { entry: CaseEntry; moves: Move[] }>();
   for (const entry of entries) {
-    const alg = defaultAlg(entry);
+    const alg = preferredAlg(entry);
     map.set(key(cubieFromStickers(caseOf(alg))), { entry, moves: parseAlg(alg) });
   }
   return map;
+}
+
+/** The player's picks ("My algorithms"): case id → moves, each one of the case's own algorithms. */
+let preferred: Readonly<Record<string, string>> = {};
+
+/**
+ * Uses these algorithms instead of the defaults, for cases that have them. A pick that
+ * isn't one of the case's own checked algorithms is ignored.
+ */
+export function setPreferredAlgs(picks: Readonly<Record<string, string>>): void {
+  preferred = { ...picks };
+  tables = null;
+}
+
+function preferredAlg(entry: CaseEntry): string {
+  const pick = preferred[entry.id];
+  return pick !== undefined && entry.algs.some((a) => a.moves === pick) ? pick : defaultAlg(entry);
 }
 
 let tables: {
