@@ -21,6 +21,7 @@ export function StickerNet({
   squareLabel,
   onTap,
   doubtful = [],
+  pointed = [],
   selected = null,
   testId,
 }: {
@@ -33,6 +34,8 @@ export function StickerNet({
   onTap?: (position: number) => void;
   /** Squares we're not sure about: drawn with a dashed outline. */
   doubtful?: readonly number[];
+  /** Squares we're pointing at (a piece to fix): drawn with a thick solid outline. */
+  pointed?: readonly number[];
   selected?: number | null;
   testId?: string;
 }) {
@@ -55,7 +58,12 @@ export function StickerNet({
               const pos = base + i;
               const style = { backgroundColor: colors[pos] };
               const doubt = doubtful.includes(pos);
-              const ring = doubt ? "outline-2 outline-offset-1 outline-text outline-dashed" : "";
+              const point = pointed.includes(pos);
+              const ring = point
+                ? "outline-4 outline-offset-1 outline-danger outline-solid"
+                : doubt
+                  ? "outline-2 outline-offset-1 outline-text outline-dashed"
+                  : "";
               const picked = selected === pos ? "ring-4 ring-focus" : "";
               const size = "size-7 rounded-sm max-md:size-6";
               if (!onTap || CENTERS.has(pos)) {
@@ -66,6 +74,7 @@ export function StickerNet({
                     style={style}
                     data-pos={pos}
                     data-doubtful={doubt || undefined}
+                    data-pointed={point || undefined}
                   />
                 );
               }
@@ -79,6 +88,7 @@ export function StickerNet({
                   style={style}
                   data-pos={pos}
                   data-doubtful={doubt || undefined}
+                  data-pointed={point || undefined}
                 />
               );
             })}

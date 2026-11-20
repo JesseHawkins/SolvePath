@@ -26,6 +26,7 @@ import { describe, expect, it } from "vitest";
 import { faceMoves } from "../../cube-core/src/test/arbitraries";
 import { COLOR, cornerReadings, noisy } from "./test/readings";
 import { hexToOklab, type Lab } from "./color";
+import { poppedFromFacelets, type Popped } from "./pieces";
 import {
   assembleSixFaces,
   assembleTwoCorners,
@@ -72,26 +73,88 @@ function popped(state: CubeState, change: (c: CubieState) => void): Face[] {
   return facelets(stickersFromCubie(copy));
 }
 
+/**
+ * The fix the scan suggests makes a real, solvable cube, and it names what the review
+ * shows: the piece's colors are the colors on its squares in the scanned cube.
+ */
+function checkFix(answer: ScanAnswer, kind: Popped["kind"]) {
+  const p = answer.popped;
+  expect(p?.kind).toBe(kind);
+  if (!p) return;
+  expect(diagnoseFacelets(facelets(stickersFromCubie(p.fixed))).ok).toBe(true);
+  const seen = facelets(answer.state);
+  expect(p.positions.map((pos) => seen[pos])).toEqual(p.pieces.flat());
+  // Doing what the words say gives the fixed cube: the `from` sticker ends up on the
+  // square where the `to` sticker was (a flip swaps an edge's two stickers).
+  const after = facelets(stickersFromCubie(p.fixed));
+  const squares = p.pieces.flatMap((piece, k) => piece.map((face) => ({ k, face })));
+  if (p.from === null) {
+    expect(after[p.positions[0]!]).toBe(p.pieces[0]![1]);
+  } else {
+    const k = p.kind === "swapped-pieces" ? 1 : 0;
+    const where = squares.findIndex((q) => q.k === k && q.face === p.to);
+    expect(after[p.positions[where]!]).toBe(p.from);
+  }
+}
+
 describe("popped cubes", () => {
-  it("says a corner is twisted, and which one", () => {
+  it("says a corner is twisted, and a corner to turn back that makes it solvable", () => {
     for (let spot = 0; spot < 8; spot++) {
-      const labels = popped(scrambled(), (c) => (c.co[spot] = (c.co[spot]! + 1) % 3));
-      expect(scan(labels).popped).toEqual({ kind: "twisted-corner" });
+      for (const turn of [1, 2]) {
+        const labels = popped(scrambled(), (c) => (c.co[spot] = (c.co[spot]! + turn) % 3));
+        const answer = scan(labels);
+        checkFix(answer, "twisted-corner");
+        // Turning the popped corner itself back is also a fix, and goes the way we say
+        // when we pick that corner: the first-place sticker moves where `to` is.
+        const p = answer.popped!;
+        expect(p.from).toBe(p.pieces[0]![0]);
+        expect(p.pieces[0]).toContain(p.to);
+        expect(p.to).not.toBe(p.from);
+      }
     }
   });
 
-  it("says an edge is flipped, and which one", () => {
+  it("says an edge is flipped, and an edge to flip that makes it solvable", () => {
     for (let spot = 0; spot < 12; spot++) {
       const labels = popped(scrambled(), (c) => (c.eo[spot] = 1 - c.eo[spot]!));
-      expect(scan(labels).popped).toEqual({ kind: "flipped-edge" });
+      checkFix(scan(labels), "flipped-edge");
     }
   });
 
-  it("says two pieces are swapped", () => {
-    const labels = popped(scrambled(), (c) => {
-      [c.ep[0], c.ep[1]] = [c.ep[1]!, c.ep[0]!];
+  it("says two pieces are swapped, and two edges to swap that make it solvable", () => {
+    for (const [a, b] of [
+      [0, 1],
+      [3, 7],
+      [5, 10],
+    ] as const) {
+      const labels = popped(scrambled(), (c) => {
+        [c.ep[a], c.ep[b]] = [c.ep[b]!, c.ep[a]!];
+      });
+      const answer = scan(labels);
+      checkFix(answer, "swapped-pieces");
+      expect(answer.popped?.pieces).toHaveLength(2);
+    }
+    const corners = popped(scrambled(), (c) => {
+      [c.cp[2], c.cp[6]] = [c.cp[6]!, c.cp[2]!];
     });
-    expect(scan(labels).popped).toEqual({ kind: "swapped-pieces" });
+    checkFix(scan(corners), "swapped-pieces");
+  });
+
+  it("a cube typed in: the same fix, on the squares as typed", () => {
+    const cases: ((c: CubieState) => void)[] = [
+      (c) => (c.co[4] = (c.co[4]! + 2) % 3),
+      (c) => (c.eo[9] = 1 - c.eo[9]!),
+      (c) => ([c.ep[2], c.ep[6]] = [c.ep[6]!, c.ep[2]!]),
+    ];
+    for (const change of cases) {
+      const labels = popped(scrambled(), change);
+      const p = poppedFromFacelets(labels);
+      expect(p).not.toBeNull();
+      if (!p) continue;
+      expect(diagnoseFacelets(facelets(stickersFromCubie(p.fixed))).ok).toBe(true);
+      expect(p.positions.map((pos) => labels[pos])).toEqual(p.pieces.flat());
+    }
+    expect(poppedFromFacelets(facelets(scrambled()))).toBeNull();
   });
 
   it("never calls a real cube popped", () => {

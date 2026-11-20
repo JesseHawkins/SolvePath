@@ -13,11 +13,13 @@ import {
   type CubeProblem,
   type Face,
 } from "@solvepath/cube-core";
+import { poppedFromFacelets } from "@solvepath/vision";
 import { useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Link } from "react-router";
 import { STICKY_ACTIONS } from "../components/phoneLayout";
 import { GuideLink } from "../guide/GuideLink";
+import { poppedFixText } from "../scan/poppedFix";
 import { StickerNet } from "../scan/StickerNet";
 import { useActiveProfile } from "../settings/profiles";
 import { ScanToSolve } from "../solver/ScanToSolve";
@@ -51,6 +53,15 @@ export function NetEditor() {
       (p) =>
         p.kind === "twisted-corner" || p.kind === "flipped-edge" || p.kind === "swapped-pieces",
     );
+  // Only when nothing else is wrong: then the same fix a scan would suggest.
+  const fix = useMemo(
+    () =>
+      !diagnosis.ok && diagnosis.problems.every((p) => p.kind !== "color-count")
+        ? poppedFromFacelets(labels)
+        : null,
+    [diagnosis, labels],
+  );
+  const fixWords = popped && fix ? poppedFixText(fix, word) : null;
 
   return (
     <section aria-labelledby="net-heading" className="flex flex-col gap-4 max-md:gap-3">
@@ -90,6 +101,7 @@ export function NetEditor() {
               })
             }
             onTap={(pos) => setLabels((l) => l.map((v, i) => (i === pos ? brush : v)))}
+            pointed={fixWords && fix ? fix.positions : []}
             testId="net-editor"
           />
           <button
@@ -112,6 +124,17 @@ export function NetEditor() {
                   <li key={i}>{problemText(p)}</li>
                 ))}
               </ul>
+            )}
+            {fixWords && (
+              <div className="mt-2 flex flex-col gap-1" data-testid="net-popped-fix">
+                <p className="text-sm">{t("scanPage.popped.anyOne")}</p>
+                <p className="font-semibold">
+                  {fixWords.key === "scanPage.popped.twist" && t(fixWords.key, fixWords.values)}
+                  {fixWords.key === "scanPage.popped.flip" && t(fixWords.key, fixWords.values)}
+                  {fixWords.key === "scanPage.popped.swap" && t(fixWords.key, fixWords.values)}
+                </p>
+                <p className="text-sm">{t("scanPage.popped.thenType")}</p>
+              </div>
             )}
             {popped && (
               <p className="mt-2 text-sm">

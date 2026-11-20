@@ -13,7 +13,15 @@
  * draws when something changes, to save battery.
  */
 import { Canvas, useFrame, useThree } from "@react-three/fiber";
-import { Fragment, useEffect, useMemo, useRef, useState, type RefObject } from "react";
+import {
+  Fragment,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+  type ReactNode,
+  type RefObject,
+} from "react";
 import { useTranslation } from "react-i18next";
 import { useStore } from "zustand";
 import * as THREE from "three";
@@ -55,6 +63,7 @@ import {
   type FaceArrow,
 } from "./arrow";
 import { loadKeyMoves } from "./keys";
+import { LessonStage, type LessonCamera } from "./lesson";
 import {
   MARK_COLORS,
   MARK_PATTERNS,
@@ -112,6 +121,11 @@ export interface CubeViewProps {
   interactive?: boolean;
   /** Marks shown on top of the user's own, like the pieces a solve step works on. */
   autoMarks?: Marks;
+  /**
+   * A lesson scene (lesson.tsx): its own camera and things around the cube (a hand, a
+   * phone), with a soft room behind. Lessons have no Inspect button: they're pictures.
+   */
+  lesson?: { camera: LessonCamera; props: ReactNode };
 }
 
 interface Bridge {
@@ -146,6 +160,7 @@ export function CubeView({
   arrowStyle = "section",
   interactive = false,
   autoMarks,
+  lesson,
 }: CubeViewProps) {
   const [webgl] = useState(hasWebGL);
   // Drawn in the colors of the cube in use, unless a page asks for others.
@@ -289,7 +304,7 @@ export function CubeView({
           <Canvas
             frameloop="demand"
             dpr={[1, 2]}
-            camera={{ position: [...CAMERA_POSITION], fov: 32 }}
+            camera={{ position: [...(lesson?.camera.position ?? CAMERA_POSITION)], fov: 32 }}
             gl={{ antialias: true, powerPreference: "high-performance", stencil: true }}
           >
             <CubeScene
@@ -304,12 +319,19 @@ export function CubeView({
               onViewHome={setViewHome}
               marks={marks}
               look={look}
+              aimed={Boolean(lesson)}
             />
+            {lesson && (
+              <>
+                <LessonStage camera={lesson.camera} />
+                {lesson.props}
+              </>
+            )}
           </Canvas>
         ) : (
           <NoWebGL />
         )}
-        {webgl && ready && (
+        {webgl && ready && !lesson && (
           <InspectControls inspecting={inspecting} onToggle={() => setInspecting((v) => !v)} />
         )}
         {webgl && ready && interactive && (
@@ -680,6 +702,8 @@ interface SceneProps {
   onViewHome: (home: boolean) => void;
   marks: Marks;
   look: CubeLook;
+  /** True if something else points the camera (a lesson). */
+  aimed: boolean;
 }
 
 /** Draws one mark (a ring, stripes, or a dot) as a picture to lay on a sticker. */
@@ -1061,6 +1085,7 @@ function CubeScene({
   onViewHome,
   marks,
   look,
+  aimed,
 }: SceneProps) {
   const { camera, gl, invalidate } = useThree();
   const tokens = useThemeTokens();
@@ -1187,10 +1212,11 @@ function CubeScene({
   }, [inspecting, onViewHome, invalidate]);
 
   useEffect(() => {
+    if (aimed) return;
     // Aim a little below the middle, so the cube sits higher and clears the buttons at the bottom.
     camera.lookAt(0, -0.45, 0);
     invalidate();
-  }, [camera, invalidate]);
+  }, [camera, invalidate, aimed]);
 
   const bands = useMemo(() => new Float32Array(BAND_COUNT), []);
   useFrame(({ clock }) => {

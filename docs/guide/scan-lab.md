@@ -1,6 +1,6 @@
 # Scan Lab {#guide.scan-lab}
 
-Scan Lab is for testing how well scanning works: other ways to scan, calibrating the camera, and checking a scan against a known cube. To scan your cube for solving, use **Scan** instead. Open Scan Lab from **Diagnostics**.
+Scan Lab is for testing how well scanning works: other ways to scan, calibrating the camera, and checking a scan against a known cube. To scan your cube for solving, use **Scan** instead. Open it from **Diagnostics**, under **Testing tools**.
 
 ## Scanning a cube {#feature.scan-lab}
 

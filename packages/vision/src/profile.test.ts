@@ -97,6 +97,29 @@ describe("cube profiles", () => {
     );
   });
 
+  it("one color different (pink for orange) is a new cube; usual cubes all fit the usual one", () => {
+    const orangeFace = FACES.find((f) => DEFAULT_PROFILE.scheme[f] === "orange")!;
+    const PINK_FOR_ORANGE = { ...STANDARD, [orangeFace]: hexToOklab("#ff66cc") };
+    const pinkScan = scan("R U2 F'", PINK_FOR_ORANGE);
+    // Pink is closest to orange of the usual six, and the layout is the usual one,
+    // but its words are wrong: a new cube.
+    expect(bestProfile(pinkScan.result.state, pinkScan.result.faceColors, [DEFAULT_PROFILE])).toBe(
+      null,
+    );
+    const pink = profileFromScan(pinkScan.result.faceColors, "p3", "rainbow");
+    expect(pink.words?.[DEFAULT_PROFILE.scheme[orangeFace]]).toBe("pink");
+    const all = [DEFAULT_PROFILE, pink];
+    const again = scan("D2 L B'", PINK_FOR_ORANGE);
+    expect(bestProfile(again.result.state, again.result.faceColors, all)?.profile.id).toBe("p3");
+    // Usual cubes, dim or not, all fit the usual colors, not the pink cube.
+    for (const moves of ["", "R U R' U'", "F2 B2 L"]) {
+      const usual = scan(moves, STANDARD);
+      expect(bestProfile(usual.result.state, usual.result.faceColors, all)?.profile.id).toBe(
+        "default",
+      );
+    }
+  });
+
   it("nudges a profile's colors toward a new scan of the same cube", () => {
     const first = scan("", ODD).result;
     const profile = profileFromScan(first.faceColors, "p2", "rainbow");

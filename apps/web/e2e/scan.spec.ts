@@ -147,9 +147,14 @@ test("the Scan page: the holding lesson first, then the camera, coaching, and th
   await page.goto("scan");
   const lesson = page.getByTestId("grip-lesson");
   await expect(lesson).toHaveAttribute("data-step", "corner");
+  // A lesson is a picture: no Inspect button.
+  await expect(lesson.getByTestId("cube-view")).toBeVisible();
+  await expect(lesson.getByRole("button", { name: "Inspect" })).toHaveCount(0);
   for (const step of ["grip", "over", "done"]) {
     await lesson.getByRole("button", { name: "Next" }).click();
     await expect(lesson).toHaveAttribute("data-step", step);
+    // Turning it over: the hand lets go, the cube turns, the hand holds it again.
+    if (step === "over") await expect(lesson).toHaveAttribute("data-holding", "true");
   }
   await lesson.getByRole("button", { name: "Got it, let's scan" }).click();
   await page.getByRole("button", { name: "Turn on the camera" }).click();

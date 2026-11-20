@@ -15,6 +15,7 @@
  * so for those the user answers one question first; see `mirrorAnswer`.)
  */
 import {
+  colorWord,
   COLOR_WORD_LOOKS,
   COLOR_WORDS,
   DEFAULT_PROFILE,
@@ -83,6 +84,10 @@ export function cubeForProfile(
 /**
  * The profile that fits a scan best (its colors closest, with centers in its layout), or
  * null if none does (a new cube). `profiles` should include the standard one.
+ *
+ * The scan's colors must also get the profile's color words: a cube with pink where
+ * orange goes is a new cube, even though pink is the closest of the usual six. Every
+ * cube with the usual colors fits the usual profile.
  */
 export function bestProfile(
   scanned: CubeState,
@@ -93,10 +98,23 @@ export function bestProfile(
   for (const profile of profiles) {
     const cube = cubeForProfile(scanned, faceColors, profile);
     if (!cube) continue;
-    const { distance } = nameWithProfile(faceColors, profile);
+    const { names, distance } = nameWithProfile(faceColors, profile);
+    if (!sameWords(faceColors, names, profile)) continue;
     if (!best || distance < best.distance) best = { profile, cube, distance };
   }
   return best && { profile: best.profile, cube: best.cube };
+}
+
+/** True if the scan's colors, named with a profile's colors, get that profile's words. */
+function sameWords(
+  faceColors: Readonly<Record<Face, Lab>>,
+  names: Readonly<Record<Face, StickerColor>>,
+  profile: CubeProfile,
+): boolean {
+  const colors = {} as Record<StickerColor, Lab>;
+  for (const f of FACES) colors[names[f]] = faceColors[f];
+  const words = colorWords(colors);
+  return STICKER_COLORS.every((c) => words[c] === colorWord(profile, c));
 }
 
 /** Brightens colors together so the lightest is as light as a white sticker on screen. */

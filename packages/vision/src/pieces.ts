@@ -144,18 +144,36 @@ export interface PieceFit {
  * - `flipped-edge`: an edge flipped in place.
  * - `swapped-pieces`: two pieces swapped.
  *
- * We don't say which piece: turning any one corner back (or flipping any one edge, or
- * swapping any two pieces) makes the cube solvable again, and all of them look the same.
+ * Which piece popped can't be told: popping breaks a rule for the whole cube (the
+ * corner twists add up wrong), and every corner looks the same. But fixing any one
+ * piece the right way makes the cube solvable again, so we pick one and say how:
+ * a corner we can see the same way in both fits, near the first corner the camera saw.
  */
-export type Popped =
-  { kind: "twisted-corner" } | { kind: "flipped-edge" } | { kind: "swapped-pieces" };
+export interface Popped {
+  kind: "twisted-corner" | "flipped-edge" | "swapped-pieces";
+  /** The piece to fix (two for a swap), each as the faces of its stickers, in its spot's order. */
+  pieces: Face[][];
+  /** The squares those pieces are on (sticker positions), to point at them. */
+  positions: number[];
+  /**
+   * A twist: turn the corner so its `from` sticker goes where its `to` sticker is now.
+   * A swap: put each edge where the other was, the `from` sticker where `to` is now.
+   * A flip needs no direction (null).
+   */
+  from: Face | null;
+  to: Face | null;
+  /** The cube as seen, with the fix done: a real, solvable cube. */
+  fixed: CubieState;
+}
 
 /**
  * How much cheaper the rule-breaking fit must be to call the cube popped. A sticker that
  * clearly has the wrong color costs 16, and a twisted corner forced back costs two or three
- * of those. A good scan's best fits differ by under 10 (measured on the owner's photos).
+ * of those. Two swapped pieces can cost only two (another pair that looks almost the same
+ * gets swapped instead), a little under 32 with camera noise, so the margin sits well below
+ * that. A good scan's best fits differ by under 10 (measured on the owner's photos).
  */
-export const POPPED_MARGIN = 30;
+export const POPPED_MARGIN = 24;
 
 /** The cheapest pieces, each in its best twist, with no rules at all (a popped cube allows this). */
 export function bestFreeCube(costs: StickerCosts): PieceFit {
@@ -173,15 +191,83 @@ export function bestFreeCube(costs: StickerCosts): PieceFit {
   };
 }
 
-/** Whether the cube looks popped: the rule-free fit is much cheaper than `valid` and breaks a rule. */
+/** The faces of a piece's stickers as they sit in a spot: place m shows face (m - twist). */
+function shown(name: string, twist: number): Face[] {
+  const n = name.length;
+  return Array.from({ length: n }, (_, m) => name[(m - twist + n * 3) % n] as Face);
+}
+
+/** Spots where both fits have the same piece the same way, first spot first (else spot 0). */
+function sameSpots(
+  perm: readonly number[],
+  twist: readonly number[],
+  valid: PieceFit,
+  corner: boolean,
+) {
+  const [vp, vt] = corner ? [valid.cubie.cp, valid.cubie.co] : [valid.cubie.ep, valid.cubie.eo];
+  const spots = perm.map((_, i) => i).filter((i) => perm[i] === vp[i] && twist[i] === vt[i]);
+  return spots.length > 0 ? spots : [0];
+}
+
+function copyCubie(c: CubieState): CubieState {
+  return { cp: [...c.cp], co: [...c.co], ep: [...c.ep], eo: [...c.eo], centers: [...c.centers] };
+}
+
+/** Whether the cube looks popped (the rule-free fit is much cheaper than `valid` and breaks a rule), and a fix. */
 export function poppedCube(costs: StickerCosts, valid: PieceFit): Popped | null {
   const free = bestFreeCube(costs);
   if (valid.cost - free.cost < POPPED_MARGIN) return null;
   const { cubie } = free;
-  if (cubie.co.reduce((a, b) => a + b, 0) % 3 !== 0) return { kind: "twisted-corner" };
-  if (cubie.eo.reduce((a, b) => a + b, 0) % 2 !== 0) return { kind: "flipped-edge" };
-  if (permutationParity(cubie.cp) !== permutationParity(cubie.ep))
-    return { kind: "swapped-pieces" };
+  const fixed = copyCubie(cubie);
+  const twistSum = cubie.co.reduce((a, b) => a + b, 0) % 3;
+  if (twistSum !== 0) {
+    const spot = sameSpots(cubie.cp, cubie.co, valid, true)[0]!;
+    const name = CORNER_NAMES[cubie.cp[spot]!]!;
+    const twist = cubie.co[spot]!;
+    const now = shown(name, twist);
+    fixed.co[spot] = (twist - twistSum + 3) % 3;
+    // The sticker on the spot's first place moves to place (-twistSum).
+    const place = (3 - twistSum) % 3;
+    return {
+      kind: "twisted-corner",
+      pieces: [now],
+      positions: [...CORNER_STICKERS[spot]!],
+      from: now[0]!,
+      to: now[place]!,
+      fixed,
+    };
+  }
+  if (cubie.eo.reduce((a, b) => a + b, 0) % 2 !== 0) {
+    const spot = sameSpots(cubie.ep, cubie.eo, valid, false)[0]!;
+    fixed.eo[spot] = 1 - cubie.eo[spot]!;
+    return {
+      kind: "flipped-edge",
+      pieces: [shown(EDGE_NAMES[cubie.ep[spot]!]!, cubie.eo[spot]!)],
+      positions: [...EDGE_STICKERS[spot]!],
+      from: null,
+      to: null,
+      fixed,
+    };
+  }
+  if (permutationParity(cubie.cp) !== permutationParity(cubie.ep)) {
+    const spots = sameSpots(cubie.ep, cubie.eo, valid, false);
+    const a = spots[0]!;
+    const b = spots.find((i) => i !== a) ?? (a === 0 ? 1 : 0);
+    // Each edge goes to the other's spot, the same way round: its first-place sticker
+    // where the other's first-place sticker was.
+    [fixed.ep[a], fixed.ep[b]] = [cubie.ep[b]!, cubie.ep[a]!];
+    [fixed.eo[a], fixed.eo[b]] = [cubie.eo[b]!, cubie.eo[a]!];
+    const pa = shown(EDGE_NAMES[cubie.ep[a]!]!, cubie.eo[a]!);
+    const pb = shown(EDGE_NAMES[cubie.ep[b]!]!, cubie.eo[b]!);
+    return {
+      kind: "swapped-pieces",
+      pieces: [pa, pb],
+      positions: [...EDGE_STICKERS[a]!, ...EDGE_STICKERS[b]!],
+      from: pa[0]!,
+      to: pb[0]!,
+      fixed,
+    };
+  }
   return null;
 }
 
@@ -215,4 +301,17 @@ export function bestValidCube(costs: StickerCosts): PieceFit {
     },
     cost: layerCost(corners) + layerCost(edges),
   };
+}
+
+/** A clearly wrong sticker's cost, for cubes typed in (every square is sure). */
+const TYPED_WRONG = 16;
+
+/**
+ * For a cube typed in square by square (the net editor): if it's popped, the same fix
+ * a scan would suggest. Each typed square is sure: its own color costs nothing, any
+ * other a clearly-wrong 16.
+ */
+export function poppedFromFacelets(labels: readonly Face[]): Popped | null {
+  const costs = labels.map((label) => FACES.map((f) => (f === label ? 0 : TYPED_WRONG)));
+  return poppedCube(costs, bestValidCube(costs));
 }
