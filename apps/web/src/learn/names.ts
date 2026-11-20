@@ -2,7 +2,7 @@
  * The name of something you can set up and practice on Solve: a practice position
  * ("practice.oll-27"), a drill ("drill.cfop.last-pair"), or a trainer case ("pll.t").
  */
-import { caseById, practiceById } from "@solvepath/algs";
+import { caseById, practiceById, TWO_LOOK } from "@solvepath/algs";
 import { drillById } from "@solvepath/learning";
 import type { TFunction } from "i18next";
 import type { en } from "../i18n/en";
@@ -19,4 +19,11 @@ export function practiceName(t: TFunction, id: string): string {
   if (practiceById(id)) return t(`practice.names.${practiceKey(id)}`);
   if (drillById(id)) return t(`learn.drills.names.${id.slice("drill.".length) as DrillKey}`);
   return caseName(t, id);
+}
+
+/** A case's title: "T perm", "OLL 45", or with its nickname, "Sune (OLL 27)". */
+export function caseTitle(t: TFunction, id: string): string {
+  const base = caseName(t, id);
+  const nick = TWO_LOOK.cornerOrientation.find((c) => c.oll === id)?.name;
+  return nick ? t("learn.algs.named", { name: nick, set: base }) : base;
 }

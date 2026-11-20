@@ -18,6 +18,12 @@ export function Learn() {
   const statuses = useLiveQuery(lessonStatuses, []) ?? {};
   const tools = [
     { to: "/learn/drills", name: t("learn.tools.drills"), about: t("learn.tools.drillsAbout") },
+    {
+      to: "/learn/trainers",
+      name: t("learn.tools.trainers"),
+      about: t("learn.tools.trainersAbout"),
+    },
+    { to: "/learn/algs", name: t("learn.tools.algs"), about: t("learn.tools.algsAbout") },
   ];
 
   return (

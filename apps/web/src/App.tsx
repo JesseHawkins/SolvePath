@@ -24,6 +24,11 @@ const Timer = lazy(() => import("./routes/Timer").then((m) => ({ default: m.Time
 const Practice = lazy(() => import("./routes/Practice").then((m) => ({ default: m.Practice })));
 const Learn = lazy(() => import("./routes/Learn").then((m) => ({ default: m.Learn })));
 const LessonPage = lazy(() => import("./routes/Lesson").then((m) => ({ default: m.LessonPage })));
+const Algorithms = lazy(() =>
+  import("./routes/Algorithms").then((m) => ({ default: m.Algorithms })),
+);
+const AlgCase = lazy(() => import("./routes/AlgCase").then((m) => ({ default: m.AlgCase })));
+const Trainers = lazy(() => import("./routes/Trainers").then((m) => ({ default: m.Trainers })));
 const Drills = lazy(() => import("./routes/Drills").then((m) => ({ default: m.Drills })));
 const Benchmark = lazy(() => import("./routes/Benchmark").then((m) => ({ default: m.Benchmark })));
 
@@ -107,6 +112,30 @@ const router = createBrowserRouter(
           element: (
             <Suspense fallback={null}>
               <Drills />
+            </Suspense>
+          ),
+        },
+        {
+          path: "learn/algs",
+          element: (
+            <Suspense fallback={null}>
+              <Algorithms />
+            </Suspense>
+          ),
+        },
+        {
+          path: "learn/algs/:caseId",
+          element: (
+            <Suspense fallback={null}>
+              <AlgCase />
+            </Suspense>
+          ),
+        },
+        {
+          path: "learn/trainers",
+          element: (
+            <Suspense fallback={null}>
+              <Trainers />
             </Suspense>
           ),
         },
