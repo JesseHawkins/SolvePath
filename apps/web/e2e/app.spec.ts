@@ -46,6 +46,8 @@ const PAGES = [
   "patterns",
   "practice",
   "guide/practice",
+  "timer",
+  "guide/timer",
   "benchmark",
   "diagnostics",
   "guide/solve",
