@@ -1,0 +1,103 @@
+/**
+ * Stage drills (spec 5.7, PLAN.md 8.1): a cube with every earlier stage of a method
+ * solved and one stage to practice, made from solved by legal moves only:
+ * a random scramble, then the method's own moves for the earlier stages.
+ */
+import { applyMoves, solvedState, type CubeState, type Move } from "@solvepath/cube-core";
+import {
+  beginnerStages,
+  cfopStages,
+  moveCount,
+  progressOf,
+  type SolveStage,
+} from "@solvepath/solvers";
+import { setupMoves } from "./setup";
+
+export type DrillMethod = "beginner" | "cfop2" | "cfop";
+
+export interface DrillDef {
+  id: string;
+  method: DrillMethod;
+  /** The stage to practice (a solver stage kind). */
+  stage: string;
+  /** For F2L: practice only the last pair (the other three done). */
+  lastPair?: boolean;
+}
+
+export const DRILLS: readonly DrillDef[] = [
+  { id: "drill.beginner.cross", method: "beginner", stage: "beginner.cross" },
+  { id: "drill.beginner.corners", method: "beginner", stage: "beginner.corners" },
+  { id: "drill.beginner.edges", method: "beginner", stage: "beginner.edges" },
+  { id: "drill.beginner.yellow-cross", method: "beginner", stage: "beginner.yellow-cross" },
+  { id: "drill.beginner.yellow-edges", method: "beginner", stage: "beginner.yellow-edges" },
+  { id: "drill.beginner.yellow-corners", method: "beginner", stage: "beginner.yellow-corners" },
+  { id: "drill.beginner.orient", method: "beginner", stage: "beginner.orient" },
+  { id: "drill.cfop.cross", method: "cfop", stage: "cross" },
+  { id: "drill.cfop.f2l", method: "cfop", stage: "f2l" },
+  { id: "drill.cfop.last-pair", method: "cfop", stage: "f2l", lastPair: true },
+  { id: "drill.cfop2.eo", method: "cfop2", stage: "eo" },
+  { id: "drill.cfop2.ocll", method: "cfop2", stage: "ocll" },
+  { id: "drill.cfop2.cp", method: "cfop2", stage: "cp" },
+  { id: "drill.cfop2.ep", method: "cfop2", stage: "ep" },
+  { id: "drill.cfop.oll", method: "cfop", stage: "oll" },
+  { id: "drill.cfop.pll", method: "cfop", stage: "pll" },
+];
+
+export function drillById(id: string): DrillDef | undefined {
+  return DRILLS.find((d) => d.id === id);
+}
+
+export interface Drill {
+  def: DrillDef;
+  /** The cube to practice on (as made from the scramble, in the user's frame). */
+  state: CubeState;
+  /** Moves that make it from a solved cube held white on top, green in front. */
+  setup: Move[];
+}
+
+/** White is on the solved cube's U face (the app's usual colors). */
+const WHITE = "U";
+
+export function methodStages(method: DrillMethod, state: CubeState): SolveStage[] {
+  return method === "beginner"
+    ? beginnerStages(state, WHITE)
+    : cfopStages(state, { twoLook: method === "cfop2", crossFace: WHITE });
+}
+
+/** Where the drill's stage starts in the method's stages, or -1. */
+function targetIndex(def: DrillDef, stages: readonly SolveStage[]): number {
+  if (!def.lastPair) return stages.findIndex((s) => s.kind === def.stage);
+  // The fourth pair: the last F2L stage, with the other three before it.
+  const pairs = stages.flatMap((s, i) => (s.kind === "f2l" ? [i] : []));
+  return pairs.length === 0 ? -1 : pairs[pairs.length - 1]!;
+}
+
+/**
+ * True if the cube is right for the drill: every earlier stage done (the method has no
+ * turns to make before the drill's stage) and the drill's stage not done.
+ */
+export function isDrillState(def: DrillDef, state: CubeState): boolean {
+  const stages = methodStages(def.method, state);
+  if (def.lastPair) {
+    const progress = progressOf(state, WHITE);
+    return progress.cross && progress.pairs === 3;
+  }
+  const at = stages.findIndex((s) => s.kind === def.stage);
+  if (at < 0 || moveCount(stages[at]!.moves) === 0) return false;
+  return stages.slice(0, at).every((s) => moveCount(s.moves) === 0);
+}
+
+/**
+ * A drill from a scramble (moves from solved), or null if this scramble doesn't give one
+ * (the stage happened to be done already): try another scramble.
+ */
+export function makeDrill(def: DrillDef, scramble: readonly Move[]): Drill | null {
+  const start = applyMoves(solvedState(), scramble);
+  const stages = methodStages(def.method, start);
+  const at = targetIndex(def, stages);
+  if (at < 0) return null;
+  const before = stages.slice(0, at).flatMap((s) => s.moves);
+  const state = applyMoves(start, before);
+  if (!isDrillState(def, state)) return null;
+  return { def, state, setup: setupMoves(state) };
+}
