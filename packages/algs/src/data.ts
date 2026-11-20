@@ -5,6 +5,7 @@
  * without its source; never edit one by hand without rerunning the tests.
  */
 import beginnerData from "../data/beginner.json";
+import cmllData from "../data/cmll.json";
 import f2lData from "../data/f2l.json";
 import ollData from "../data/oll.json";
 import patternData from "../data/patterns.json";
@@ -23,7 +24,7 @@ export interface AlgVariant {
 export interface CaseEntry {
   /** Like "oll.27", "pll.t", "f2l.1". */
   id: string;
-  set: "oll" | "pll" | "f2l";
+  set: "oll" | "pll" | "f2l" | "cmll";
   /** The usual name or number ("27", "T", "1"). */
   name: string;
   /** The source's group, like "OCLL" or "Adjacent Corner Swap". */
@@ -38,6 +39,19 @@ export interface CaseEntry {
 export const OLL: readonly CaseEntry[] = ollData as CaseEntry[];
 export const PLL: readonly CaseEntry[] = pllData as CaseEntry[];
 export const F2L: readonly CaseEntry[] = f2lData as CaseEntry[];
+
+/** A CMLL case (Roux step 3). The second source is J Perm's 2x2 CLL list: same corners. */
+export interface CmllEntry extends CaseEntry {
+  set: "cmll";
+  /** The same case in a second source, under its own name, with its algorithm. */
+  secondSource: { name: string; moves: string; source: string };
+}
+
+export const CMLL: readonly CmllEntry[] = cmllData as CmllEntry[];
+
+export function cmllById(id: string): CmllEntry | undefined {
+  return CMLL.find((e) => e.id === id);
+}
 
 export interface SimpleAlg {
   id: string;
@@ -57,11 +71,11 @@ export const TWO_LOOK = twoLookData as {
 export const BEGINNER: readonly SimpleAlg[] = (beginnerData as { algs: SimpleAlg[] }).algs;
 
 /** The default algorithm of a case. */
-export function defaultAlg(entry: CaseEntry): string {
+export function defaultAlg(entry: { algs: readonly AlgVariant[] }): string {
   return (entry.algs.find((a) => a.default) ?? entry.algs[0]!).moves;
 }
 
-const BY_ID = new Map<string, CaseEntry>([...OLL, ...PLL, ...F2L].map((e) => [e.id, e]));
+const BY_ID = new Map<string, CaseEntry>([...OLL, ...PLL, ...F2L, ...CMLL].map((e) => [e.id, e]));
 export function caseById(id: string): CaseEntry | undefined {
   return BY_ID.get(id);
 }

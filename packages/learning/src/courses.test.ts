@@ -11,8 +11,15 @@ const KNOWN_ALGS = new Set([
 ]);
 
 describe("courses", () => {
-  it("go Notation, Beginner, 2-Look CFOP, Full CFOP", () => {
-    expect(COURSES.map((c) => c.id)).toEqual(["notation", "beginner", "cfop2", "cfop"]);
+  it("go Notation, Beginner, 2-Look CFOP, Full CFOP, then Roux and ZZ", () => {
+    expect(COURSES.map((c) => c.id)).toEqual([
+      "notation",
+      "beginner",
+      "cfop2",
+      "cfop",
+      "roux",
+      "zz",
+    ]);
   });
 
   it("every lesson's algorithms, drill, and trainer exist", () => {

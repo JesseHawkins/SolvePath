@@ -1,7 +1,8 @@
 /**
  * A last-layer case seen from above (the way cubing websites draw them): the top face and
  * the top row of each side. Drawn from a real cube state, so it always shows what the
- * moves make. An OLL picture greys out everything but the top color.
+ * moves make. An OLL picture greys out everything but the top color; a CMLL picture greys
+ * out everything but the corners (the edges don't matter yet in Roux).
  */
 import { caseById, defaultAlg } from "@solvepath/algs";
 import { CUBE_BODY_COLOR, facelets, type CubeProfile, type CubeState } from "@solvepath/cube-core";
@@ -17,6 +18,8 @@ const BACK = [47, 46, 45];
 const FRONT = [18, 19, 20];
 const LEFT = [36, 37, 38];
 const RIGHT = [11, 10, 9];
+/** The corner stickers of the top layer, as drawn (the rest are edges and the center). */
+const CORNER_SPOTS = new Set([0, 2, 6, 8, 47, 45, 18, 20, 36, 38, 11, 9]);
 
 const S = 10; // a top square
 const T = 3.4; // a side strip's depth
@@ -43,6 +46,7 @@ export function CasePicture({
   state,
   label,
   topOnly = false,
+  cornersOnly = false,
   profile: profileProp,
   className = "",
 }: {
@@ -51,6 +55,8 @@ export function CasePicture({
   label: string;
   /** Show only which stickers are the top color (for OLL). */
   topOnly?: boolean;
+  /** Show only the corners (for CMLL). */
+  cornersOnly?: boolean;
   /** Colors to draw with (the cube in use, unless given). */
   profile?: CubeProfile;
   className?: string;
@@ -62,6 +68,7 @@ export function CasePicture({
   const fill = (pos: number) => {
     const face = colors[pos]!;
     if (topOnly && face !== top) return CUBE_DRAWING.ignored;
+    if (cornersOnly && !CORNER_SPOTS.has(pos)) return CUBE_DRAWING.ignored;
     return profile.displayColors[profile.scheme[face]];
   };
   return (
@@ -109,7 +116,7 @@ export function CaseImage({
   const profile = turnedOver(useActiveProfile());
   const entry = caseById(entryId);
   if (!entry) return null;
-  const state = pictureState(defaultAlg(entry));
+  const state = pictureState(defaultAlg(entry), entry.set);
   if (entry.set === "f2l") {
     return <CubeThumb state={state} label={label} profile={profile} className={className} />;
   }
@@ -117,6 +124,7 @@ export function CaseImage({
     <CasePicture
       state={state}
       topOnly={entry.set === "oll"}
+      cornersOnly={entry.set === "cmll"}
       profile={profile}
       label={label}
       className={className}

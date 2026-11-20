@@ -48,6 +48,9 @@ function alsoIn(lesson: Lesson, moves: string): Lesson[] {
   );
 }
 
+/** The courses that lead on, one to the next. */
+const PATH_COURSES: readonly string[] = ["notation", "beginner", "cfop2", "cfop"];
+
 export function LessonPage() {
   const { course, lesson: name } = useParams();
   const id = `${course}.${name}`;
@@ -79,7 +82,13 @@ function LessonView({ lesson }: { lesson: Lesson }) {
 
   const course = COURSES.find((c) => c.id === lesson.course)!;
   const at = course.lessons.indexOf(lesson);
-  const nextLesson = course.lessons[at + 1] ?? COURSES[COURSES.indexOf(course) + 1]?.lessons[0];
+  // The main path runs Notation to Full CFOP; Roux and ZZ are each a course of their own.
+  const nextCourse = PATH_COURSES.includes(course.id)
+    ? COURSES[COURSES.indexOf(course) + 1]
+    : undefined;
+  const nextLesson =
+    course.lessons[at + 1] ??
+    (nextCourse && PATH_COURSES.includes(nextCourse.id) ? nextCourse.lessons[0] : undefined);
 
   // One entry per set of moves (the Beginner corner moves have two uses).
   const algs: { moves: string; name: string | null; uses: string[] }[] = [];

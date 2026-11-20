@@ -35,7 +35,7 @@ async function playAll(page: Page) {
   await expect(page.getByTestId("solve-done")).toBeVisible();
 }
 
-for (const method of ["Beginner", "2-Look CFOP", "Full CFOP", "Shortest found"]) {
+for (const method of ["Beginner", "2-Look CFOP", "Full CFOP", "Roux", "ZZ", "Shortest found"]) {
   test(`solves a mixed-up cube with ${method} and follows along to solved`, async ({ page }) => {
     test.setTimeout(60_000);
     const { cube, errors } = await openSolve(page);
@@ -160,7 +160,7 @@ test("benchmark runs and shows times for every method", async ({ page }, testInf
   await page.getByRole("button", { name: "Run the test" }).click();
   const result = page.getByTestId("benchmark-result");
   await expect(result).toBeVisible({ timeout: 100_000 });
-  for (const name of ["Beginner", "2-Look CFOP", "Full CFOP"]) {
+  for (const name of ["Beginner", "2-Look CFOP", "Full CFOP", "Roux", "ZZ"]) {
     await expect(result.getByRole("rowheader", { name, exact: true })).toBeVisible();
   }
 });

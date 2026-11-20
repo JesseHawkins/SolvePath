@@ -505,6 +505,14 @@ export const en = {
       help: "The first speedcubing method. 16 algorithms for the last layer.",
     },
     cfop: { name: "Full CFOP", help: "What fast cubers use. 78 algorithms for the last layer." },
+    roux: {
+      name: "Roux",
+      help: "Build two blocks, then the corners, then the edges. Few moves, lots of M turns.",
+    },
+    zz: {
+      name: "ZZ",
+      help: "Fix every edge first, then build the sides with only R, U, and L turns.",
+    },
   },
   stages: {
     hold: {
@@ -547,6 +555,50 @@ export const en = {
       title: "Make the pattern",
       purpose: "These moves turn your solved cube into the pattern.",
     },
+    roux: {
+      fb: {
+        title: "First block",
+        purpose:
+          "Build a block 1 wide, 2 tall, and 3 deep on the left: the bottom-left edge and the two pieces on each side of it.",
+      },
+      sb: {
+        title: "Second block",
+        purpose:
+          "Build the same block on the right, using only R, r, U, and M, so the first block stays.",
+      },
+      cmll: {
+        title: "Top corners",
+        purpose: "Solve the four top corners in one algorithm. The blocks stay put.",
+      },
+      eo: {
+        title: "Turn the edges",
+        purpose:
+          "With just M and U, turn the six edges left so each one shows its top or bottom color on the top or bottom.",
+      },
+      ulur: {
+        title: "Left and right edges",
+        purpose: "Put the top-left and top-right edges in their spots, still with just M and U.",
+      },
+      lse: {
+        title: "Last four edges",
+        purpose: "Move the last four edges home with M and U. The cube is solved!",
+      },
+    },
+    zz: {
+      eoline: {
+        title: "EOLine",
+        purpose:
+          "Turn every edge the right way, and put the front and back bottom edges in. After this you never need F or B.",
+      },
+      left: {
+        title: "Left block",
+        purpose: "Build the left side's two layers using only L, U, and R.",
+      },
+      right: {
+        title: "Right block",
+        purpose: "Build the right side's two layers using only R and U.",
+      },
+    },
     beginner: {
       cross: {
         title: "{{first}} cross, edge {{number}}",
@@ -588,6 +640,7 @@ export const en = {
     pll: "{{name}} perm",
     f2l: "F2L case {{name}}",
     ocll: "{{name}}",
+    cmll: "CMLL {{name}}",
     eo: { line: "Line", l: "L shape", dot: "Dot" },
     cp: { adjacent: "Headlights", diagonal: "Diagonal" },
   },
@@ -705,7 +758,7 @@ export const en = {
   learn: {
     heading: "Learn",
     intro: "Learn to solve step by step, then practice any step on its own.",
-    path: "Start with Notation, then Beginner. After that, 2-Look CFOP and Full CFOP make you faster.",
+    path: "Start with Notation, then Beginner. After that, 2-Look CFOP and Full CFOP make you faster. Roux and ZZ are two other ways to get fast, once CFOP feels easy.",
     coursesTitle: "Courses",
     courses: {
       notation: { title: "Notation", about: "The letters for each turn, like R and U'." },
@@ -722,6 +775,15 @@ export const en = {
         title: "Full CFOP",
         about: "Faster pairs, and one algorithm for each last-layer case.",
       },
+      roux: {
+        title: "Roux",
+        about:
+          "Two blocks, then the top corners, then the edges with M turns. Fewer moves than CFOP.",
+      },
+      zz: {
+        title: "ZZ",
+        about: "Fix every edge first, then build the sides without ever turning F or B.",
+      },
     },
     lessonsDone: "{{done}} of {{count}} done",
     status: { new: "Not started", started: "Started", done: "Done" },
@@ -736,11 +798,12 @@ export const en = {
         pll: "PLL",
         oll: "OLL",
         f2l: "F2L pairs",
+        cmll: "CMLL (Roux)",
       },
       setCount: "{{count}} cases",
       mine: "My algorithms",
       mineAbout:
-        "Cases where you picked an algorithm. The app uses your pick when it solves with CFOP.",
+        "Cases where you picked an algorithm. The app uses your pick when it solves with CFOP or Roux.",
       mineNone: "You haven't picked any yet. Open a case and press Use this one.",
       named: "{{name}} ({{set}})",
       caseOf: "{{set}} case",
@@ -774,6 +837,7 @@ export const en = {
         epll: "2-Look: edges in place",
         pll: "Full PLL",
         oll: "Full OLL",
+        cmll: "CMLL (Roux)",
       },
       recognize: "Name it",
       recognizeAbout: "See a case, pick its name.",
@@ -868,7 +932,7 @@ export const en = {
         },
         "path.alt-methods": {
           title: "Other ways to solve",
-          reason: "Curious about other ways to solve? There's more than one!",
+          reason: "Curious about other ways to solve? Roux and ZZ each have a course.",
           why: "Shown after Beginner, once you've started 2-Look CFOP and done {{minSolves}} timed solves.",
         },
         "variety.plateau": {
@@ -921,6 +985,14 @@ export const en = {
         "cfop2.ep": "Edges in place",
         "cfop.oll": "OLL",
         "cfop.pll": "PLL",
+        "roux.fb": "Roux: first block",
+        "roux.sb": "Roux: second block",
+        "roux.cmll": "CMLL",
+        "roux.lse": "Last six edges",
+        "zz.eoline": "EOLine",
+        "zz.left": "ZZ: left block",
+        "zz.right": "ZZ: right block",
+        "zz.ll": "ZZ: last layer",
       },
       start: "Drill it",
       drill: "Drill: {{name}}",
@@ -1099,6 +1171,58 @@ export const en = {
           title: "Full OLL",
           goal: "One algorithm for each of the 57 ways to make the top yellow in one look.",
           p1: "Full OLL takes a while. Learn a few at a time with the trainer.",
+        },
+      },
+      roux: {
+        fb: {
+          title: "First block",
+          goal: "Build a block on the bottom left: 1 piece wide, 2 tall, and 3 deep.",
+          p1: "Roux starts with blocks instead of a cross. Hold white on the bottom. The block is the bottom-left edge and the corners on each side of it, plus the two middle edges above those corners.",
+          p2: "Build it by feel: often the bottom-left edge first, then a corner and edge pair at the front and another at the back. There are no algorithms to learn here.",
+          p3: "The example uses the fewest moves we can find, so it can look clever. Watch it a few times, then try the drill.",
+        },
+        sb: {
+          title: "Second block",
+          goal: "Build the same block on the right, without breaking the first one.",
+          p1: "Use only R, r, U, and M turns. None of them touch the left side, so the first block stays put.",
+          p2: "Build it like the first one: the bottom-right edge, then a pair at the front and a pair at the back.",
+          p3: "M turns move the middle centers too. That's fine: they get fixed at the very end.",
+        },
+        cmll: {
+          title: "Top corners (CMLL)",
+          goal: "Solve the four top corners with one algorithm, while both blocks stay.",
+          p1: "The top edges don't matter yet, so these algorithms can be short. Some use r and M turns.",
+          p2: "There are 42 cases, in groups named after the shape the top color makes, like Sune, Pi, and H. Learn to spot the shape first, then the case.",
+          p3: "The trainer shows you each case until you know it at a glance.",
+        },
+        lse: {
+          title: "Last six edges",
+          goal: "Finish the cube with only M and U turns, in three parts.",
+          p1: "First, turn the edges so each one shows its top or bottom color on the top or bottom.",
+          p2: "Next, put the top-left and top-right edges in their spots.",
+          p3: "Last, move the four edges in the middle slice home. Fast Roux solvers do all of this by feel, without algorithms.",
+        },
+      },
+      zz: {
+        eoline: {
+          title: "EOLine",
+          goal: "Turn every edge the right way, and put the front and back bottom edges in.",
+          p1: "An edge is turned the right way if R, L, U, and D turns alone can put it home. Once all 12 are right, you never need F or B again.",
+          p2: "At the same time, put the white edges at the front and back of the bottom. They make a line.",
+          p3: "EOLine is the hardest part of ZZ to learn. Watch the examples, then use the drill.",
+        },
+        blocks: {
+          title: "Left and right blocks",
+          goal: "Build the first two layers, one side at a time, using only L, U, and R.",
+          p1: "The left block comes first: the bottom-left edge and a pair at each side of it, with L, U, and R turns.",
+          p2: "Then the right block with only R and U. These turns are fast, and they never flip an edge, so the top edges stay right.",
+          p3: "When both blocks are done, the first two layers are finished.",
+        },
+        ll: {
+          title: "Last layer",
+          goal: "The top already has a yellow cross. Make the whole top yellow, then finish with PLL.",
+          p1: "Every edge was turned right in EOLine, so only 7 cases are left for the top color: the same ones as 2-Look CFOP.",
+          p2: "Then finish with PLL, the same as in Full CFOP.",
         },
       },
     },
@@ -1335,6 +1459,8 @@ export const en = {
     crossTable: "Cross table",
     beginnerTable: "Beginner tables",
     shortestTable: "Shortest search tables",
+    rouxTable: "Roux tables",
+    zzTable: "ZZ tables",
     methods: "Solving {{count}} cubes",
     method: "Method",
     average: "Average",

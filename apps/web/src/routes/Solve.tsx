@@ -19,7 +19,7 @@ import { CubeTools, CubeView } from "../cube3d/CubeView";
 import { createCubeStore } from "../cube3d/store";
 import { STICKY_ACTIONS, STICKY_STAGE } from "../components/phoneLayout";
 import { GuideLink } from "../guide/GuideLink";
-import { isPracticeId, practiceName } from "../learn/names";
+import { isPracticeId, practiceMethod, practiceName } from "../learn/names";
 import { DrillTimer } from "../learn/DrillTimer";
 import { useLearnPrefs } from "../learn/prefs";
 import { useCubeSettings } from "../settings/cubeSettings";
@@ -247,9 +247,10 @@ export function Solve() {
     try {
       const start = store.getState().state;
       const startMoves = parseAlg(useSavedCube.getState().moves);
-      const cfop = method === "cfop" || method === "cfop2";
+      const use = (practice && practiceMethod(practice.id)) ?? method;
+      const cfop = use === "cfop" || use === "cfop2";
       const plan = await solver().solve(start, {
-        method,
+        method: use,
         goal,
         startFace: cfop && cross === "any" ? "any" : whiteFace(),
         timeMs: 500,

@@ -58,6 +58,8 @@ const PAGES = [
   "learn/drills",
   "learn/algs",
   "learn/algs/oll.27",
+  "learn/algs/cmll.h-columns",
+  "learn/roux/cmll",
   "learn/trainers",
   "guide/learn",
 ];

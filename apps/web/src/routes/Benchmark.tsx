@@ -75,6 +75,18 @@ export function Benchmark() {
                   </th>
                   <td className={cell}>{ms(result.warmUp.shortestMs)}</td>
                 </tr>
+                <tr>
+                  <th scope="row" className={cell}>
+                    {t("benchmark.rouxTable")}
+                  </th>
+                  <td className={cell}>{ms(result.warmUp.rouxMs)}</td>
+                </tr>
+                <tr>
+                  <th scope="row" className={cell}>
+                    {t("benchmark.zzTable")}
+                  </th>
+                  <td className={cell}>{ms(result.warmUp.zzMs)}</td>
+                </tr>
               </tbody>
             </table>
           </div>

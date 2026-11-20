@@ -1,5 +1,8 @@
-/** The case sets the trainers practice (spec 5.7): 2-look OCLL and EPLL, full PLL, full OLL. */
-import { OLL, PLL, TWO_LOOK } from "@solvepath/algs";
+/**
+ * The case sets the trainers practice (spec 5.7): 2-look OCLL and EPLL, full PLL, full OLL,
+ * and Roux's CMLL.
+ */
+import { CMLL, OLL, PLL, TWO_LOOK } from "@solvepath/algs";
 import type { TrainerSetId } from "./courses";
 import { pick, shuffle } from "./random";
 
@@ -8,6 +11,7 @@ export const TRAINER_SETS: Record<TrainerSetId, readonly string[]> = {
   epll: TWO_LOOK.edgePermutation.map((c) => c.pll),
   pll: PLL.map((c) => c.id),
   oll: OLL.map((c) => c.id),
+  cmll: CMLL.map((c) => c.id),
 };
 
 export const TRAINER_SET_IDS = Object.keys(TRAINER_SETS) as TrainerSetId[];
@@ -18,6 +22,7 @@ export const TARGET_MS: Record<TrainerSetId, number> = {
   epll: 8000,
   pll: 10_000,
   oll: 10_000,
+  cmll: 10_000,
 };
 
 /** Four names to pick from for the recognition trainer: the answer and three others. */

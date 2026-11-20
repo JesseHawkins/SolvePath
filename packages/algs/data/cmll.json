@@ -1,0 +1,1430 @@
+[
+  {
+    "id": "cmll.o-adjacent",
+    "set": "cmll",
+    "name": "O Adjacent",
+    "group": "Solved",
+    "setup": "R U R2 F' R U R U' R' F R U' R'",
+    "picture": {
+      "us": "ylylllyly",
+      "ub": "globlbblb",
+      "uf": "rlgglgglg",
+      "ul": "blbrrrrrr",
+      "ur": "olroooooo"
+    },
+    "algs": [
+      {
+        "moves": "R U R' F' R U R' U' R' F R2 U' R'",
+        "source": "https://speedcubedb.com/a/3x3/CMLL",
+        "default": true
+      },
+      {
+        "moves": "R U R' U' R' F R2 U' R' U' R U R' F'",
+        "source": "https://speedcubedb.com/a/3x3/CMLL"
+      },
+      {
+        "moves": "r U R' F' R U R' U' R' F R2 U' r'",
+        "source": "https://speedcubedb.com/a/3x3/CMLL"
+      }
+    ],
+    "secondSource": {
+      "name": "Adjacent",
+      "moves": "R U R' U' R' F R2 U' R' U' R U R' F'",
+      "source": "https://jperm.net/algs/2x2/cll"
+    }
+  },
+  {
+    "id": "cmll.o-diagonal",
+    "set": "cmll",
+    "name": "O Diagonal",
+    "group": "Solved",
+    "setup": "F R' F' R U R U' R' F R U' R' U R U R' F'",
+    "picture": {
+      "us": "ylylllyly",
+      "ub": "blgblbblb",
+      "uf": "glbglgglg",
+      "ul": "olrrrrrrr",
+      "ur": "rlooooooo"
+    },
+    "algs": [
+      {
+        "moves": "F R U' R' U' R U R' F' R U R' U' R' F R F'",
+        "source": "https://speedcubedb.com/a/3x3/CMLL",
+        "default": true
+      },
+      {
+        "moves": "R U' R2 F R F' R U' B U2 B' R'",
+        "source": "https://speedcubedb.com/a/3x3/CMLL"
+      },
+      {
+        "moves": "F R' F R2 U' R' U' R U R' F' R U R' U' F'",
+        "source": "https://speedcubedb.com/a/3x3/CMLL"
+      }
+    ],
+    "secondSource": {
+      "name": "Diagonal",
+      "moves": "F R U' R' U' R U R' F' R U R' U' R' F R F'",
+      "source": "https://jperm.net/algs/2x2/cll"
+    }
+  },
+  {
+    "id": "cmll.h-columns",
+    "set": "cmll",
+    "name": "H Columns",
+    "group": "H",
+    "setup": "R U R' U R U' R' U R U2 R'",
+    "picture": {
+      "us": "rlolllrlo",
+      "ub": "ylyblbblb",
+      "uf": "ylyglgglg",
+      "ul": "blgrrrrrr",
+      "ur": "glboooooo"
+    },
+    "algs": [
+      {
+        "moves": "U R U R' U R U' R' U R U2 R'",
+        "source": "https://speedcubedb.com/a/3x3/CMLL",
+        "default": true
+      },
+      {
+        "moves": "R U2 R' U' R U R' U' R U' R'",
+        "source": "https://speedcubedb.com/a/3x3/CMLL"
+      },
+      {
+        "moves": "r U' r' U' r U r' U r U r'",
+        "source": "https://speedcubedb.com/a/3x3/CMLL"
+      }
+    ],
+    "secondSource": {
+      "name": "H1",
+      "moves": "R2 U2 R' U2 R2",
+      "source": "https://jperm.net/algs/2x2/cll"
+    }
+  },
+  {
+    "id": "cmll.h-rows",
+    "set": "cmll",
+    "name": "H Rows",
+    "group": "H",
+    "setup": "F U R U' R' U R U' R' U R U' R' F'",
+    "picture": {
+      "us": "blblllglg",
+      "ub": "ylyblbblb",
+      "uf": "ylyglgglg",
+      "ul": "olorrrrrr",
+      "ur": "rlroooooo"
+    },
+    "algs": [
+      {
+        "moves": "F R U R' U' R U R' U' R U R' U' F'",
+        "source": "https://speedcubedb.com/a/3x3/CMLL",
+        "default": true
+      },
+      {
+        "moves": "F U R U' R' U R U' R' U R U' R' F'",
+        "source": "https://speedcubedb.com/a/3x3/CMLL"
+      },
+      {
+        "moves": "F U' R2 D R' U2 R D' R2 U F'",
+        "source": "https://speedcubedb.com/a/3x3/CMLL"
+      }
+    ],
+    "secondSource": {
+      "name": "H4",
+      "moves": "x' U2 R U2 R2 F2 R U2 x",
+      "source": "https://jperm.net/algs/2x2/cll"
+    }
+  },
+  {
+    "id": "cmll.h-column",
+    "set": "cmll",
+    "name": "H Column",
+    "group": "H",
+    "setup": "F U R U' R' U R U2 R' U' R U R' F' U'",
+    "picture": {
+      "us": "olblllrlb",
+      "ub": "ylyblbblb",
+      "uf": "ylyglgglg",
+      "ul": "glgrrrrrr",
+      "ur": "olroooooo"
+    },
+    "algs": [
+      {
+        "moves": "R' F2 D R2 U R2 D' F2 R",
+        "source": "https://speedcubedb.com/a/3x3/CMLL",
+        "default": true
+      },
+      {
+        "moves": "U R U2 R2 F R F' U2 R' F R F'",
+        "source": "https://speedcubedb.com/a/3x3/CMLL"
+      },
+      {
+        "moves": "U' F R U R' U' R U' R' U R U R' F'",
+        "source": "https://speedcubedb.com/a/3x3/CMLL"
+      }
+    ],
+    "secondSource": {
+      "name": "H2",
+      "moves": "F R2 U' R2 U' R2 U R2 F'",
+      "source": "https://jperm.net/algs/2x2/cll"
+    }
+  },
+  {
+    "id": "cmll.h-row",
+    "set": "cmll",
+    "name": "H Row",
+    "group": "H",
+    "setup": "r' F R F' r U' R' U' R U' R' U",
+    "picture": {
+      "us": "glblllolo",
+      "ub": "ylyblbblb",
+      "uf": "ylyglgglg",
+      "ul": "rlbrrrrrr",
+      "ur": "glroooooo"
+    },
+    "algs": [
+      {
+        "moves": "U2 r U' r2 D' r U' r' D r2 U r'",
+        "source": "https://speedcubedb.com/a/3x3/CMLL",
+        "default": true
+      },
+      {
+        "moves": "U' R U R' U R U r' F R' F' r",
+        "source": "https://speedcubedb.com/a/3x3/CMLL"
+      },
+      {
+        "moves": "U' R U R' U R U L' U R' U' L",
+        "source": "https://speedcubedb.com/a/3x3/CMLL"
+      }
+    ],
+    "secondSource": {
+      "name": "H3",
+      "moves": "R U R' U R U L' U R' U' L",
+      "source": "https://jperm.net/algs/2x2/cll"
+    }
+  },
+  {
+    "id": "cmll.pi-right-bar",
+    "set": "cmll",
+    "name": "Pi Right Bar",
+    "group": "Pi",
+    "setup": "F U R U' R' U R U' R' F'",
+    "picture": {
+      "us": "blolllglo",
+      "ub": "ylrblbblb",
+      "uf": "rlyglgglg",
+      "ul": "ylyrrrrrr",
+      "ur": "glboooooo"
+    },
+    "algs": [
+      {
+        "moves": "F R U R' U' R U R' U' F'",
+        "source": "https://speedcubedb.com/a/3x3/CMLL",
+        "default": true
+      },
+      {
+        "moves": "r' U r2 U' r2 U' r2 U r'",
+        "source": "https://speedcubedb.com/a/3x3/CMLL"
+      },
+      {
+        "moves": "U2 F U R U' R' U R U' R' F'",
+        "source": "https://speedcubedb.com/a/3x3/CMLL"
+      }
+    ],
+    "secondSource": {
+      "name": "P1",
+      "moves": "R U' R2 U R2 U R2 U' R",
+      "source": "https://jperm.net/algs/2x2/cll"
+    }
+  },
+  {
+    "id": "cmll.pi-down-slash",
+    "set": "cmll",
+    "name": "Pi Down Slash",
+    "group": "Pi",
+    "setup": "R U2 R' U' R U R' U2 R' F R F' U'",
+    "picture": {
+      "us": "rlglllblr",
+      "ub": "ylgblbblb",
+      "uf": "olyglgglg",
+      "ul": "ylyrrrrrr",
+      "ur": "blooooooo"
+    },
+    "algs": [
+      {
+        "moves": "U F R' F' R U2 R U' R' U R U2 R'",
+        "source": "https://speedcubedb.com/a/3x3/CMLL",
+        "default": true
+      },
+      {
+        "moves": "U F U R U' R2 F' R U2 R U2 R'",
+        "source": "https://speedcubedb.com/a/3x3/CMLL"
+      },
+      {
+        "moves": "U M F R' F' r U2 R U' R' U R U2 R'",
+        "source": "https://speedcubedb.com/a/3x3/CMLL"
+      }
+    ],
+    "secondSource": {
+      "name": "P2",
+      "moves": "R' F2 R F' U2 R U' R' U' F",
+      "source": "https://jperm.net/algs/2x2/cll"
+    }
+  },
+  {
+    "id": "cmll.pi-x",
+    "set": "cmll",
+    "name": "Pi X",
+    "group": "Pi",
+    "setup": "F U R U' R' U F' U' R' F' R U",
+    "picture": {
+      "us": "rlolllolr",
+      "ub": "ylgblbblb",
+      "uf": "glyglgglg",
+      "ul": "ylyrrrrrr",
+      "ur": "blboooooo"
+    },
+    "algs": [
+      {
+        "moves": "R' F2 D R2 U' R2 D' F2 R",
+        "source": "https://speedcubedb.com/a/3x3/CMLL",
+        "default": true
+      },
+      {
+        "moves": "U' R' F R U F U' R U R' U' F'",
+        "source": "https://speedcubedb.com/a/3x3/CMLL"
+      },
+      {
+        "moves": "r' F2 D R2 U' R2 D' F2 r",
+        "source": "https://speedcubedb.com/a/3x3/CMLL"
+      }
+    ],
+    "secondSource": {
+      "name": "P3",
+      "moves": "F R2 U' R2 U R2 U R2 F'",
+      "source": "https://jperm.net/algs/2x2/cll"
+    }
+  },
+  {
+    "id": "cmll.pi-up-slash",
+    "set": "cmll",
+    "name": "Pi Up Slash",
+    "group": "Pi",
+    "setup": "F R' F' R U2 R U' R' U R U2 R'",
+    "picture": {
+      "us": "rlblllblo",
+      "ub": "ylgblbblb",
+      "uf": "olyglgglg",
+      "ul": "ylyrrrrrr",
+      "ur": "glroooooo"
+    },
+    "algs": [
+      {
+        "moves": "R U2 R' U' R U R' U2 R' F R F'",
+        "source": "https://speedcubedb.com/a/3x3/CMLL",
+        "default": true
+      },
+      {
+        "moves": "R U2 R' U2 R' F R2 U R' U' F'",
+        "source": "https://speedcubedb.com/a/3x3/CMLL"
+      },
+      {
+        "moves": "R U2 R' U' R U R' U2 r' F R F' M'",
+        "source": "https://speedcubedb.com/a/3x3/CMLL"
+      }
+    ],
+    "secondSource": {
+      "name": "P4",
+      "moves": "R U2 R' U' R U R' U2 R' F R F'",
+      "source": "https://jperm.net/algs/2x2/cll"
+    }
+  },
+  {
+    "id": "cmll.pi-columns",
+    "set": "cmll",
+    "name": "Pi Columns",
+    "group": "Pi",
+    "setup": "r U' r2 D' r U' r' D r2 U r' U",
+    "picture": {
+      "us": "blglllblg",
+      "ub": "ylrblbblb",
+      "uf": "olyglgglg",
+      "ul": "ylyrrrrrr",
+      "ur": "rlooooooo"
+    },
+    "algs": [
+      {
+        "moves": "U' r U' r2 D' r U r' D r2 U r'",
+        "source": "https://speedcubedb.com/a/3x3/CMLL",
+        "default": true
+      },
+      {
+        "moves": "U2 R' F R F' r U' r' U' R U' R'",
+        "source": "https://speedcubedb.com/a/3x3/CMLL"
+      },
+      {
+        "moves": "U2 R' F R F' r U' R' U' R U' r'",
+        "source": "https://speedcubedb.com/a/3x3/CMLL"
+      }
+    ],
+    "secondSource": {
+      "name": "P5",
+      "moves": "R U' R' F R' F R U R' F R",
+      "source": "https://jperm.net/algs/2x2/cll"
+    }
+  },
+  {
+    "id": "cmll.pi-left-bar",
+    "set": "cmll",
+    "name": "Pi Left Bar",
+    "group": "Pi",
+    "setup": "R' U2 R U R' F R' F' R U R U",
+    "picture": {
+      "us": "blrlllblo",
+      "ub": "ylrblbblb",
+      "uf": "olyglgglg",
+      "ul": "ylyrrrrrr",
+      "ur": "glgoooooo"
+    },
+    "algs": [
+      {
+        "moves": "U' R' U' R' F R F' R U' R' U2 R",
+        "source": "https://speedcubedb.com/a/3x3/CMLL",
+        "default": true
+      },
+      {
+        "moves": "R' F' U' F U' R U R' U R",
+        "source": "https://speedcubedb.com/a/3x3/CMLL"
+      },
+      {
+        "moves": "U2 R U R' U R U' B U' B' R'",
+        "source": "https://speedcubedb.com/a/3x3/CMLL"
+      }
+    ],
+    "secondSource": {
+      "name": "P6",
+      "moves": "R' U' R' F R F' R U' R' U2 R",
+      "source": "https://jperm.net/algs/2x2/cll"
+    }
+  },
+  {
+    "id": "cmll.u-up-slash",
+    "set": "cmll",
+    "name": "U Up Slash",
+    "group": "U",
+    "setup": "R U2 R D R' U2 R D' R2 U2",
+    "picture": {
+      "us": "glolllyly",
+      "ub": "ylyblbblb",
+      "uf": "olbglgglg",
+      "ul": "rlgrrrrrr",
+      "ur": "rlboooooo"
+    },
+    "algs": [
+      {
+        "moves": "U2 R2 D R' U2 R D' R' U2 R'",
+        "source": "https://speedcubedb.com/a/3x3/CMLL",
+        "default": true
+      },
+      {
+        "moves": "U2 R r D r' U2 r D' r' U2 R'",
+        "source": "https://speedcubedb.com/a/3x3/CMLL"
+      },
+      {
+        "moves": "F R' F' U2 R U R U' R' U R' U R",
+        "source": "https://speedcubedb.com/a/3x3/CMLL"
+      }
+    ],
+    "secondSource": {
+      "name": "U3",
+      "moves": "R' U R' F R F' R U2 R' U R",
+      "source": "https://jperm.net/algs/2x2/cll"
+    }
+  },
+  {
+    "id": "cmll.u-down-slash",
+    "set": "cmll",
+    "name": "U Down Slash",
+    "group": "U",
+    "setup": "R' U2 R' D' R U2 R' D R2",
+    "picture": {
+      "us": "olblllyly",
+      "ub": "ylyblbblb",
+      "uf": "gloglgglg",
+      "ul": "glrrrrrrr",
+      "ur": "blroooooo"
+    },
+    "algs": [
+      {
+        "moves": "R2 D' R U2 R' D R U2 R",
+        "source": "https://speedcubedb.com/a/3x3/CMLL",
+        "default": true
+      },
+      {
+        "moves": "R' F R U R' F R U F U2 F'",
+        "source": "https://speedcubedb.com/a/3x3/CMLL"
+      },
+      {
+        "moves": "U2 L2 D' L U2 L' D L U2 L",
+        "source": "https://speedcubedb.com/a/3x3/CMLL"
+      }
+    ],
+    "secondSource": {
+      "name": "U5",
+      "moves": "R U' R' R' F R F' R U R' U' R U R'",
+      "source": "https://jperm.net/algs/2x2/cll"
+    }
+  },
+  {
+    "id": "cmll.u-bottom-row",
+    "set": "cmll",
+    "name": "U Bottom Row",
+    "group": "U",
+    "setup": "R' F' R U R2 F2 U' F' U F' R2",
+    "picture": {
+      "us": "rlolllyly",
+      "ub": "ylyblbblb",
+      "uf": "glgglgglg",
+      "ul": "blrrrrrrr",
+      "ur": "olboooooo"
+    },
+    "algs": [
+      {
+        "moves": "R' U' R U' R' U2 R2 U R' U R U2 R'",
+        "source": "https://speedcubedb.com/a/3x3/CMLL",
+        "default": true
+      },
+      {
+        "moves": "U' R2 F2 r U r' F R2 U2 r' U' r",
+        "source": "https://speedcubedb.com/a/3x3/CMLL"
+      },
+      {
+        "moves": "R2 F U' F U F2 R2 U' R' F R",
+        "source": "https://speedcubedb.com/a/3x3/CMLL"
+      }
+    ],
+    "secondSource": {
+      "name": "U1",
+      "moves": "R2 F2 R U R' F R2 U2 R' U' R",
+      "source": "https://jperm.net/algs/2x2/cll"
+    }
+  },
+  {
+    "id": "cmll.u-rows",
+    "set": "cmll",
+    "name": "U Rows",
+    "group": "U",
+    "setup": "F U R2 D R' U' R D' R2 F' U",
+    "picture": {
+      "us": "blblllyly",
+      "ub": "ylyblbblb",
+      "uf": "glgglgglg",
+      "ul": "olrrrrrrr",
+      "ur": "olroooooo"
+    },
+    "algs": [
+      {
+        "moves": "U' F R2 D R' U R D' R2 U' F'",
+        "source": "https://speedcubedb.com/a/3x3/CMLL",
+        "default": true
+      },
+      {
+        "moves": "F U R2 D R' U' R D' R2 F'",
+        "source": "https://speedcubedb.com/a/3x3/CMLL"
+      },
+      {
+        "moves": "U' R' U' R F R2 D' R U R' D R2 U' F'",
+        "source": "https://speedcubedb.com/a/3x3/CMLL"
+      }
+    ],
+    "secondSource": {
+      "name": "U2",
+      "moves": "R U2 R U' R' F R' F2 U' F",
+      "source": "https://jperm.net/algs/2x2/cll"
+    }
+  },
+  {
+    "id": "cmll.u-x",
+    "set": "cmll",
+    "name": "U X",
+    "group": "U",
+    "setup": "r' D' r U r' D r U' r U r' U2",
+    "picture": {
+      "us": "rlolllyly",
+      "ub": "ylyblbblb",
+      "uf": "olrglgglg",
+      "ul": "blgrrrrrr",
+      "ur": "glboooooo"
+    },
+    "algs": [
+      {
+        "moves": "U2 r U' r' U r' D' r U' r' D r",
+        "source": "https://speedcubedb.com/a/3x3/CMLL",
+        "default": true
+      },
+      {
+        "moves": "F R U' R' U R U R' U R U' R' F'",
+        "source": "https://speedcubedb.com/a/3x3/CMLL"
+      },
+      {
+        "moves": "r' U r' D' r U r' D r U' r",
+        "source": "https://speedcubedb.com/a/3x3/CMLL"
+      }
+    ],
+    "secondSource": {
+      "name": "U4",
+      "moves": "F R' F' R U' R U' R' U2 R U' R'",
+      "source": "https://jperm.net/algs/2x2/cll"
+    }
+  },
+  {
+    "id": "cmll.u-upper-row",
+    "set": "cmll",
+    "name": "U Upper Row",
+    "group": "U",
+    "setup": "F U R U' R' F' U",
+    "picture": {
+      "us": "ololllyly",
+      "ub": "ylyblbblb",
+      "uf": "glbglgglg",
+      "ul": "glrrrrrrr",
+      "ur": "rlboooooo"
+    },
+    "algs": [
+      {
+        "moves": "U' F R U R' U' F'",
+        "source": "https://speedcubedb.com/a/3x3/CMLL",
+        "default": true
+      },
+      {
+        "moves": "U F U R U' R' F'",
+        "source": "https://speedcubedb.com/a/3x3/CMLL"
+      },
+      {
+        "moves": "U' F U' R' U R U F' R' U2 R",
+        "source": "https://speedcubedb.com/a/3x3/CMLL"
+      }
+    ],
+    "secondSource": {
+      "name": "U6",
+      "moves": "F R U R' U' F'",
+      "source": "https://jperm.net/algs/2x2/cll"
+    }
+  },
+  {
+    "id": "cmll.t-left-bar",
+    "set": "cmll",
+    "name": "T Left Bar",
+    "group": "T",
+    "setup": "F R' F' r U R U' r' U",
+    "picture": {
+      "us": "olglllyly",
+      "ub": "rlbblbblb",
+      "uf": "olbglgglg",
+      "ul": "ylgrrrrrr",
+      "ur": "rlyoooooo"
+    },
+    "algs": [
+      {
+        "moves": "U' R U R' U' R' F R F'",
+        "source": "https://speedcubedb.com/a/3x3/CMLL",
+        "default": true
+      },
+      {
+        "moves": "U' r U R' U' r' F R F'",
+        "source": "https://speedcubedb.com/a/3x3/CMLL"
+      },
+      {
+        "moves": "U L U L' U' L' f U f'",
+        "source": "https://speedcubedb.com/a/3x3/CMLL"
+      }
+    ],
+    "secondSource": {
+      "name": "T5",
+      "moves": "R U R' U' R' F R F'",
+      "source": "https://jperm.net/algs/2x2/cll"
+    }
+  },
+  {
+    "id": "cmll.t-right-bar",
+    "set": "cmll",
+    "name": "T Right Bar",
+    "group": "T",
+    "setup": "F' L F l' U' L' U l U'",
+    "picture": {
+      "us": "glrlllyly",
+      "ub": "bloblbblb",
+      "uf": "blrglgglg",
+      "ul": "ylorrrrrr",
+      "ur": "glyoooooo"
+    },
+    "algs": [
+      {
+        "moves": "U L' U' L U L F' L' F",
+        "source": "https://speedcubedb.com/a/3x3/CMLL",
+        "default": true
+      },
+      {
+        "moves": "U r' F' r U r U' r' F",
+        "source": "https://speedcubedb.com/a/3x3/CMLL"
+      },
+      {
+        "moves": "U' F R U' R' U R U R' F'",
+        "source": "https://speedcubedb.com/a/3x3/CMLL"
+      }
+    ],
+    "secondSource": {
+      "name": "T3",
+      "moves": "y L' U' L U L F' L' F",
+      "source": "https://jperm.net/algs/2x2/cll"
+    }
+  },
+  {
+    "id": "cmll.t-rows",
+    "set": "cmll",
+    "name": "T Rows",
+    "group": "T",
+    "setup": "F2 R U' R' U R U R2 F' R F'",
+    "picture": {
+      "us": "rlrlllyly",
+      "ub": "blgblbblb",
+      "uf": "ologlgglg",
+      "ul": "ylgrrrrrr",
+      "ur": "blyoooooo"
+    },
+    "algs": [
+      {
+        "moves": "R U2 R' U' R U' R2 U2 R U R' U R",
+        "source": "https://speedcubedb.com/a/3x3/CMLL",
+        "default": true
+      },
+      {
+        "moves": "F R' F R2 U' R' U' R U R' F2",
+        "source": "https://speedcubedb.com/a/3x3/CMLL"
+      },
+      {
+        "moves": "r' U r U2 R2 F' r U' r' F2 R2",
+        "source": "https://speedcubedb.com/a/3x3/CMLL"
+      }
+    ],
+    "secondSource": {
+      "name": "T1",
+      "moves": "R' U R U2 R2 F' R U' R' F2 R2",
+      "source": "https://jperm.net/algs/2x2/cll"
+    }
+  },
+  {
+    "id": "cmll.t-bottom-row",
+    "set": "cmll",
+    "name": "T Bottom Row",
+    "group": "T",
+    "setup": "R' F R' F' R2 U2 r' U' r",
+    "picture": {
+      "us": "rlolllyly",
+      "ub": "glgblbblb",
+      "uf": "blbglgglg",
+      "ul": "ylorrrrrr",
+      "ur": "rlyoooooo"
+    },
+    "algs": [
+      {
+        "moves": "r' U r U2 R2 F R F' R",
+        "source": "https://speedcubedb.com/a/3x3/CMLL",
+        "default": true
+      },
+      {
+        "moves": "R U R2 F R F' U r U r'",
+        "source": "https://speedcubedb.com/a/3x3/CMLL"
+      },
+      {
+        "moves": "U2 r U' r' U' F R' F' R2 U' R'",
+        "source": "https://speedcubedb.com/a/3x3/CMLL"
+      }
+    ],
+    "secondSource": {
+      "name": "T2",
+      "moves": "R' U R U2 R' R' F R F' R",
+      "source": "https://jperm.net/algs/2x2/cll"
+    }
+  },
+  {
+    "id": "cmll.t-top-row",
+    "set": "cmll",
+    "name": "T Top Row",
+    "group": "T",
+    "setup": "r U' r' U r' D' r U' r' D r",
+    "picture": {
+      "us": "glglllyly",
+      "ub": "rloblbblb",
+      "uf": "rloglgglg",
+      "ul": "ylbrrrrrr",
+      "ur": "blyoooooo"
+    },
+    "algs": [
+      {
+        "moves": "r' D' r U r' D r U' r U r'",
+        "source": "https://speedcubedb.com/a/3x3/CMLL",
+        "default": true
+      },
+      {
+        "moves": "U R' D R U' R U R' U R' D' R",
+        "source": "https://speedcubedb.com/a/3x3/CMLL"
+      },
+      {
+        "moves": "U2 F R U R' U' R U' R' U' R U R' F'",
+        "source": "https://speedcubedb.com/a/3x3/CMLL"
+      }
+    ],
+    "secondSource": {
+      "name": "T4",
+      "moves": "F R U R' U' R U' R' U' R U R' F'",
+      "source": "https://jperm.net/algs/2x2/cll"
+    }
+  },
+  {
+    "id": "cmll.t-columns",
+    "set": "cmll",
+    "name": "T Columns",
+    "group": "T",
+    "setup": "R' U R2 D r' U2 r D' R2 U' R",
+    "picture": {
+      "us": "olrlllyly",
+      "ub": "blbblbblb",
+      "uf": "olrglgglg",
+      "ul": "ylgrrrrrr",
+      "ur": "glyoooooo"
+    },
+    "algs": [
+      {
+        "moves": "U2 r U' r2 D' r U2 r' D r2 U r'",
+        "source": "https://speedcubedb.com/a/3x3/CMLL",
+        "default": true
+      },
+      {
+        "moves": "U2 r2 D' r U r' D r2 U' r' U' r",
+        "source": "https://speedcubedb.com/a/3x3/CMLL"
+      },
+      {
+        "moves": "R' U R2 D r' U2 r D' R2 U' R",
+        "source": "https://speedcubedb.com/a/3x3/CMLL"
+      }
+    ],
+    "secondSource": {
+      "name": "T6",
+      "moves": "F U' R U2 R' U' F2 R U R'",
+      "source": "https://jperm.net/algs/2x2/cll"
+    }
+  },
+  {
+    "id": "cmll.sune-left-bar",
+    "set": "cmll",
+    "name": "Sune Left Bar",
+    "group": "Sune",
+    "setup": "R U2 R' U' R U' R' U'",
+    "picture": {
+      "us": "glrllloly",
+      "ub": "blyblbblb",
+      "uf": "gloglgglg",
+      "ul": "rlyrrrrrr",
+      "ur": "blyoooooo"
+    },
+    "algs": [
+      {
+        "moves": "U R U R' U R U2 R'",
+        "source": "https://speedcubedb.com/a/3x3/CMLL",
+        "default": true
+      },
+      {
+        "moves": "R' U2 R U R' U R",
+        "source": "https://speedcubedb.com/a/3x3/CMLL"
+      },
+      {
+        "moves": "U r U R' U R U2 r'",
+        "source": "https://speedcubedb.com/a/3x3/CMLL"
+      }
+    ],
+    "secondSource": {
+      "name": "S1",
+      "moves": "R U R' U R U2 R'",
+      "source": "https://jperm.net/algs/2x2/cll"
+    }
+  },
+  {
+    "id": "cmll.sune-x",
+    "set": "cmll",
+    "name": "Sune X",
+    "group": "Sune",
+    "setup": "F' L F L' U2 L' U2 L U'",
+    "picture": {
+      "us": "glblllrly",
+      "ub": "olyblbblb",
+      "uf": "blgglgglg",
+      "ul": "rlyrrrrrr",
+      "ur": "olyoooooo"
+    },
+    "algs": [
+      {
+        "moves": "U L' U2 L U2 r U' r' F",
+        "source": "https://speedcubedb.com/a/3x3/CMLL",
+        "default": true
+      },
+      {
+        "moves": "U r' F2 r U2 r U' r' F",
+        "source": "https://speedcubedb.com/a/3x3/CMLL"
+      },
+      {
+        "moves": "U L' U2 L U2 L F' L' F",
+        "source": "https://speedcubedb.com/a/3x3/CMLL"
+      }
+    ],
+    "secondSource": {
+      "name": "S2",
+      "moves": "L' U2 L U2 L F' L' F",
+      "source": "https://jperm.net/algs/2x2/cll"
+    }
+  },
+  {
+    "id": "cmll.sune-up-slash",
+    "set": "cmll",
+    "name": "Sune Up Slash",
+    "group": "Sune",
+    "setup": "R U2 R' U2 R' F R F' U'",
+    "picture": {
+      "us": "blrlllgly",
+      "ub": "blyblbblb",
+      "uf": "rlgglgglg",
+      "ul": "olyrrrrrr",
+      "ur": "olyoooooo"
+    },
+    "algs": [
+      {
+        "moves": "U F R' F' R U2 R U2 R'",
+        "source": "https://speedcubedb.com/a/3x3/CMLL",
+        "default": true
+      },
+      {
+        "moves": "U M F R' F' R U2 R U2 r'",
+        "source": "https://speedcubedb.com/a/3x3/CMLL"
+      },
+      {
+        "moves": "U M F R' F' r U2 R U2 R'",
+        "source": "https://speedcubedb.com/a/3x3/CMLL"
+      }
+    ],
+    "secondSource": {
+      "name": "S3",
+      "moves": "F R' F' R U2 R U2 R'",
+      "source": "https://jperm.net/algs/2x2/cll"
+    }
+  },
+  {
+    "id": "cmll.sune-columns",
+    "set": "cmll",
+    "name": "Sune Columns",
+    "group": "Sune",
+    "setup": "R2 D R' U R D' R' U R' U' R U' R'",
+    "picture": {
+      "us": "blglllrly",
+      "ub": "rlyblbblb",
+      "uf": "blgglgglg",
+      "ul": "olyrrrrrr",
+      "ur": "olyoooooo"
+    },
+    "algs": [
+      {
+        "moves": "U R U R' U' R' F R F' R U R' U R U2 R'",
+        "source": "https://speedcubedb.com/a/3x3/CMLL",
+        "default": true
+      },
+      {
+        "moves": "R U R' U R U' R D R' U' R D' R2",
+        "source": "https://speedcubedb.com/a/3x3/CMLL"
+      },
+      {
+        "moves": "U2 r' F' r2 U R' F' r' F R2 U' R'",
+        "source": "https://speedcubedb.com/a/3x3/CMLL"
+      }
+    ],
+    "secondSource": {
+      "name": "S4",
+      "moves": "R U R' U' R' F R F' R U R' U R U2 R'",
+      "source": "https://jperm.net/algs/2x2/cll"
+    }
+  },
+  {
+    "id": "cmll.sune-right-bar",
+    "set": "cmll",
+    "name": "Sune Right Bar",
+    "group": "Sune",
+    "setup": "R U2 R' F R' F' R U' R U' R' U",
+    "picture": {
+      "us": "olblllgly",
+      "ub": "olyblbblb",
+      "uf": "rlbglgglg",
+      "ul": "glyrrrrrr",
+      "ur": "rlyoooooo"
+    },
+    "algs": [
+      {
+        "moves": "U' R U R' U R' F R F' R U2 R'",
+        "source": "https://speedcubedb.com/a/3x3/CMLL",
+        "default": true
+      },
+      {
+        "moves": "U' R U R' U r' F R F' r U2 R'",
+        "source": "https://speedcubedb.com/a/3x3/CMLL"
+      },
+      {
+        "moves": "U' R U R' F' R U R' U R U2 R' F R U' R'",
+        "source": "https://speedcubedb.com/a/3x3/CMLL"
+      }
+    ],
+    "secondSource": {
+      "name": "S6",
+      "moves": "R U R' U R' F R F' R U2 R'",
+      "source": "https://jperm.net/algs/2x2/cll"
+    }
+  },
+  {
+    "id": "cmll.sune-down-slash",
+    "set": "cmll",
+    "name": "Sune Down Slash",
+    "group": "Sune",
+    "setup": "L' U R U' L U R' U'",
+    "picture": {
+      "us": "glrlllbly",
+      "ub": "blyblbblb",
+      "uf": "olgglgglg",
+      "ul": "rlyrrrrrr",
+      "ur": "olyoooooo"
+    },
+    "algs": [
+      {
+        "moves": "U r U' r' F R' F' R",
+        "source": "https://speedcubedb.com/a/3x3/CMLL",
+        "default": true
+      },
+      {
+        "moves": "U R U' r' F R' F' r",
+        "source": "https://speedcubedb.com/a/3x3/CMLL"
+      },
+      {
+        "moves": "U R U' L' U R' U' L",
+        "source": "https://speedcubedb.com/a/3x3/CMLL"
+      }
+    ],
+    "secondSource": {
+      "name": "S5",
+      "moves": "L F' L' F L' U' L",
+      "source": "https://jperm.net/algs/2x2/cll"
+    }
+  },
+  {
+    "id": "cmll.anti-sune-right-bar",
+    "set": "cmll",
+    "name": "Anti Sune Right Bar",
+    "group": "Anti Sune",
+    "setup": "R' U2 R U R' U R U'",
+    "picture": {
+      "us": "rlblllylo",
+      "ub": "ylgblbblb",
+      "uf": "olbglgglg",
+      "ul": "ylgrrrrrr",
+      "ur": "ylroooooo"
+    },
+    "algs": [
+      {
+        "moves": "U R' U' R U' R' U2 R",
+        "source": "https://speedcubedb.com/a/3x3/CMLL",
+        "default": true
+      },
+      {
+        "moves": "U2 R U2 R' U' R U' R'",
+        "source": "https://speedcubedb.com/a/3x3/CMLL"
+      },
+      {
+        "moves": "U' L' U' L U' L' U2 L",
+        "source": "https://speedcubedb.com/a/3x3/CMLL"
+      }
+    ],
+    "secondSource": {
+      "name": "AS1",
+      "moves": "L' U' L U' L' U2 L",
+      "source": "https://jperm.net/algs/2x2/cll"
+    }
+  },
+  {
+    "id": "cmll.anti-sune-columns",
+    "set": "cmll",
+    "name": "Anti Sune Columns",
+    "group": "Anti Sune",
+    "setup": "R U R' U R U' R D R' U' R D' R2 U",
+    "picture": {
+      "us": "olrlllylb",
+      "ub": "ylbblbblb",
+      "uf": "olrglgglg",
+      "ul": "ylgrrrrrr",
+      "ur": "ylgoooooo"
+    },
+    "algs": [
+      {
+        "moves": "U2 R U R2 F' r F R U' r2 F r",
+        "source": "https://speedcubedb.com/a/3x3/CMLL",
+        "default": true
+      },
+      {
+        "moves": "U' R2 D R' U R D' R' U R' U' R U' R'",
+        "source": "https://speedcubedb.com/a/3x3/CMLL"
+      },
+      {
+        "moves": "U2 R' U' R U' R' U R' D' R U R' D R2",
+        "source": "https://speedcubedb.com/a/3x3/CMLL"
+      }
+    ],
+    "secondSource": {
+      "name": "AS2",
+      "moves": "L' U' L U L F' L' F L' U' L U' L' U2 L",
+      "source": "https://jperm.net/algs/2x2/cll"
+    }
+  },
+  {
+    "id": "cmll.anti-sune-down-slash",
+    "set": "cmll",
+    "name": "Anti Sune Down Slash",
+    "group": "Anti Sune",
+    "setup": "L' U2 L U2 L F' L' F U",
+    "picture": {
+      "us": "olblllylg",
+      "ub": "ylbblbblb",
+      "uf": "gloglgglg",
+      "ul": "ylrrrrrrr",
+      "ur": "ylroooooo"
+    },
+    "algs": [
+      {
+        "moves": "U' F' L F L' U2 L' U2 L",
+        "source": "https://speedcubedb.com/a/3x3/CMLL",
+        "default": true
+      },
+      {
+        "moves": "U' F' r U r' U2 r' F2 r",
+        "source": "https://speedcubedb.com/a/3x3/CMLL"
+      },
+      {
+        "moves": "U' F' r U r' U2 L' U2 L",
+        "source": "https://speedcubedb.com/a/3x3/CMLL"
+      }
+    ],
+    "secondSource": {
+      "name": "AS3",
+      "moves": "F' L F L' U2 L' U2 L",
+      "source": "https://jperm.net/algs/2x2/cll"
+    }
+  },
+  {
+    "id": "cmll.anti-sune-x",
+    "set": "cmll",
+    "name": "Anti Sune X",
+    "group": "Anti Sune",
+    "setup": "F R' F' R U2 R U2 R' U",
+    "picture": {
+      "us": "blglllylo",
+      "ub": "ylrblbblb",
+      "uf": "glbglgglg",
+      "ul": "ylrrrrrrr",
+      "ur": "ylooooooo"
+    },
+    "algs": [
+      {
+        "moves": "U' R U2 R' U2 R' F R F'",
+        "source": "https://speedcubedb.com/a/3x3/CMLL",
+        "default": true
+      },
+      {
+        "moves": "U' R U2 R' U2 r' F R F' M'",
+        "source": "https://speedcubedb.com/a/3x3/CMLL"
+      },
+      {
+        "moves": "U' R U R' U' R' F R2 U R' U' F'",
+        "source": "https://speedcubedb.com/a/3x3/CMLL"
+      }
+    ],
+    "secondSource": {
+      "name": "AS4",
+      "moves": "R U2 R' U2 R' F R F'",
+      "source": "https://jperm.net/algs/2x2/cll"
+    }
+  },
+  {
+    "id": "cmll.anti-sune-up-slash",
+    "set": "cmll",
+    "name": "Anti Sune Up Slash",
+    "group": "Anti Sune",
+    "setup": "R U' L' U R' U' L U",
+    "picture": {
+      "us": "olglllylb",
+      "ub": "ylbblbblb",
+      "uf": "glrglgglg",
+      "ul": "ylrrrrrrr",
+      "ur": "ylooooooo"
+    },
+    "algs": [
+      {
+        "moves": "U' R' F R F' r U r'",
+        "source": "https://speedcubedb.com/a/3x3/CMLL",
+        "default": true
+      },
+      {
+        "moves": "U' r' F R F' r U R'",
+        "source": "https://speedcubedb.com/a/3x3/CMLL"
+      },
+      {
+        "moves": "U' L' U R U' L U R'",
+        "source": "https://speedcubedb.com/a/3x3/CMLL"
+      }
+    ],
+    "secondSource": {
+      "name": "AS5",
+      "moves": "R' F R F' R U R'",
+      "source": "https://jperm.net/algs/2x2/cll"
+    }
+  },
+  {
+    "id": "cmll.anti-sune-left-bar",
+    "set": "cmll",
+    "name": "Anti Sune Left Bar",
+    "group": "Anti Sune",
+    "setup": "R' U' F R' F' R U' R U R' U R",
+    "picture": {
+      "us": "rlglllylo",
+      "ub": "ylgblbblb",
+      "uf": "rlbglgglg",
+      "ul": "ylbrrrrrr",
+      "ur": "ylooooooo"
+    },
+    "algs": [
+      {
+        "moves": "U R U2 R' F R' F' R U' R U' R'",
+        "source": "https://speedcubedb.com/a/3x3/CMLL",
+        "default": true
+      },
+      {
+        "moves": "R' U' R U' R' U R' F R F' U R",
+        "source": "https://speedcubedb.com/a/3x3/CMLL"
+      },
+      {
+        "moves": "U R U2 r' F R' F' r U' R U' R'",
+        "source": "https://speedcubedb.com/a/3x3/CMLL"
+      }
+    ],
+    "secondSource": {
+      "name": "AS6",
+      "moves": "R' U R U' R2 F R F' R U R' U' R",
+      "source": "https://jperm.net/algs/2x2/cll"
+    }
+  },
+  {
+    "id": "cmll.l-best",
+    "set": "cmll",
+    "name": "L Best",
+    "group": "L",
+    "setup": "R' U' R' D' R U R' D R2",
+    "picture": {
+      "us": "ylrllloly",
+      "ub": "ylbblbblb",
+      "uf": "gloglgglg",
+      "ul": "rlyrrrrrr",
+      "ur": "blgoooooo"
+    },
+    "algs": [
+      {
+        "moves": "U' F' r U r' U' r' F r",
+        "source": "https://speedcubedb.com/a/3x3/CMLL",
+        "default": true
+      },
+      {
+        "moves": "U2 F R U' R' U' R U R' F'",
+        "source": "https://speedcubedb.com/a/3x3/CMLL"
+      },
+      {
+        "moves": "R2 D' R U' R' D R U R",
+        "source": "https://speedcubedb.com/a/3x3/CMLL"
+      }
+    ],
+    "secondSource": {
+      "name": "L5",
+      "moves": "F R U' R' U' R U R' F'",
+      "source": "https://jperm.net/algs/2x2/cll"
+    }
+  },
+  {
+    "id": "cmll.l-good",
+    "set": "cmll",
+    "name": "L Good",
+    "group": "L",
+    "setup": "r U R' U' r' F R F' U2",
+    "picture": {
+      "us": "ylblllgly",
+      "ub": "ylgblbblb",
+      "uf": "rloglgglg",
+      "ul": "olyrrrrrr",
+      "ur": "blroooooo"
+    },
+    "algs": [
+      {
+        "moves": "U2 F R' F' R U R U' R'",
+        "source": "https://speedcubedb.com/a/3x3/CMLL",
+        "default": true
+      },
+      {
+        "moves": "U2 F R' F' r U R U' r'",
+        "source": "https://speedcubedb.com/a/3x3/CMLL"
+      },
+      {
+        "moves": "U2 R U R' U' R' F R F' R U R' U' R' F R F'",
+        "source": "https://speedcubedb.com/a/3x3/CMLL"
+      }
+    ],
+    "secondSource": {
+      "name": "L4",
+      "moves": "F R' F' R U R U' R'",
+      "source": "https://jperm.net/algs/2x2/cll"
+    }
+  },
+  {
+    "id": "cmll.l-pure",
+    "set": "cmll",
+    "name": "L Pure",
+    "group": "L",
+    "setup": "R U R' U R U' R' U R U' R' U R U2 R'",
+    "picture": {
+      "us": "ylrlllbly",
+      "ub": "ylgblbblb",
+      "uf": "olbglgglg",
+      "ul": "olyrrrrrr",
+      "ur": "rlgoooooo"
+    },
+    "algs": [
+      {
+        "moves": "R U R' U R U' R' U R U' R' U R U2 R'",
+        "source": "https://speedcubedb.com/a/3x3/CMLL",
+        "default": true
+      },
+      {
+        "moves": "R U2 R' U' R U R' U' R U R' U' R U' R'",
+        "source": "https://speedcubedb.com/a/3x3/CMLL"
+      },
+      {
+        "moves": "U' R' U2 R U R' U' R U R' U' R U R' U R",
+        "source": "https://speedcubedb.com/a/3x3/CMLL"
+      }
+    ],
+    "secondSource": {
+      "name": "L1",
+      "moves": "R' U R' U2 R U' R' U R U' R2",
+      "source": "https://jperm.net/algs/2x2/cll"
+    }
+  },
+  {
+    "id": "cmll.l-front-commutator",
+    "set": "cmll",
+    "name": "L Front Commutator",
+    "group": "L",
+    "setup": "F R' F' R U2 F R' F' R U' R U' R'",
+    "picture": {
+      "us": "ylglllgly",
+      "ub": "yloblbblb",
+      "uf": "rlbglgglg",
+      "ul": "blyrrrrrr",
+      "ur": "rlooooooo"
+    },
+    "algs": [
+      {
+        "moves": "U2 R U2 R D R' U2 R D' R2",
+        "source": "https://speedcubedb.com/a/3x3/CMLL",
+        "default": true
+      },
+      {
+        "moves": "U2 R U2 r D r' U2 r D' r' R'",
+        "source": "https://speedcubedb.com/a/3x3/CMLL"
+      },
+      {
+        "moves": "R U R' U R' F R F' U2 R' F R F'",
+        "source": "https://speedcubedb.com/a/3x3/CMLL"
+      }
+    ],
+    "secondSource": {
+      "name": "L3",
+      "moves": "R U2 R' F' R U2 R' U R' F2 R",
+      "source": "https://jperm.net/algs/2x2/cll"
+    }
+  },
+  {
+    "id": "cmll.l-diagonal",
+    "set": "cmll",
+    "name": "L Diagonal",
+    "group": "L",
+    "setup": "R2 F' R U R U' R' F R U' R' U R",
+    "picture": {
+      "us": "ylbllloly",
+      "ub": "yloblbblb",
+      "uf": "glrglgglg",
+      "ul": "blyrrrrrr",
+      "ur": "glroooooo"
+    },
+    "algs": [
+      {
+        "moves": "U2 R U2 R2 F R F' R U2 R'",
+        "source": "https://speedcubedb.com/a/3x3/CMLL",
+        "default": true
+      },
+      {
+        "moves": "U2 r U2 R2 F R F' R U2 r'",
+        "source": "https://speedcubedb.com/a/3x3/CMLL"
+      },
+      {
+        "moves": "R' U' R U R' F' R U R' U' R' F R2",
+        "source": "https://speedcubedb.com/a/3x3/CMLL"
+      }
+    ],
+    "secondSource": {
+      "name": "L6",
+      "moves": "R U2 R' R' F R F' R U2 R'",
+      "source": "https://jperm.net/algs/2x2/cll"
+    }
+  },
+  {
+    "id": "cmll.l-back-commutator",
+    "set": "cmll",
+    "name": "L Back Commutator",
+    "group": "L",
+    "setup": "R2 D' R U2 R' D R U2 R U'",
+    "picture": {
+      "us": "ylblllbly",
+      "ub": "ylgblbblb",
+      "uf": "olrglgglg",
+      "ul": "olyrrrrrr",
+      "ur": "glroooooo"
+    },
+    "algs": [
+      {
+        "moves": "U R' U2 R' D' R U2 R' D R2",
+        "source": "https://speedcubedb.com/a/3x3/CMLL",
+        "default": true
+      },
+      {
+        "moves": "U2 R U R' U' R' F R2 U' R' U R U R' F'",
+        "source": "https://speedcubedb.com/a/3x3/CMLL"
+      },
+      {
+        "moves": "U2 r D r' U2 r D' r' U2 r' U' r",
+        "source": "https://speedcubedb.com/a/3x3/CMLL"
+      }
+    ],
+    "secondSource": {
+      "name": "L2",
+      "moves": "R U2 R2 F2 R U R' F2 R F'",
+      "source": "https://jperm.net/algs/2x2/cll"
+    }
+  }
+]

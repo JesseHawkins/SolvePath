@@ -1,5 +1,5 @@
 /** Words for stages and cases: every one comes from the text file (en.ts). */
-import { caseById, TWO_LOOK } from "@solvepath/algs";
+import { caseById, cmllById, TWO_LOOK } from "@solvepath/algs";
 import {
   FACES,
   faceWord,
@@ -35,6 +35,15 @@ const KNOWN_STAGES = [
   "beginner.yellow-edges",
   "beginner.yellow-corners",
   "beginner.orient",
+  "roux.fb",
+  "roux.sb",
+  "roux.cmll",
+  "roux.eo",
+  "roux.ulur",
+  "roux.lse",
+  "zz.eoline",
+  "zz.left",
+  "zz.right",
   "fix",
   "setup",
 ] as const;
@@ -80,6 +89,8 @@ export function caseName(t: TFunction, caseId: string): string {
   const [set, key] = caseId.split(".") as [string, string];
   const entry = caseById(caseId);
   if (entry) return t(`cases.${entry.set}`, { name: entry.name });
+  const cmll = cmllById(caseId);
+  if (cmll) return t("cases.cmll", { name: cmll.name });
   if (set === "eo" && (key === "line" || key === "l" || key === "dot")) return t(`cases.eo.${key}`);
   if (set === "cp" && (key === "adjacent" || key === "diagonal")) return t(`cases.cp.${key}`);
   if (set === "ocll") {

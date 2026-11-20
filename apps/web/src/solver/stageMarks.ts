@@ -35,6 +35,12 @@ const PLACING: Record<string, { corners: boolean; edges: boolean; low?: boolean 
   "beginner.edges": { corners: false, edges: true, low: true },
   "beginner.yellow-edges": { corners: false, edges: true },
   "beginner.yellow-corners": { corners: true, edges: false },
+  // The second Roux block is left out: M turns move the bottom center, so "matches the
+  // centers" can't see it.
+  "roux.fb": { corners: true, edges: true, low: true },
+  "zz.eoline": { corners: false, edges: true, low: true },
+  "zz.left": { corners: true, edges: true, low: true },
+  "zz.right": { corners: true, edges: true, low: true },
 };
 /** More than this, and the marks would be more confusing than helpful. */
 const MOST = 8;

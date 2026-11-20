@@ -1,6 +1,6 @@
 /**
  * Courses and lessons (spec 5.7): Notation first, then Beginner, then 2-Look CFOP, then
- * Full CFOP. One lesson per stage. The words for each are in the app's text file; this
+ * Full CFOP, then two other methods, Roux and ZZ. One lesson per stage. The words for each are in the app's text file; this
  * is the structure: which stages, algorithms, drill, and quiz each lesson uses.
  */
 import type { DrillMethod } from "./drills";
@@ -20,8 +20,8 @@ export interface Lesson {
   trainer: TrainerSetId | null;
 }
 
-export type CourseId = "notation" | "beginner" | "cfop2" | "cfop";
-export type TrainerSetId = "ocll" | "epll" | "pll" | "oll";
+export type CourseId = "notation" | "beginner" | "cfop2" | "cfop" | "roux" | "zz";
+export type TrainerSetId = "ocll" | "epll" | "pll" | "oll" | "cmll";
 
 export interface Course {
   id: CourseId;
@@ -114,6 +114,23 @@ export const COURSES: readonly Course[] = [
       lesson("cfop", "f2l", "cfop", ["f2l"], [], "drill.cfop.last-pair"),
       lesson("cfop", "pll", "cfop", ["pll"], [], "drill.cfop.pll", "pll"),
       lesson("cfop", "oll", "cfop", ["oll"], [], "drill.cfop.oll", "oll"),
+    ],
+  },
+  {
+    id: "roux",
+    lessons: [
+      lesson("roux", "fb", "roux", ["roux.fb"], [], "drill.roux.fb"),
+      lesson("roux", "sb", "roux", ["roux.sb"], [], "drill.roux.sb"),
+      lesson("roux", "cmll", "roux", ["roux.cmll"], [], "drill.roux.cmll", "cmll"),
+      lesson("roux", "lse", "roux", ["roux.eo", "roux.ulur", "roux.lse"], [], "drill.roux.lse"),
+    ],
+  },
+  {
+    id: "zz",
+    lessons: [
+      lesson("zz", "eoline", "zz", ["zz.eoline"], [], "drill.zz.eoline"),
+      lesson("zz", "blocks", "zz", ["zz.left", "zz.right"], [], "drill.zz.left"),
+      lesson("zz", "ll", "zz", ["ocll", "pll"], [], "drill.zz.ll", "ocll"),
     ],
   },
 ];

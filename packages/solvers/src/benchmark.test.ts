@@ -11,7 +11,13 @@ describe("benchmark", () => {
     const warm = warmUp();
     expect(warm.crossMs).toBeGreaterThanOrEqual(0);
     const result = runBenchmark({ count: 5, shortestTimes: [20], shortestCount: 2 });
-    expect(result.methods.map((m) => m.method)).toEqual(["beginner", "cfop2", "cfop"]);
+    expect(result.methods.map((m) => m.method)).toEqual([
+      "beginner",
+      "cfop2",
+      "cfop",
+      "roux",
+      "zz",
+    ]);
     for (const m of result.methods) {
       expect(m.solves).toBe(5);
       expect(m.averageMoves).toBeGreaterThan(20);
