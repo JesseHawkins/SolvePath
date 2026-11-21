@@ -21,10 +21,8 @@ import { moveText } from "../solver/labels";
 const TURNS = parseAlg("R R' R2 L L' U U' D D' F F' B B'");
 const ALL = parseAlg("R R' R2 L L' L2 U U' U2 D D' D2 F F' F2 B B' B2");
 
-const button =
-  "min-h-11 min-w-14 rounded-xl bg-raised px-3 font-mono text-lg font-semibold hover:bg-border";
-const primary =
-  "min-h-11 rounded-xl bg-accent px-5 font-semibold text-on-accent disabled:opacity-60";
+const button = "sp-btn min-w-14 px-3 font-mono text-lg";
+const primary = "sp-btn-primary";
 
 /** The turn and five others to pick from (the same side's other ways first). */
 function choicesFor(want: Move): Move[] {

@@ -5,10 +5,8 @@ import { useTranslation } from "react-i18next";
 import type { CubeStore } from "../cube3d/store";
 import { moveText } from "../solver/labels";
 
-const button =
-  "min-h-11 rounded-xl bg-raised px-4 font-semibold hover:bg-border disabled:opacity-60";
-const primary =
-  "min-h-11 rounded-xl bg-accent px-5 font-semibold text-on-accent disabled:opacity-60";
+const button = "sp-btn";
+const primary = "sp-btn-primary";
 
 export function useStepper(store: CubeStore, start: CubeState | null, moves: readonly Move[]) {
   // A new list of moves starts again at the first move.

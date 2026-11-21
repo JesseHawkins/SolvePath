@@ -31,6 +31,7 @@ const AlgCase = lazy(() => import("./routes/AlgCase").then((m) => ({ default: m.
 const Trainers = lazy(() => import("./routes/Trainers").then((m) => ({ default: m.Trainers })));
 const Quiz = lazy(() => import("./routes/Quiz").then((m) => ({ default: m.Quiz })));
 const Drills = lazy(() => import("./routes/Drills").then((m) => ({ default: m.Drills })));
+const Colors = lazy(() => import("./routes/Colors").then((m) => ({ default: m.Colors })));
 const Benchmark = lazy(() => import("./routes/Benchmark").then((m) => ({ default: m.Benchmark })));
 
 // BASE_URL is "/" normally, or "/cube/" when hosted inside a folder.
@@ -161,6 +162,14 @@ const router = createBrowserRouter(
           element: (
             <Suspense fallback={null}>
               <Practice />
+            </Suspense>
+          ),
+        },
+        {
+          path: "colors",
+          element: (
+            <Suspense fallback={null}>
+              <Colors />
             </Suspense>
           ),
         },

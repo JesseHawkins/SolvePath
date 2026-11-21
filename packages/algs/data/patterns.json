@@ -133,6 +133,538 @@
         "source": "https://ctan.org/pkg/rubik",
         "moves": "F2 R2 D R2 U D F2 D' R' D' F L2 F' D R U'"
       }
+    },
+    {
+      "id": "pattern.flags",
+      "moves": "B2 U' B2 L2 U B2 U R2 B2 U' L' R' B D U' L2 F2 R'",
+      "source": "https://ruwix.com/the-rubiks-cube/rubiks-cube-patterns-algorithms/",
+      "picture": "https://ruwix.com/pics/rubiks-cube/patterns/all-flags-and-crest.svg",
+      "pictureNet": "BBBLULFFFUUUFRFDDDRRRUFULLL"
+    },
+    {
+      "id": "pattern.checkerboard-in-the-cube",
+      "moves": "B D F' B' D L2 U L U' B D' R B R D' R L' F U2 D",
+      "source": "https://ruwix.com/the-rubiks-cube/rubiks-cube-patterns-algorithms/",
+      "picture": "https://ruwix.com/pics/rubiks-cube/patterns/checkerboard-in-the-cube.svg",
+      "pictureNet": "FFFFURFRURFUFRUUUURUFRFURRR"
+    },
+    {
+      "id": "pattern.minority-cross",
+      "moves": "L2 D' B2 L2 B2 D' F2 D U' B2 L B2 F' L B' F U' F' U L2",
+      "source": "https://ruwix.com/the-rubiks-cube/rubiks-cube-patterns-algorithms/",
+      "picture": "https://ruwix.com/pics/rubiks-cube/patterns/minority-cross.svg",
+      "pictureNet": "BRBFUDBLBLBLDRULFLDBDLFRDUD"
+    },
+    {
+      "id": "pattern.flipped-tips",
+      "moves": "U B D' F2 D B' U' R2 D F2 D' R2 D F2 D' R2",
+      "source": "https://ruwix.com/the-rubiks-cube/rubiks-cube-patterns-algorithms/",
+      "picture": "https://ruwix.com/pics/rubiks-cube/patterns/flipped-tips-yeah.svg",
+      "pictureNet": "UUUUUUUURFRRRRRRRRFFUFFFFFF"
+    },
+    {
+      "id": "pattern.tablecloth",
+      "moves": "R L U2 F' U2 D2 R2 L2 F' D2 F2 D R2 L2 F2 B2 D B2 L2",
+      "source": "https://ruwix.com/the-rubiks-cube/rubiks-cube-patterns-algorithms/",
+      "picture": "https://ruwix.com/pics/rubiks-cube/patterns/tablecloth.svg",
+      "pictureNet": "BFBRURBFBRURURURURURUBFBURU"
+    },
+    {
+      "id": "pattern.deckerboard",
+      "moves": "U D R L' F' B U D' R2 U R2 L2 D2 F2 B2 D",
+      "source": "https://ruwix.com/the-rubiks-cube/rubiks-cube-patterns-algorithms/",
+      "picture": "https://ruwix.com/pics/rubiks-cube/patterns/deckerboard.svg",
+      "pictureNet": "FBFBUBFBFLULURULULULULFLULU"
+    },
+    {
+      "id": "pattern.spiral",
+      "moves": "L' B' D U R U' R' D2 R2 D L D' L' R' F U",
+      "source": "https://ruwix.com/the-rubiks-cube/rubiks-cube-patterns-algorithms/",
+      "picture": "https://ruwix.com/pics/rubiks-cube/patterns/spiral-pattern.svg",
+      "pictureNet": "FFFFUFFUURRUURUUUURRFRFFRRR"
+    },
+    {
+      "id": "pattern.fruit-bowl",
+      "moves": "B2 L2 F2 R2 F2 R2 D U B2 U2 B' F' L' R' D' U'",
+      "source": "https://ruwix.com/the-rubiks-cube/rubiks-cube-patterns-algorithms/",
+      "picture": "https://ruwix.com/pics/rubiks-cube/patterns/fruit-bowl.svg",
+      "pictureNet": "RRRRURRRRFBFFRFFFFUDUUFUUUU"
+    },
+    {
+      "id": "pattern.flower",
+      "moves": "R2 D2 R2 U2 R2 F2 U2 D2 F2 U2",
+      "source": "https://ruwix.com/the-rubiks-cube/rubiks-cube-patterns-algorithms/",
+      "picture": "https://ruwix.com/pics/rubiks-cube/patterns/flower-with-stem.svg",
+      "pictureNet": "UDUDUDUDURRRRRRRRRFBFFFBFFF"
+    },
+    {
+      "id": "pattern.gift-box",
+      "moves": "U B2 R2 B2 L2 F2 R2 D' F2 L2 B F' L F2 D U' R2 F' L' R'",
+      "source": "https://ruwix.com/the-rubiks-cube/rubiks-cube-patterns-algorithms/",
+      "picture": "https://ruwix.com/pics/rubiks-cube/patterns/gift-box.svg",
+      "pictureNet": "DUDUUUDUDBRFBRFBRFRFLRFLRFL"
+    },
+    {
+      "id": "pattern.opposite-corners",
+      "moves": "R L U2 F2 D2 F2 R L F2 D2 B2 D2",
+      "source": "https://ruwix.com/the-rubiks-cube/rubiks-cube-patterns-algorithms/",
+      "picture": "https://ruwix.com/pics/rubiks-cube/patterns/opposite-corners.svg",
+      "pictureNet": "DDDDUDDDDLRRRRRRRLBFFFFFFFB"
+    },
+    {
+      "id": "pattern.four-crosses",
+      "moves": "U2 R2 L2 F2 B2 D2 L2 R2 F2 B2",
+      "source": "https://ruwix.com/the-rubiks-cube/rubiks-cube-patterns-algorithms/",
+      "picture": "https://ruwix.com/pics/rubiks-cube/patterns/four-crosses.svg",
+      "pictureNet": "UUUUUUUUULRLRRRLRLBFBFFFBFB"
+    },
+    {
+      "id": "pattern.union-jack",
+      "moves": "U F B' L2 U2 L2 F' B U2 L2 U",
+      "source": "https://ruwix.com/the-rubiks-cube/rubiks-cube-patterns-algorithms/",
+      "picture": "https://ruwix.com/pics/rubiks-cube/patterns/cross.svg",
+      "pictureNet": "DUDUUUDUDFRFRRRFRFRFRFFFRFR"
+    },
+    {
+      "id": "pattern.black-mamba",
+      "moves": "R D L F' R L' D R' U D' B U' R' D'",
+      "source": "https://ruwix.com/the-rubiks-cube/rubiks-cube-patterns-algorithms/",
+      "picture": "https://ruwix.com/pics/rubiks-cube/patterns/black-mamba.svg",
+      "pictureNet": "RURUURRRRBBBRRRBBBDDDFFFDDD"
+    },
+    {
+      "id": "pattern.green-mamba",
+      "moves": "R D R F R' F' B D R' U' B' U D2",
+      "source": "https://ruwix.com/the-rubiks-cube/rubiks-cube-patterns-algorithms/",
+      "picture": "https://ruwix.com/pics/rubiks-cube/patterns/green-mamba.svg",
+      "pictureNet": "RRRUUURRRBBBRRRBBBDDDFFFDDD"
+    },
+    {
+      "id": "pattern.tangled",
+      "moves": "F B U D F B U D F B U D F2 B2",
+      "source": "https://ruwix.com/the-rubiks-cube/rubiks-cube-patterns-algorithms/",
+      "picture": "https://ruwix.com/pics/rubiks-cube/patterns/tangled-cube.svg",
+      "pictureNet": "UUDDUDDUULRLLRLLRLFBBBFBBBF"
+    },
+    {
+      "id": "pattern.twister",
+      "moves": "F R' U L F' L' F U' R U L' U' L F'",
+      "source": "https://ruwix.com/the-rubiks-cube/rubiks-cube-patterns-algorithms/",
+      "picture": "https://ruwix.com/pics/rubiks-cube/patterns/twister.svg",
+      "pictureNet": "RURRUURUURRFRRFFRFUFFFFFUUU"
+    },
+    {
+      "id": "pattern.kilt",
+      "moves": "U' R2 L2 F2 B2 U' R L F B' U F2 D2 R2 L2 F2 U2 F2 U' F2",
+      "source": "https://ruwix.com/the-rubiks-cube/rubiks-cube-patterns-algorithms/",
+      "picture": "https://ruwix.com/pics/rubiks-cube/patterns/kilt.svg",
+      "pictureNet": "RFRFUFRFRFUFURUFUFURURFRURU"
+    },
+    {
+      "id": "pattern.hi",
+      "moves": "M2 U2 M2 U2",
+      "source": "https://ruwix.com/the-rubiks-cube/rubiks-cube-patterns-algorithms/",
+      "picture": "https://ruwix.com/pics/rubiks-cube/patterns/hi.svg",
+      "pictureNet": "UUUUUUUUURRRRRRRRRFBFFFFFBF"
+    },
+    {
+      "id": "pattern.hi-all-around",
+      "moves": "U2 R2 F2 U2 D2 F2 L2 U2",
+      "source": "https://ruwix.com/the-rubiks-cube/rubiks-cube-patterns-algorithms/",
+      "picture": "https://ruwix.com/pics/rubiks-cube/patterns/hi-all-around.svg",
+      "pictureNet": "UDUUUUUDURLRRRRRLRFFFBFBFFF"
+    },
+    {
+      "id": "pattern.spicy",
+      "moves": "L2 B2 D' B2 D L2 U R2 D R2 B U R' F2 R U' B' U'",
+      "source": "https://ruwix.com/the-rubiks-cube/rubiks-cube-patterns-algorithms/",
+      "picture": "https://ruwix.com/pics/rubiks-cube/patterns/spicy.svg",
+      "pictureNet": "DDDDUUDUURRFRRFRRFRFFRFFRFF"
+    },
+    {
+      "id": "pattern.see-you-around",
+      "moves": "U' B2 U L2 D L2 R2 D' B' R D' L R' B2 U2 F' L' U'",
+      "source": "https://ruwix.com/the-rubiks-cube/rubiks-cube-patterns-algorithms/",
+      "picture": "https://ruwix.com/pics/rubiks-cube/patterns/see-you-around.svg",
+      "pictureNet": "LLLUULLLLBBBBRBBRBUUUFFUUUU"
+    },
+    {
+      "id": "pattern.hole",
+      "moves": "R L' F' B D U'",
+      "source": "https://ruwix.com/the-rubiks-cube/rubiks-cube-patterns-algorithms/",
+      "picture": "https://ruwix.com/pics/rubiks-cube/patterns/the-hole.svg",
+      "pictureNet": "RFRRURRFRDDDDRDDDDFLFFFFFLF"
+    },
+    {
+      "id": "pattern.no-entry",
+      "moves": "U' L' B R L' D' L B' U F2 R2 B2 D2 B2 R2 B2 D B2",
+      "source": "https://ruwix.com/the-rubiks-cube/rubiks-cube-patterns-algorithms/",
+      "picture": "https://ruwix.com/pics/rubiks-cube/patterns/no-entry.svg",
+      "pictureNet": "BBBUUBBBBLLLLRRLLLDDDDFDDDD"
+    },
+    {
+      "id": "pattern.plus",
+      "moves": "B2 F2 R2 U2 B2 F2 R2 U2 R2 U2",
+      "source": "https://ruwix.com/the-rubiks-cube/rubiks-cube-patterns-algorithms/",
+      "picture": "https://ruwix.com/pics/rubiks-cube/patterns/plus-apostr.svg",
+      "pictureNet": "UUUUUUUUULRLRRRLRLBFBBFFBBB"
+    },
+    {
+      "id": "pattern.pong",
+      "moves": "U R2 F2 B2 L2 U2 D R2 F2 B2 L2",
+      "source": "https://ruwix.com/the-rubiks-cube/rubiks-cube-patterns-algorithms/",
+      "picture": "https://ruwix.com/pics/rubiks-cube/patterns/pong.svg",
+      "pictureNet": "UUUUUUUUULRLRRRLLLBFBFFFBBB"
+    },
+    {
+      "id": "pattern.opposite-pillars",
+      "moves": "R2 F2 L2 R2 F2 L2",
+      "source": "https://ruwix.com/the-rubiks-cube/rubiks-cube-patterns-algorithms/more-rubiks-patterns/",
+      "picture": "https://ruwix.com/pics/rubiks-cube/patterns/opposite-pillars-mem.svg",
+      "pictureNet": "UUUUUUUUULRLLRLLRLBFBBFBBFB"
+    },
+    {
+      "id": "pattern.viaduct",
+      "moves": "R2 U2 L2 D B2 L2 B2 R2 D' U L' D F' U' R2 F' U B2 U2 R'",
+      "source": "https://ruwix.com/the-rubiks-cube/rubiks-cube-patterns-algorithms/more-rubiks-patterns/",
+      "picture": "https://ruwix.com/pics/rubiks-cube/patterns/viaduct-u.svg",
+      "pictureNet": "UUUUUUUUUBBBBRBBRBRRRRFRRFR"
+    },
+    {
+      "id": "pattern.two-small-cubes",
+      "moves": "U2 L' U2 L' U2 F2 D L F' L F R2 D' B2 D' L2 D' L2 F2 R2",
+      "source": "https://ruwix.com/the-rubiks-cube/rubiks-cube-patterns-algorithms/more-rubiks-patterns/",
+      "picture": "https://ruwix.com/pics/rubiks-cube/patterns/2-small-cubes-in-scrambled.svg",
+      "pictureNet": "BFBDUUFUURRURRLDBDLFFBFFLUR"
+    },
+    {
+      "id": "pattern.hi-ohio",
+      "moves": "U2 F2 L2 R2 F2 U2",
+      "source": "https://ruwix.com/the-rubiks-cube/rubiks-cube-patterns-algorithms/more-rubiks-patterns/",
+      "picture": "https://ruwix.com/pics/rubiks-cube/patterns/hi-ohio-peace.svg",
+      "pictureNet": "UUUDUDUUULLLLRLLLLBFBBFBBFB"
+    },
+    {
+      "id": "pattern.wrapped-2x2",
+      "moves": "D' B2 F2 L2 U' F2 R2 D F2 U2 L' B R' U' L' F D' F L D2",
+      "source": "https://ruwix.com/the-rubiks-cube/rubiks-cube-patterns-algorithms/more-rubiks-patterns/",
+      "picture": "https://ruwix.com/pics/rubiks-cube/patterns/wrapped2x2cube.svg",
+      "pictureNet": "FRRRUURUURRFRRFFFUUFFUFFRUU"
+    },
+    {
+      "id": "pattern.antipodal-chaos",
+      "moves": "U2 L2 U2 L2 U2 F2 R2 F2 U2 F2",
+      "source": "https://ruwix.com/the-rubiks-cube/rubiks-cube-patterns-algorithms/more-rubiks-patterns/",
+      "picture": "https://ruwix.com/pics/rubiks-cube/patterns/antipodal-chaos.svg",
+      "pictureNet": "UUUDUDDDDRLRRRLLRLFFBFFBFFB"
+    },
+    {
+      "id": "pattern.c-spirals",
+      "moves": "B' F' L2 D2 B' F U2 R2 F2",
+      "source": "https://ruwix.com/the-rubiks-cube/rubiks-cube-patterns-algorithms/more-rubiks-patterns/",
+      "picture": "https://ruwix.com/pics/rubiks-cube/patterns/c-spirals-3d.svg",
+      "pictureNet": "DDDUUUUDURLRRRRLLLBFFBFBBFF"
+    },
+    {
+      "id": "pattern.elegant-cube-in-cube",
+      "moves": "U2 F2 D2 B2 R2 U2 B2 R2 U2 R2",
+      "source": "https://ruwix.com/the-rubiks-cube/rubiks-cube-patterns-algorithms/more-rubiks-patterns/",
+      "picture": "https://ruwix.com/pics/rubiks-cube/patterns/elegant-cube-in-cube.svg",
+      "pictureNet": "UUUUUUUUULRLLRRLLLBFBFFBBBB"
+    },
+    {
+      "id": "pattern.matching-pictures",
+      "moves": "R' D2 R L D2 L'",
+      "source": "https://ruwix.com/the-rubiks-cube/rubiks-cube-patterns-algorithms/more-rubiks-patterns/",
+      "picture": "https://ruwix.com/pics/rubiks-cube/patterns/matching-pictures.svg",
+      "pictureNet": "UUUUUUBUBLRRLRRRLLDFDDFDFFF"
+    },
+    {
+      "id": "pattern.loose-strap",
+      "moves": "F2 U2 B2 U2 F2 U2",
+      "source": "https://ruwix.com/the-rubiks-cube/rubiks-cube-patterns-algorithms/more-rubiks-patterns/",
+      "picture": "https://ruwix.com/pics/rubiks-cube/patterns/loose-strap.svg",
+      "pictureNet": "UUUUUUUUULLLRRLLRLBBBFFFBBB"
+    },
+    {
+      "id": "pattern.doubler",
+      "moves": "R L U2 R L' D2 R2 F2 U2 F2 U2 L2 F2 U2 L2",
+      "source": "https://ruwix.com/the-rubiks-cube/rubiks-cube-patterns-algorithms/more-rubiks-patterns/",
+      "picture": "https://ruwix.com/pics/rubiks-cube/patterns/doubler.svg",
+      "pictureNet": "UUDUUUDUURRRRRRRRRBBFFFFFBB"
+    },
+    {
+      "id": "pattern.three-ts",
+      "moves": "B U2 L2 F2 R2 F D2 F2 R2 F' R2 U2",
+      "source": "https://ruwix.com/the-rubiks-cube/rubiks-cube-patterns-algorithms/more-rubiks-patterns/",
+      "picture": "https://ruwix.com/pics/rubiks-cube/patterns/3t.svg",
+      "pictureNet": "UUUDUDDUDLLLRRRRRLFFFBFBBFB"
+    },
+    {
+      "id": "pattern.four-ts",
+      "moves": "F2 D2 F' L2 D2 U2 R2 B' U2 F2",
+      "source": "https://ruwix.com/the-rubiks-cube/rubiks-cube-patterns-algorithms/more-rubiks-patterns/",
+      "picture": "https://ruwix.com/pics/rubiks-cube/patterns/4t-around.svg",
+      "pictureNet": "UUUUUUUUURRRLRLLRLFFFBFBBFB"
+    },
+    {
+      "id": "pattern.six-ts",
+      "moves": "F2 R2 U2 F' B D2 L2 F B",
+      "source": "https://ruwix.com/the-rubiks-cube/rubiks-cube-patterns-algorithms/more-rubiks-patterns/",
+      "picture": "https://ruwix.com/pics/rubiks-cube/patterns/6ts.svg",
+      "pictureNet": "DDUUUUDDURLLRRRRLLFFFBFBBFB"
+    },
+    {
+      "id": "pattern.zz-line",
+      "moves": "R L U2 R L' U2 F2 R2 U2 F2 D2 B2 L2 U2 L2",
+      "source": "https://ruwix.com/the-rubiks-cube/rubiks-cube-patterns-algorithms/more-rubiks-patterns/",
+      "picture": "https://ruwix.com/pics/rubiks-cube/patterns/zz-line.svg",
+      "pictureNet": "DUUUUUUUDLLRRRRRLLFBFBFBFBF"
+    },
+    {
+      "id": "pattern.checker-zigzag",
+      "moves": "R2 L2 F2 B2 U F2 B2 U2 F2 B2 U",
+      "source": "https://ruwix.com/the-rubiks-cube/rubiks-cube-patterns-algorithms/more-rubiks-patterns/",
+      "picture": "https://ruwix.com/pics/rubiks-cube/patterns/henrys-zigzag-with-checkerboard.svg",
+      "pictureNet": "UDUDUDUDURLRLRLRRRFFFBFBFBF"
+    },
+    {
+      "id": "pattern.exchanged-duck-feet",
+      "moves": "U F R2 F' D' R U B2 U2 F' R2 F D B2 R B'",
+      "source": "https://ruwix.com/the-rubiks-cube/rubiks-cube-patterns-algorithms/more-rubiks-patterns/",
+      "picture": "https://ruwix.com/pics/rubiks-cube/patterns/exchanged-duck-feet.svg",
+      "pictureNet": "DUDUUDDDURBBBRRBRBLLFFFLLFL"
+    },
+    {
+      "id": "pattern.stripe-dot-solved",
+      "moves": "D U B2 F2 D' U'",
+      "source": "https://ruwix.com/the-rubiks-cube/rubiks-cube-patterns-algorithms/more-rubiks-patterns/",
+      "picture": "https://ruwix.com/pics/rubiks-cube/patterns/stripe-dot-solved.svg",
+      "pictureNet": "DUDDUDDUDLLLLRLLLLFFFFFFFFF"
+    },
+    {
+      "id": "pattern.picnic",
+      "moves": "D2 R2 L2 F2 B2",
+      "source": "https://ruwix.com/the-rubiks-cube/rubiks-cube-patterns-algorithms/more-rubiks-patterns/",
+      "picture": "https://ruwix.com/pics/rubiks-cube/patterns/picnic.svg",
+      "pictureNet": "UDUDUDUDULLLLRLRRRBBBBFBFFF"
+    },
+    {
+      "id": "pattern.percent-sign",
+      "moves": "R L U2 R L' U2 F2 L2 U2 F2 U2 F2 R2 U2 R2",
+      "source": "https://ruwix.com/the-rubiks-cube/rubiks-cube-patterns-algorithms/more-rubiks-patterns/",
+      "picture": "https://ruwix.com/pics/rubiks-cube/patterns/percent-sign.svg",
+      "pictureNet": "UUDUUUDUURLLLRLLLRFFFFFFFFF"
+    },
+    {
+      "id": "pattern.mirror",
+      "moves": "U D F2 B2 U' D' R2 L2 B2",
+      "source": "https://ruwix.com/the-rubiks-cube/rubiks-cube-patterns-algorithms/more-rubiks-patterns/",
+      "picture": "https://ruwix.com/pics/rubiks-cube/patterns/mirror.svg",
+      "pictureNet": "DDDUUUUUULLRLRRLLRBFBBFBBFB"
+    },
+    {
+      "id": "pattern.plus-minus-check",
+      "moves": "U D R2 L2 U D R2 L2",
+      "source": "https://ruwix.com/the-rubiks-cube/rubiks-cube-patterns-algorithms/more-rubiks-patterns/",
+      "picture": "https://ruwix.com/pics/rubiks-cube/patterns/plus-minus-check.svg",
+      "pictureNet": "UDUDUDUDULLLRRRLLLBFBFFFBFB"
+    },
+    {
+      "id": "pattern.facing-checkerboards",
+      "moves": "U2 F2 U2 F2 B2 U2 F2 D2",
+      "source": "https://ruwix.com/the-rubiks-cube/rubiks-cube-patterns-algorithms/more-rubiks-patterns/",
+      "picture": "https://ruwix.com/pics/rubiks-cube/patterns/facing-checkerboards.svg",
+      "pictureNet": "UUUUUUUUURLRLRLRLRFFFFFFFFF"
+    },
+    {
+      "id": "pattern.hi-again",
+      "moves": "U2 D2 L2 U2 D2 R2 F2 B2 L2 F2 B2 R2 U2 D2 F2 U2 D2 B2",
+      "source": "https://ruwix.com/the-rubiks-cube/rubiks-cube-patterns-algorithms/more-rubiks-patterns/",
+      "picture": "https://ruwix.com/pics/rubiks-cube/patterns/hiagain.svg",
+      "pictureNet": "UUUDUDUUURRRLRLRRRFFFBFBFFF"
+    },
+    {
+      "id": "pattern.four-plus-two-dots",
+      "moves": "F U2 D2 R L U' D F B R U2 R2 U2 F2 L2 U2 F2 L2 B2",
+      "source": "https://ruwix.com/the-rubiks-cube/rubiks-cube-patterns-algorithms/more-rubiks-patterns/",
+      "picture": "https://ruwix.com/pics/rubiks-cube/patterns/4-plus-2-dots.svg",
+      "pictureNet": "DRDRURDRDFFFFRFFFFRURUFURUR"
+    },
+    {
+      "id": "pattern.rockets",
+      "moves": "U R2 F2 R2 U' D F2 R2 F2 D",
+      "source": "https://ruwix.com/the-rubiks-cube/rubiks-cube-patterns-algorithms/more-rubiks-patterns/",
+      "picture": "https://ruwix.com/pics/rubiks-cube/patterns/rockets.svg",
+      "pictureNet": "UUUUUUUUULRLRRRRLRBFBFFFFBF"
+    },
+    {
+      "id": "pattern.slash",
+      "moves": "R L F B R L F B R L F B",
+      "source": "https://ruwix.com/the-rubiks-cube/rubiks-cube-patterns-algorithms/more-rubiks-patterns/",
+      "picture": "https://ruwix.com/pics/rubiks-cube/patterns/slash.svg",
+      "pictureNet": "UUUUUUUUULLRLRLRLLFBBBFBBBF"
+    },
+    {
+      "id": "pattern.pillars",
+      "moves": "L2 R2 B2 F2",
+      "source": "https://ruwix.com/the-rubiks-cube/rubiks-cube-patterns-algorithms/more-rubiks-patterns/",
+      "picture": "https://ruwix.com/pics/rubiks-cube/patterns/the-pillars.svg",
+      "pictureNet": "UDUDUDUDULRLLRLLRLBFBBFBBFB"
+    },
+    {
+      "id": "pattern.twisted-duck-feet",
+      "moves": "F R' B R U F' L' F' U2 L' U' D2 B D' F B' U2",
+      "source": "https://ruwix.com/the-rubiks-cube/rubiks-cube-patterns-algorithms/more-rubiks-patterns/",
+      "picture": "https://ruwix.com/pics/rubiks-cube/patterns/twisted-duck-feet.svg",
+      "pictureNet": "RURUURRRURFFFRRFRFUUFFFUUFU"
+    },
+    {
+      "id": "pattern.rons-cube-in-a-cube",
+      "moves": "F D' F' R D F' R' D R D L' F L D R' F D'",
+      "source": "https://ruwix.com/the-rubiks-cube/rubiks-cube-patterns-algorithms/more-rubiks-patterns/",
+      "picture": "https://ruwix.com/pics/rubiks-cube/patterns/rons-cube-in-a-cube.svg",
+      "pictureNet": "UUUUUUUUURRLRRLLLLBFFBFFBBB"
+    },
+    {
+      "id": "pattern.crossing-snake",
+      "moves": "R L U2 R L' U2 F2 R2 D2 B2 D2 B2 L2 D2 R2",
+      "source": "https://ruwix.com/the-rubiks-cube/rubiks-cube-patterns-algorithms/more-rubiks-patterns/",
+      "picture": "https://ruwix.com/pics/rubiks-cube/patterns/crossing-snake.svg",
+      "pictureNet": "DDUDUDUDDLRRLRLRRLFFFFFFFFF"
+    },
+    {
+      "id": "pattern.cage",
+      "moves": "L U F2 R L' U2 B' U D B2 L F B' R' L F' R",
+      "source": "https://ruwix.com/the-rubiks-cube/rubiks-cube-patterns-algorithms/more-rubiks-patterns/",
+      "picture": "https://ruwix.com/pics/rubiks-cube/patterns/toms-stripes.svg",
+      "pictureNet": "LUDLUDLUDFRBFRBFRBBFRBFRBFR"
+    },
+    {
+      "id": "pattern.more-crosses",
+      "moves": "F2 B2 R F2 B2 R F2 B2 R F2 B2 R F2 B2 R F2 B2 R",
+      "source": "https://ruwix.com/the-rubiks-cube/rubiks-cube-patterns-algorithms/more-rubiks-patterns/",
+      "picture": "https://ruwix.com/pics/rubiks-cube/patterns/4-crosses.svg",
+      "pictureNet": "FUBUUUFUBRRRRRRRRRDFUFFFDFU"
+    },
+    {
+      "id": "pattern.edge-hexagon",
+      "moves": "D L' U R' B' R B U2 D B D' B' L U D'",
+      "source": "https://ruwix.com/the-rubiks-cube/rubiks-cube-patterns-algorithms/more-rubiks-patterns/",
+      "picture": "https://ruwix.com/pics/rubiks-cube/patterns/edge-hexagon-of-order-3.svg",
+      "pictureNet": "URURUUUUURRRRRFRFRFFFUFFFUF"
+    },
+    {
+      "id": "pattern.edge-triangle",
+      "moves": "U B2 U' F' U' D L' D2 L U D' F D' L2 B2 D'",
+      "source": "https://ruwix.com/the-rubiks-cube/rubiks-cube-patterns-algorithms/more-rubiks-patterns/",
+      "picture": "https://ruwix.com/pics/rubiks-cube/patterns/edge-hexagon-of-order-2.svg",
+      "pictureNet": "UDUDUUUUURRRRRBRBRFFFLFFFLF"
+    },
+    {
+      "id": "pattern.exchanged-rings",
+      "moves": "B' U' B' L' D B U D2 B U L D' L' U' L2 D",
+      "source": "https://ruwix.com/the-rubiks-cube/rubiks-cube-patterns-algorithms/more-rubiks-patterns/",
+      "picture": "https://ruwix.com/pics/rubiks-cube/patterns/exchanged-rings.svg",
+      "pictureNet": "DDDDUUDUDBRBRRBBBBLFLLFFLLL"
+    },
+    {
+      "id": "pattern.twisted-chicken-feet",
+      "moves": "F L' D F' U' B U F U' F R' F2 L U' R' D2",
+      "source": "https://ruwix.com/the-rubiks-cube/rubiks-cube-patterns-algorithms/more-rubiks-patterns/",
+      "picture": "https://ruwix.com/pics/rubiks-cube/patterns/twisted-chicken-feet.svg",
+      "pictureNet": "RRRRURRRURFFFRFFFFUUFUFUUUU"
+    },
+    {
+      "id": "pattern.exchanged-chicken-feet",
+      "moves": "F L' D' B' L F U F' D' F L2 B' R' U L2 D' F",
+      "source": "https://ruwix.com/the-rubiks-cube/rubiks-cube-patterns-algorithms/more-rubiks-patterns/",
+      "picture": "https://ruwix.com/pics/rubiks-cube/patterns/exchanged-chicken-feet.svg",
+      "pictureNet": "DDDDUDDDURBBBRBBBBLLFLFLLLL"
+    },
+    {
+      "id": "pattern.twin-peaks",
+      "moves": "U L2 B2 R2 U R2 D' U L F' U L' D B' U L B' L R' U'",
+      "source": "https://ruwix.com/the-rubiks-cube/rubiks-cube-patterns-algorithms/more-rubiks-patterns/",
+      "picture": "https://ruwix.com/pics/rubiks-cube/patterns/twinpeaks.svg",
+      "pictureNet": "UUUFUULFURRRRRDRDBULFLFFFFF"
+    },
+    {
+      "id": "pattern.corner-pyramid",
+      "moves": "U' D B R' F R B' L' F' B L F R' B' R F' U' D",
+      "source": "https://ruwix.com/the-rubiks-cube/rubiks-cube-patterns-algorithms/more-rubiks-patterns/",
+      "picture": "https://ruwix.com/pics/rubiks-cube/patterns/four-twisted-peaks.svg",
+      "pictureNet": "LLULURURRFFRFRDRDDFUULFULLF"
+    },
+    {
+      "id": "pattern.two-twisted-peaks",
+      "moves": "F B' U F U F U L B L2 B' U F' L U L' B",
+      "source": "https://ruwix.com/the-rubiks-cube/rubiks-cube-patterns-algorithms/more-rubiks-patterns/",
+      "picture": "https://ruwix.com/pics/rubiks-cube/patterns/two-twisted-peaks.svg",
+      "pictureNet": "UUUUUFUFFUURURRRRRFRRFFRFFF"
+    },
+    {
+      "id": "pattern.megatron",
+      "moves": "U L D R' F D2 R2 F2 R' F D2 B L2 U2 D' R2 U R2 B2 L2",
+      "source": "https://ruwix.com/the-rubiks-cube/rubiks-cube-patterns-algorithms/more-rubiks-patterns/",
+      "picture": "https://ruwix.com/pics/rubiks-cube/patterns/megatron.svg",
+      "pictureNet": "BBLBULLLLFFFDRFDDFDDDDFRDRR"
+    },
+    {
+      "id": "pattern.six-two-one",
+      "moves": "U B2 D2 L B' L' U' L' B D2 B2",
+      "source": "https://ruwix.com/the-rubiks-cube/rubiks-cube-patterns-algorithms/more-rubiks-patterns/",
+      "picture": "https://ruwix.com/pics/rubiks-cube/patterns/six-two-one.svg",
+      "pictureNet": "FUUFUULUURRBRRURRUFFFFFFRRD"
+    },
+    {
+      "id": "pattern.yin-yang",
+      "moves": "R L B F R L U' D' F' B' U D",
+      "source": "https://ruwix.com/the-rubiks-cube/rubiks-cube-patterns-algorithms/more-rubiks-patterns/",
+      "picture": "https://ruwix.com/pics/rubiks-cube/patterns/yin-yang.svg",
+      "pictureNet": "RRLRULRLLBFFBRFBBFUUUUFDDDD"
+    },
+    {
+      "id": "pattern.henrys-snake",
+      "moves": "R2 F2 U' D' B2 L2 F2 L2 U D R2 F2",
+      "source": "https://ruwix.com/the-rubiks-cube/rubiks-cube-patterns-algorithms/more-rubiks-patterns/",
+      "picture": "https://ruwix.com/pics/rubiks-cube/patterns/henrys-snake.svg",
+      "pictureNet": "UUUUUUUUURLLRRRLLRBFFBFBFFB"
+    },
+    {
+      "id": "pattern.snake-eyes",
+      "moves": "R2 U2 R2 U2 R2 U2",
+      "source": "https://ruwix.com/the-rubiks-cube/rubiks-cube-patterns-algorithms/more-rubiks-patterns/",
+      "picture": "https://ruwix.com/pics/rubiks-cube/patterns/snake-eyes.svg",
+      "pictureNet": "UUUUUUUUURRRRRRRRRFBFFFBFFF"
+    },
+    {
+      "id": "pattern.glitch",
+      "moves": "F' L' B' R' U' R B L F U",
+      "source": "https://ruwix.com/the-rubiks-cube/rubiks-cube-patterns-algorithms/more-rubiks-patterns/",
+      "picture": "https://ruwix.com/pics/rubiks-cube/patterns/glitch-corners.svg",
+      "pictureNet": "UUUUUFUUURRRFRRRRRFRFFFUFFF"
+    },
+    {
+      "id": "pattern.weirdo",
+      "moves": "R' F' U F2 U' F R' F2 D2 F2 D2 F2 D F2 R2 U2",
+      "source": "https://ruwix.com/the-rubiks-cube/rubiks-cube-patterns-algorithms/more-rubiks-patterns/",
+      "picture": "https://ruwix.com/pics/rubiks-cube/patterns/weirdo.svg",
+      "pictureNet": "DDDDUUDUULLFRRFRRBRBBRFFLFF"
+    },
+    {
+      "id": "pattern.twisted-corners",
+      "moves": "F U D R2 F2 U' B U B U R2 B' U L2 U B2 U2 F2 L2 U'",
+      "source": "https://ruwix.com/the-rubiks-cube/rubiks-cube-patterns-algorithms/more-rubiks-patterns/",
+      "picture": "https://ruwix.com/pics/rubiks-cube/patterns/twisted-corners.svg",
+      "pictureNet": "LUBUUUFURFRURRRFRBLFUFFFDFD"
+    },
+    {
+      "id": "pattern.one-plus-one",
+      "moves": "R L F2 U2 R' L' F2 U2 R2 F2 U R2 L2 F2 B2 D'",
+      "source": "https://ruwix.com/the-rubiks-cube/rubiks-cube-patterns-algorithms/more-rubiks-patterns/",
+      "picture": "https://ruwix.com/pics/rubiks-cube/patterns/plus-with-dot.svg",
+      "pictureNet": "DDDDUDDDDBRBRRRBRBLFLFFFLFL"
     }
   ]
 }

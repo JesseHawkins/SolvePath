@@ -95,3 +95,11 @@ export function rotationTo(state: CubeState, target: Orientation): Move[] {
   if (!entry) throw new Error(`Impossible orientation: ${target.up} up, ${target.front} front`);
   return entry.rotation;
 }
+
+/** A face's 9 stickers (top row first), as seen holding `front` toward you and `top` up. */
+export function faceShown(state: CubeState, front: Face, top: Face): string {
+  const o = ORIENTATIONS.find((x) => x.front === front && x.up === top);
+  if (!o) throw new Error(`Can't hold ${front} in front with ${top} on top`);
+  const turned = applyMoves(state, o.rotation);
+  return Array.from(turned.slice(18, 27), (sticker) => FACES[Math.floor(sticker / 9)]!).join("");
+}

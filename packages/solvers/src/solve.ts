@@ -3,7 +3,7 @@
  * (as scanned, in the user's frame); it gives back a plan whose moves take
  * the cube to the goal.
  */
-import { patternById } from "@solvepath/algs";
+import { goalById } from "@solvepath/algs";
 import {
   applyMoves,
   asSeen,
@@ -45,9 +45,9 @@ export interface SolveOptions {
 
 function patternMoves(goal: GoalId) {
   const id = goal.slice("pattern:".length);
-  const pattern = patternById(id);
-  if (!pattern) throw new Error(`No pattern "${id}"`);
-  return { id: pattern.id, moves: parseAlg(pattern.moves) };
+  const found = goalById(id);
+  if (!found) throw new Error(`No pattern "${id}"`);
+  return { id: found.id, moves: parseAlg(found.moves) };
 }
 
 function humanStages(state: CubeState, method: MethodId, face: Face): SolveStage[] {

@@ -292,3 +292,23 @@ A candid log, updated at the end of every milestone. It's the raw material for t
 **Do differently next time**
 
 - When a solver adds slice moves, test "solve again from after each stage gives zero moves for the done stages" right away. It found the centers problem and the "shortest total" problem at once.
+
+## M8.5: Polish
+
+**What worked**
+
+- **A/B swatch rounds before code.** Four short rounds on a design canvas settled the look (colors, depth, glow, borders, layout of each page). Building it afterward was mostly swapping class strings.
+- **Shared style classes instead of per-page strings.** Thirteen pages each had their own `button` and `panel` strings. One scripted swap to `sp-btn`, `sp-card`, and friends means the next change to the look is one file.
+- **Generate data with a search, check it with a separate test.** The mosaic moves come from a block search; a different, simple test (turn the cube from solved, read the face) checks them. Neither trusts the other.
+- **Read source pictures sticker by sticker.** The pattern reader was first checked on the 15 patterns we already had (it matched all 15), and only then used on the rest. It caught 11 published patterns whose moves don't make their own picture.
+
+**Surprises**
+
+- **A typed array's `.map` returns a typed array.** Mapping cube stickers to face letters with `Uint8Array.map` silently gave zeros. Use `Array.from(array, fn)`.
+- **`display: contents` makes a column's panels part of the outer grid,** which is how one set of panels can be two side columns on a computer and one column (in its own order) on a phone. Don't put it on elements with a role (a `nav` or `fieldset`), only plain wrappers.
+- **A fieldset's legend sits on the card's border** unless it floats. `.sp-card > legend` floats it inside.
+- **Moving a panel into one branch can hide it in the other.** The rescan answer was only drawn while following a plan, so "a very different cube" (which ends the plan) showed nothing. A browser test caught it.
+
+**Do differently next time**
+
+- When splitting a page into columns, list every panel and the states it shows in (following or not, done or not) first, so none ends up only in one state.

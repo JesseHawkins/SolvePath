@@ -18,9 +18,8 @@ import { drawCornerGuide, type CenterMark } from "../vision/drawGuide";
 import { useVisionWorker } from "../vision/useVisionWorker";
 import type { CornerWorkerFrame } from "../vision/worker";
 
-const button =
-  "min-h-11 rounded-xl bg-raised px-4 font-semibold hover:bg-border disabled:opacity-60";
-const primaryButton = "min-h-11 rounded-xl bg-accent px-5 font-semibold text-on-accent";
+const button = "sp-btn";
+const primaryButton = "sp-btn-primary";
 
 export function QuickCheck({
   expected,
@@ -127,10 +126,7 @@ export function QuickCheck({
         <p>{t("quickCheck.help", { color: word(backColor), top: word(topColor) })}</p>
         {check === null ? (
           <>
-            <div
-              className="relative overflow-hidden rounded-3xl border border-border bg-surface"
-              data-testid="quick-check-view"
-            >
+            <div className="relative overflow-hidden sp-card" data-testid="quick-check-view">
               <div className={mirrorPreview ? "-scale-x-100" : undefined}>
                 <video ref={attachVideo} playsInline muted className="block w-full" />
                 <canvas
@@ -147,7 +143,7 @@ export function QuickCheck({
             <p aria-live="polite" className="text-lg font-semibold" data-testid="quick-check-hint">
               {hint}
             </p>
-            <details className="rounded-2xl border border-border bg-surface p-3">
+            <details className="sp-card p-3">
               <summary className="cursor-pointer font-semibold">{t("scanPage.settings")}</summary>
               <div className="mt-2">
                 <CameraPicker choice={choice} cameras={cameras} onChoose={choose} />
@@ -157,7 +153,7 @@ export function QuickCheck({
         ) : (
           <div
             role="status"
-            className="rounded-3xl border border-border bg-surface p-4"
+            className="sp-card p-4"
             data-testid="quick-check-result"
             data-match={String(check.match)}
           >

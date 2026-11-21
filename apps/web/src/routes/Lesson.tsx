@@ -23,11 +23,9 @@ import { markedPieces, type MarkedPiece } from "../solver/stageMarks";
 import { useCubeSettings } from "../settings/cubeSettings";
 import { lessonPath } from "./Learn";
 
-const button =
-  "min-h-11 rounded-xl bg-raised px-4 font-semibold hover:bg-border disabled:opacity-60";
-const primary =
-  "min-h-11 rounded-xl bg-accent px-5 font-semibold text-on-accent disabled:opacity-60";
-const panel = "rounded-2xl border border-border bg-surface p-4";
+const button = "sp-btn";
+const primary = "sp-btn-primary";
+const panel = "sp-card p-4";
 
 const NO_MOVES: Move[] = [];
 
@@ -113,81 +111,89 @@ function LessonView({ lesson }: { lesson: Lesson }) {
           </Link>{" "}
           · {t(`learn.courses.${lesson.course}.title`)}
         </p>
-        <h1 id="lesson-heading" className="text-3xl font-bold">
+        <h1 id="lesson-heading" className="sp-title">
           {text.title}
         </h1>
         <p className="mt-2 text-lg">
           <span className="font-semibold">{t("learn.lesson.goal")}:</span> {text.goal}
         </p>
       </div>
-      <ol className="flex list-decimal flex-col gap-2 pl-6">
-        {text.paragraphs.map((p) => (
-          <li key={p}>{p}</li>
-        ))}
-      </ol>
+      {/* A computer: the words on the left, the cube in the middle, the moves and buttons on
+          the right. A phone: all in one column, in this order. */}
+      <div className="grid grid-cols-[minmax(0,1fr)] gap-6 xl:grid-cols-[minmax(0,22rem)_minmax(0,1fr)_minmax(0,24rem)]">
+        <ol className="flex list-decimal flex-col gap-2 pl-6 xl:col-start-1 xl:row-start-1 xl:text-lg">
+          {text.paragraphs.map((p) => (
+            <li key={p}>{p}</li>
+          ))}
+        </ol>
 
-      {lesson.id === "notation.turns" ? (
-        <NotationPractice onDone={() => void finishLesson(lesson.id)} />
-      ) : (
-        lesson.drill && <Example drillId={lesson.drill} />
-      )}
-
-      {algs.length > 0 && (
-        <div className={panel}>
-          <h2 className="mb-2 text-lg font-semibold">{t("learn.lesson.algs")}</h2>
-          <ul className="flex flex-col gap-3">
-            {algs.map((a) => {
-              const others = alsoIn(lesson, a.moves);
-              return (
-                <li key={a.moves}>
-                  {a.name && <p className="font-semibold">{a.name}</p>}
-                  <p className="font-mono text-lg">{a.moves}</p>
-                  {a.uses.map((use) => (
-                    <p key={use} className="text-sm text-muted">
-                      {use}
-                    </p>
-                  ))}
-                  {others.length > 0 && (
-                    <p className="text-sm">
-                      {t("learn.lesson.alsoIn", {
-                        where: others.map((l) => lessonTitle(t, l.id)).join(", "),
-                      })}
-                    </p>
-                  )}
-                </li>
-              );
-            })}
-          </ul>
+        <div className="xl:col-start-2 xl:row-start-1 xl:self-start">
+          {lesson.id === "notation.turns" ? (
+            <NotationPractice onDone={() => void finishLesson(lesson.id)} />
+          ) : (
+            lesson.drill && <Example drillId={lesson.drill} />
+          )}
         </div>
-      )}
 
-      {lesson.drill && <PracticeOnCube drillId={lesson.drill} />}
+        <div className="flex flex-col gap-6 xl:col-start-3 xl:row-start-1 xl:self-start">
+          {algs.length > 0 && (
+            <div className={panel}>
+              <h2 className="mb-2 text-lg font-semibold">{t("learn.lesson.algs")}</h2>
+              <ul className="flex flex-col gap-3">
+                {algs.map((a) => {
+                  const others = alsoIn(lesson, a.moves);
+                  return (
+                    <li key={a.moves}>
+                      {a.name && <p className="font-semibold">{a.name}</p>}
+                      <p className="font-mono text-lg">{a.moves}</p>
+                      {a.uses.map((use) => (
+                        <p key={use} className="text-sm text-muted">
+                          {use}
+                        </p>
+                      ))}
+                      {others.length > 0 && (
+                        <p className="text-sm">
+                          {t("learn.lesson.alsoIn", {
+                            where: others.map((l) => lessonTitle(t, l.id)).join(", "),
+                          })}
+                        </p>
+                      )}
+                    </li>
+                  );
+                })}
+              </ul>
+            </div>
+          )}
 
-      <div className="flex flex-wrap items-center gap-3">
-        {done ? (
-          <p className="font-semibold text-success" role="status" data-testid="lesson-done">
-            {t("learn.lesson.isDone")}
-          </p>
-        ) : (
-          <button
-            type="button"
-            className={primary}
-            onClick={() => void finishLesson(lesson.id)}
-            data-testid="lesson-finish"
-          >
-            {t("learn.lesson.done")}
-          </button>
-        )}
-        {nextLesson && (
-          <button
-            type="button"
-            className={button}
-            onClick={() => void navigate(lessonPath(nextLesson.id))}
-          >
-            {t("learn.lesson.nextLesson", { title: lessonTitle(t, nextLesson.id) })}
-          </button>
-        )}
-        <GuideLink anchor="learn.lessons">{t("learn.lesson.howTo")}</GuideLink>
+          {lesson.drill && <PracticeOnCube drillId={lesson.drill} />}
+
+          <div className="flex flex-wrap items-center gap-3">
+            {done ? (
+              <p className="font-semibold text-success" role="status" data-testid="lesson-done">
+                {t("learn.lesson.isDone")}
+              </p>
+            ) : (
+              <button
+                type="button"
+                className={primary}
+                onClick={() => void finishLesson(lesson.id)}
+                data-testid="lesson-finish"
+              >
+                {t("learn.lesson.done")}
+              </button>
+            )}
+            {nextLesson && (
+              <button
+                type="button"
+                className={button}
+                onClick={() => void navigate(lessonPath(nextLesson.id))}
+              >
+                {t("learn.lesson.nextLesson", { title: lessonTitle(t, nextLesson.id) })}
+              </button>
+            )}
+            <GuideLink anchor="learn.lessons">{t("learn.lesson.howTo")}</GuideLink>
+          </div>
+        </div>
       </div>
     </section>
   );

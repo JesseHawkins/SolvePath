@@ -2,15 +2,37 @@
 
 Settings let you change how SolvePath looks and works.
 
+## Colors and wallpaper {#feature.colors}
+
+Open **Colors** in the menu to change how the whole app looks: the theme (or your own color) and the wallpaper behind the pages. Each choice shows a little preview, and your choices are saved on this device.
+
 ## Theme {#settings.appearance.theme}
 
-The theme changes the app's colors.
+The theme sets the app's colors.
 
-- **Dark:** dark background, easy on the eyes. This is the starting theme.
-- **Light:** light background, good in a bright room.
-- **High contrast:** black and white with bright colors, for the clearest possible view.
+- **Blue-black:** dark blue, almost black. This is the starting theme.
+- **Matte graphite:** dark gray, like matte metal.
+- **Soft rainbow:** dark, with a soft rainbow across the whole page.
+- **Light:** a light background, good in a bright room.
+- **High contrast:** black and white with bright colors, for the clearest possible view. Cards are solid (not see-through) and there's no glow.
+- **Custom:** [your own color](#settings.appearance.custom).
 
-Every theme is checked to make sure text is easy to read.
+Every theme is checked to make sure words are easy to read. The cards are like frosted glass, so the wallpaper shows through a little, blurred. If your device is set to reduce see-through things, the cards are solid instead.
+
+## Your own color {#settings.appearance.custom}
+
+Pick **Custom** and choose any color: use the color picker, or type a hex code like `#3b1f5c` (a # and six letters or numbers, 0 to 9 and a to f). The app works out the rest from your color: the cards, the lines, and the words.
+
+Words must always be easy to read, so if your color is in the middle (too light for white words and too dark for black ones), the app makes it a little darker or lighter, and tells you it did.
+
+## Wallpaper {#settings.appearance.wallpaper}
+
+A quiet pattern behind every page, drawn in the theme's colors. Pick one:
+
+- **None:** just the theme color.
+- **Cube grid** (the starting one), **Stacked cubes**, **Facets**, **Dot grid**, **Sticker tiles**, **Honeycomb**, **Pinstripe**, and **Triangles**.
+- **Random:** shapes scattered at random. Press **Shuffle** for a new pattern.
+- **Your cube:** little copies of the cube on the [Solve](#feature.solve) page. When that cube changes, so does the wallpaper.
 
 ## Arrows {#settings.cube.arrows}
 

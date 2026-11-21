@@ -11,6 +11,7 @@ import ollData from "../data/oll.json";
 import patternData from "../data/patterns.json";
 import pllData from "../data/pll.json";
 import twoLookData from "../data/twolook.json";
+import { mosaicById } from "./mosaics";
 
 export interface AlgVariant {
   moves: string;
@@ -105,4 +106,15 @@ export const PATTERNS: readonly PatternEntry[] = (patternData as { patterns: Pat
 
 export function patternById(id: string): PatternEntry | undefined {
   return PATTERNS.find((p) => p.id === id);
+}
+
+/** Something to make on a solved cube: a pattern, or one cube of a mosaic ("mosaic.heart.2"). */
+export function goalById(id: string): { id: string; moves: string } | undefined {
+  const cube = /^(mosaic\.[a-z0-9-]+)\.(\d+)$/.exec(id);
+  if (cube) {
+    const tile = mosaicById(cube[1]!)?.tiles[Number(cube[2]) - 1];
+    return tile ? { id, moves: tile.moves } : undefined;
+  }
+  const pattern = patternById(id);
+  return pattern ? { id: pattern.id, moves: pattern.moves } : undefined;
 }

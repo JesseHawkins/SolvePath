@@ -35,10 +35,8 @@ import { useThemeTokens } from "../theme/useThemeTokens";
 import { grabFrame, saveMirror, savedMirror, useCamera, useFramePump } from "../vision/camera";
 import type { CornerWorkerFrame } from "../vision/worker";
 
-const button =
-  "min-h-11 rounded-xl bg-raised px-4 font-semibold hover:bg-border disabled:opacity-60";
-const primaryButton =
-  "min-h-11 rounded-xl bg-accent px-5 font-semibold text-on-accent disabled:opacity-60";
+const button = "sp-btn";
+const primaryButton = "sp-btn-primary";
 
 /** The standard colors, for telling a flipped picture apart without calibrating. */
 const KNOWN_COLORS = Object.fromEntries(
@@ -328,7 +326,7 @@ export function ScanLab() {
 
   return (
     <section aria-labelledby="scan-heading" className="flex flex-col gap-6 max-lg:gap-3">
-      <h1 id="scan-heading" className="text-3xl font-bold max-lg:text-2xl">
+      <h1 id="scan-heading" className="sp-title">
         <GuideLink anchor="feature.scan-lab">{t("scan.heading")}</GuideLink>
       </h1>
       {/* On a phone the intro goes to the end; the privacy promise stays at the top. */}
@@ -345,7 +343,7 @@ export function ScanLab() {
           }`}
         >
           <div
-            className="relative mx-auto w-full max-w-[min(100%,calc(75dvh*var(--aspect)))] overflow-hidden rounded-3xl border border-border bg-surface max-lg:max-w-[min(100%,calc(44dvh*var(--aspect)))]"
+            className="relative mx-auto w-full max-w-[min(100%,calc(75dvh*var(--aspect)))] overflow-hidden sp-card max-lg:max-w-[min(100%,calc(44dvh*var(--aspect)))]"
             style={{ "--aspect": aspect } as React.CSSProperties}
             data-testid="scan-view"
             data-step={frame?.step ?? "off"}
@@ -404,11 +402,7 @@ export function ScanLab() {
             )}
           </div>
           {frame?.kind === "corners" && frame.lowLight && frame.step !== "done" && (
-            <p
-              role="status"
-              className="rounded-2xl border border-border bg-surface p-3 text-center"
-              data-testid="scan-low-light"
-            >
+            <p role="status" className="sp-card p-3 text-center" data-testid="scan-low-light">
               <GuideLink anchor="scan.low-light">{t("scan.corner.lowLight")}</GuideLink>
             </p>
           )}
@@ -467,10 +461,7 @@ export function ScanLab() {
             )}
           </div>
 
-          <div
-            className="rounded-2xl border border-border bg-surface p-4"
-            data-testid="scan-progress"
-          >
+          <div className="sp-card p-4" data-testid="scan-progress">
             <h2 className="font-semibold">
               <GuideLink anchor="scan.grip">{t("scan.progress")}</GuideLink>
             </h2>
@@ -492,7 +483,7 @@ export function ScanLab() {
 
           {result && (
             <div
-              className="rounded-2xl border border-border bg-surface p-4"
+              className="sp-card p-4"
               data-testid="scan-result"
               data-facelets={result.ok ? faceletString(result.state) : undefined}
               data-ok={result.ok}
@@ -558,7 +549,7 @@ export function ScanLab() {
             </div>
           )}
 
-          <div className="rounded-2xl border border-border bg-surface p-4">
+          <div className="sp-card p-4">
             <h2 className="font-semibold">
               <GuideLink anchor="scan.check">{t("scan.check.title")}</GuideLink>
             </h2>
@@ -587,7 +578,7 @@ export function ScanLab() {
             </div>
           </div>
 
-          <fieldset className="rounded-2xl border border-border bg-surface p-4">
+          <fieldset className="sp-card p-4">
             <legend className="px-1 font-semibold">
               <GuideLink anchor="settings.scan.method">{t("scan.method.legend")}</GuideLink>
             </legend>
@@ -623,7 +614,7 @@ export function ScanLab() {
             )}
           </fieldset>
 
-          <fieldset className="rounded-2xl border border-border bg-surface p-4">
+          <fieldset className="sp-card p-4">
             <legend className="px-1 font-semibold">
               <GuideLink anchor="settings.scan.capture-mode">{t("scan.mode.legend")}</GuideLink>
             </legend>
@@ -642,7 +633,7 @@ export function ScanLab() {
             ))}
           </fieldset>
 
-          <fieldset className="rounded-2xl border border-border bg-surface p-4">
+          <fieldset className="sp-card p-4">
             <legend className="px-1 font-semibold">
               <GuideLink anchor="settings.scan.flip">{t("scan.flip.legend")}</GuideLink>
             </legend>

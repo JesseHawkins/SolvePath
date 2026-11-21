@@ -26,14 +26,12 @@ const BUTTON_GROUPS = [
 ] as const;
 const HISTORY_SHOWN = 40;
 
-const button =
-  "min-h-11 rounded-xl bg-raised px-4 font-semibold hover:bg-border disabled:opacity-60";
+const button = "sp-btn";
 const turnButton: Record<(typeof BUTTON_GROUPS)[number]["id"], string> = {
-  layer: "min-h-11 rounded-xl bg-raised font-mono font-semibold hover:bg-border",
-  wide: "min-h-11 rounded-xl border-2 border-dashed border-border bg-raised font-mono font-semibold hover:bg-border",
+  layer: "sp-btn px-0 font-mono",
+  wide: "min-h-11 rounded-xl border-2 border-dashed border-line bg-raised font-mono font-semibold hover:bg-border",
 };
-const primaryButton =
-  "min-h-11 rounded-xl bg-accent px-5 font-semibold text-on-accent disabled:opacity-60";
+const primaryButton = "sp-btn-primary";
 
 type Stepping = { moves: Move[]; index: number } | null;
 
@@ -84,7 +82,7 @@ export function VirtualCube() {
 
   return (
     <section aria-labelledby="cube-heading" className="flex flex-col gap-6 max-md:gap-3">
-      <h1 id="cube-heading" className="text-3xl font-bold max-md:text-2xl">
+      <h1 id="cube-heading" className="sp-title">
         <GuideLink anchor="feature.virtual-cube">{t("cube.heading")}</GuideLink>
       </h1>
       {/* On a phone the intro goes to the end, so the cube and its buttons fit on screen. */}
@@ -92,7 +90,7 @@ export function VirtualCube() {
 
       <div className="grid grid-cols-[minmax(0,1fr)] gap-6 max-md:gap-3 md:grid-cols-[minmax(0,1fr)_22rem] md:grid-rows-[auto_1fr]">
         <div className={`${STICKY_STAGE} self-start md:col-start-1 md:row-start-1`}>
-          <div className="mx-auto w-full max-w-[min(100%,70dvh)] rounded-3xl border border-border bg-surface">
+          <div className="mx-auto w-full max-w-[min(100%,70dvh)] sp-card">
             <CubeView
               store={store}
               label={t("cube.label")}
@@ -115,7 +113,7 @@ export function VirtualCube() {
         <div className="flex flex-col gap-4 max-md:gap-3 md:col-start-2 md:row-span-2 md:row-start-1">
           <div
             aria-live="polite"
-            className="rounded-2xl border border-border bg-surface p-4 max-md:order-1 max-md:py-2"
+            className="sp-card p-4 max-md:order-1 max-md:py-2"
             data-testid="cube-status"
             data-solved={solved}
           >
@@ -156,7 +154,7 @@ export function VirtualCube() {
           )}
 
           <form
-            className="flex flex-col gap-2 rounded-2xl border border-border bg-surface p-4 max-md:order-5"
+            className="flex flex-col gap-2 sp-card p-4 max-md:order-5"
             onSubmit={(e) => {
               e.preventDefault();
               const moves = readMoves();
@@ -179,7 +177,7 @@ export function VirtualCube() {
               spellCheck={false}
               aria-describedby="cube-try-help"
               aria-invalid={error}
-              className="min-h-11 rounded-xl border border-border bg-raised px-3 font-mono"
+              className="sp-field font-mono"
             />
             <p id="cube-try-help" className="text-sm text-muted">
               {error ? (
@@ -234,7 +232,7 @@ export function VirtualCube() {
             )}
           </form>
 
-          <fieldset className="rounded-2xl border border-border bg-surface p-4 max-md:order-6">
+          <fieldset className="sp-card p-4 max-md:order-6">
             <legend className="px-1 font-semibold">
               <GuideLink anchor="settings.cube.arrows">{t("cube.arrows.legend")}</GuideLink>
             </legend>
@@ -297,7 +295,7 @@ export function VirtualCube() {
             </div>
           ))}
 
-          <div className="rounded-2xl border border-border bg-surface p-4 max-md:order-7">
+          <div className="sp-card p-4 max-md:order-7">
             <h2 className="font-semibold">{t("cube.history")}</h2>
             <p className="mt-1 break-words font-mono text-sm" data-testid="cube-history">
               {history.length === 0 ? (

@@ -59,25 +59,19 @@ export function Diagnostics() {
   return (
     <section aria-labelledby="diag-heading" className="flex flex-col gap-6">
       <div>
-        <h1 id="diag-heading" className="text-3xl font-bold">
+        <h1 id="diag-heading" className="sp-title">
           <GuideLink anchor="feature.diagnostics">{t("diagnostics.heading")}</GuideLink>
         </h1>
         <p className="mt-2 text-muted">{t("diagnostics.intro")}</p>
       </div>
-      <nav
-        aria-labelledby="tools-heading"
-        className="flex flex-col gap-3 rounded-3xl border border-border bg-surface p-4"
-      >
+      <nav aria-labelledby="tools-heading" className="flex flex-col gap-3 sp-card p-4">
         <h2 id="tools-heading" className="text-xl font-bold">
           {t("diagnostics.tools")}
         </h2>
         <ul className="grid gap-3 sm:grid-cols-2">
           {TOOLS.map((tool) => (
             <li key={tool.to} className="flex flex-col gap-1">
-              <Link
-                to={tool.to}
-                className="flex min-h-11 items-center rounded-xl bg-raised px-4 font-semibold hover:bg-border"
-              >
+              <Link to={tool.to} className="sp-btn">
                 {t(`diagnostics.${tool.key}`)}
               </Link>
               <span className="text-sm text-muted">{t(`diagnostics.${tool.key}Help`)}</span>
@@ -90,12 +84,12 @@ export function Diagnostics() {
           type="button"
           onClick={() => void run()}
           disabled={state.status === "running"}
-          className="min-h-11 rounded-xl bg-accent px-5 font-semibold text-on-accent disabled:opacity-60"
+          className="sp-btn-primary"
         >
           {state.status === "running" ? t("diagnostics.running") : t("diagnostics.run")}
         </button>
       </div>
-      <div aria-live="polite" className="rounded-3xl border border-border bg-surface p-6">
+      <div aria-live="polite" className="sp-card p-6">
         <p data-testid="diag-status" data-status={state.status} className="font-semibold">
           {state.status === "pass" && <span className="text-success">{t("diagnostics.pass")}</span>}
           {state.status === "fail" && <span className="text-danger">{t("diagnostics.fail")}</span>}

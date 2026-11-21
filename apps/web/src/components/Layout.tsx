@@ -2,40 +2,108 @@ import { useState } from "react";
 import { NavLink, Outlet, useLocation } from "react-router";
 import { useTranslation } from "react-i18next";
 import { APP_NAME, SOURCE_URL } from "@solvepath/config";
-import { ThemePicker } from "./ThemePicker";
+import { NAV } from "./nav";
+import { Wallpaper } from "./Wallpaper";
 
 const navLinkClass = ({ isActive }: { isActive: boolean }) =>
-  `inline-flex min-h-11 items-center rounded-lg px-3 font-medium ${
-    isActive ? "bg-raised text-text" : "text-muted hover:text-text"
+  `flex min-h-11 items-center gap-3 rounded-xl px-3 font-medium ${
+    isActive
+      ? "bg-raised text-text shadow-[inset_3px_0_0_var(--sp-accent)]"
+      : "text-muted hover:bg-raised hover:text-text"
   }`;
+
+export function NavIcon({ d }: { d: string }) {
+  return (
+    <svg
+      aria-hidden="true"
+      viewBox="0 0 20 20"
+      className="size-5 shrink-0"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth={1.6}
+      strokeLinejoin="round"
+      strokeLinecap="round"
+    >
+      <path d={d} />
+    </svg>
+  );
+}
+
+function Logo() {
+  return (
+    <NavLink
+      to="/"
+      className="flex items-center gap-2.5 font-display text-xl font-bold tracking-tight"
+    >
+      <svg aria-hidden="true" viewBox="0 0 18 18" className="size-6">
+        <rect x="1" y="1" width="7" height="7" rx="2" className="fill-accent" />
+        <rect x="10" y="1" width="7" height="7" rx="2" className="fill-text" fillOpacity={0.85} />
+        <rect x="1" y="10" width="7" height="7" rx="2" className="fill-text" fillOpacity={0.85} />
+        <rect x="10" y="10" width="7" height="7" rx="2" className="fill-text" fillOpacity={0.35} />
+      </svg>
+      {APP_NAME}
+    </NavLink>
+  );
+}
+
+function NavLinks() {
+  const { t } = useTranslation();
+  return (
+    <>
+      {NAV.map((item) => (
+        <NavLink
+          key={item.key}
+          to={item.to}
+          end={"end" in item}
+          className={(state) =>
+            `${navLinkClass(state)} ${state.isActive ? "[&_svg]:text-accent" : ""}`
+          }
+        >
+          <NavIcon d={item.icon} />
+          {t(`nav.${item.key}`)}
+        </NavLink>
+      ))}
+    </>
+  );
+}
 
 export function Layout() {
   const { t } = useTranslation();
-  // On a phone the links and theme hide behind a Menu button, so the page gets the screen.
+  // Below the rail's width the links hide behind a Menu button, so the page gets the screen.
   // The menu belongs to the page it was opened on, so going anywhere closes it.
   const location = useLocation();
   const [openOn, setOpenOn] = useState<string | null>(null);
   const menu = openOn === location.key;
   return (
-    <div className="flex min-h-dvh flex-col">
+    <div className="min-h-dvh lg:flex">
+      <Wallpaper />
       <a
         href="#main"
         className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:rounded-lg focus:bg-accent focus:px-4 focus:py-2 focus:text-on-accent"
       >
         {t("common.skipToContent")}
       </a>
-      {/* Sticky on a computer. On a phone (or a phone on its side) it scrolls away. */}
-      <header className="z-40 border-b border-border bg-bg/90 backdrop-blur md:sticky md:top-0 short:static">
-        <div className="mx-auto flex max-w-5xl flex-wrap items-center justify-between gap-x-3 gap-y-1 px-4 py-2">
-          <NavLink to="/" className="text-xl font-bold tracking-tight">
-            {APP_NAME}
-          </NavLink>
+
+      {/* A computer: a rail down the left side that stays put. */}
+      <aside className="hidden border-r border-line/40 bg-bg/55 backdrop-blur-xl lg:sticky lg:top-0 lg:flex lg:h-dvh lg:w-60 lg:shrink-0 lg:flex-col lg:gap-7 lg:px-3.5 lg:py-6">
+        <div className="px-2.5">
+          <Logo />
+        </div>
+        <nav aria-label={t("nav.label")} className="flex flex-col gap-1">
+          <NavLinks />
+        </nav>
+      </aside>
+
+      {/* A phone or tablet: a bar on top, with the menu behind a button. */}
+      <header className="z-40 border-b border-line/40 bg-bg/90 backdrop-blur md:sticky md:top-0 short:static lg:hidden">
+        <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1 px-4 py-2">
+          <Logo />
           <button
             type="button"
             aria-expanded={menu}
             aria-controls="site-menu"
             onClick={() => setOpenOn(menu ? null : location.key)}
-            className="inline-flex min-h-11 items-center gap-2 rounded-lg border border-border px-3 font-medium md:hidden"
+            className="sp-btn px-3"
           >
             <svg aria-hidden="true" viewBox="0 0 20 20" className="size-5" fill="currentColor">
               {menu ? (
@@ -46,60 +114,34 @@ export function Layout() {
             </svg>
             {t("nav.menu")}
           </button>
-          <div
+          <nav
             id="site-menu"
-            className={`flex flex-wrap items-center justify-between gap-3 max-md:w-full max-md:pb-2 md:contents ${
-              menu ? "" : "max-md:hidden"
-            }`}
+            aria-label={t("nav.label")}
+            hidden={!menu}
+            className={`w-full grid-cols-2 gap-1 pb-2 sm:grid-cols-3 md:grid-cols-5 ${menu ? "grid" : "hidden"}`}
           >
-            <nav aria-label={t("nav.label")} className="flex flex-wrap gap-1">
-              <NavLink to="/" end className={navLinkClass}>
-                {t("nav.home")}
-              </NavLink>
-              <NavLink to="/cube" className={navLinkClass}>
-                {t("nav.cube")}
-              </NavLink>
-              <NavLink to="/solve" className={navLinkClass}>
-                {t("nav.solve")}
-              </NavLink>
-              <NavLink to="/learn" className={navLinkClass}>
-                {t("nav.learn")}
-              </NavLink>
-              <NavLink to="/timer" className={navLinkClass}>
-                {t("nav.timer")}
-              </NavLink>
-              <NavLink to="/patterns" className={navLinkClass}>
-                {t("nav.patterns")}
-              </NavLink>
-              <NavLink to="/practice" className={navLinkClass}>
-                {t("nav.practice")}
-              </NavLink>
-              <NavLink to="/scan" className={navLinkClass}>
-                {t("nav.scan")}
-              </NavLink>
-              <NavLink to="/guide" className={navLinkClass}>
-                {t("nav.guide")}
-              </NavLink>
-            </nav>
-            <ThemePicker />
-          </div>
+            <NavLinks />
+          </nav>
         </div>
       </header>
-      <main
-        id="main"
-        tabIndex={-1}
-        className="mx-auto w-full max-w-5xl flex-1 px-4 py-8 outline-none max-md:py-3"
-      >
-        <Outlet />
-      </main>
-      <footer className="border-t border-border px-4 py-6 text-center text-sm text-muted">
-        <p>
-          {t("footer.promise")}{" "}
-          <a href={SOURCE_URL} className="underline underline-offset-4" rel="noopener noreferrer">
-            {t("footer.source")}
-          </a>
-        </p>
-      </footer>
+
+      <div className="flex min-w-0 flex-1 flex-col">
+        <main
+          id="main"
+          tabIndex={-1}
+          className="mx-auto w-full max-w-[1760px] flex-1 px-4 py-6 outline-none max-md:py-3 md:px-8 lg:px-10 lg:py-8"
+        >
+          <Outlet />
+        </main>
+        <footer className="px-4 py-6 text-center text-sm text-muted">
+          <p>
+            {t("footer.promise")}{" "}
+            <a href={SOURCE_URL} className="underline underline-offset-4" rel="noopener noreferrer">
+              {t("footer.source")}
+            </a>
+          </p>
+        </footer>
+      </div>
     </div>
   );
 }

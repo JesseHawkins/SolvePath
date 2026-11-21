@@ -77,7 +77,7 @@ export function ScanToSolve({
         <>
           <button
             type="button"
-            className="min-h-11 self-start rounded-xl bg-accent px-5 font-semibold text-on-accent"
+            className="sp-btn-primary self-start"
             onClick={() => {
               onSolve?.();
               if (rescan) {
@@ -105,7 +105,7 @@ export function ScanToSolve({
           />
           <button
             type="button"
-            className="min-h-11 self-start rounded-xl bg-surface px-4 font-semibold hover:bg-border"
+            className="sp-btn self-start"
             onClick={() => void navigator.clipboard.writeText(setup).then(() => setCopied(true))}
           >
             {copied ? t("benchmark.copied") : t("scan.confirm.copy")}

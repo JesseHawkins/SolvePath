@@ -1,7 +1,7 @@
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import { Link, useLocation, useNavigate, useSearchParams } from "react-router";
-import { patternById } from "@solvepath/algs";
+import { mosaicById, mosaicGoalId, patternById } from "@solvepath/algs";
 import {
   applyMoves,
   formatAlg,
@@ -15,6 +15,7 @@ import {
 } from "@solvepath/cube-core";
 import { makePlan, type GoalId, type SolvePlan } from "@solvepath/solvers";
 import { CubeThumb } from "../components/CubeThumb";
+import { MosaicPicture } from "../components/MosaicPicture";
 import { CubeTools, CubeView } from "../cube3d/CubeView";
 import { createCubeStore } from "../cube3d/store";
 import { STICKY_ACTIONS, STICKY_STAGE } from "../components/phoneLayout";
@@ -33,11 +34,21 @@ import { useSavedCube } from "../solver/savedCube";
 import { stageMarks } from "../solver/stageMarks";
 import { caseName, faceColor, moveText, stageText, whiteFace } from "../solver/labels";
 
-const button =
-  "min-h-11 rounded-xl bg-raised px-4 font-semibold hover:bg-border disabled:opacity-60";
-const primaryButton =
-  "min-h-11 rounded-xl bg-accent px-5 font-semibold text-on-accent disabled:opacity-60";
-const panel = "rounded-2xl border border-border bg-surface p-4";
+const button = "sp-btn";
+const primaryButton = "sp-btn-primary";
+const panel = "sp-card p-4";
+
+/*
+ * The panels beside the cube. A computer gets three columns: getting ready (or the plan) on
+ * the left, the cube in the middle, choices (or this step) on the right. A tablet stacks both
+ * groups beside the cube. A phone puts every panel in one column, in its own order.
+ */
+const SIDE =
+  "flex flex-col gap-4 max-md:gap-3 md:col-start-2 md:row-span-2 md:row-start-1 xl:contents";
+const LEFT =
+  "flex flex-col gap-4 max-md:contents xl:col-start-1 xl:row-span-2 xl:row-start-1 xl:self-start";
+const RIGHT =
+  "flex flex-col gap-4 max-md:contents xl:col-start-3 xl:row-span-2 xl:row-start-1 xl:self-start";
 /** Big parts of a solve, after which a quick check is suggested. */
 const CHECK_AFTER = new Set([
   "cross",
@@ -64,8 +75,18 @@ function restoreFollow(goal: GoalId): Following | null {
 export function Solve() {
   const { t } = useTranslation();
   const [params, setParams] = useSearchParams();
+  // The goal: solved, a pattern (?pattern=checkerboard), or one cube of a picture made of
+  // several cubes (?mosaic=heart&cube=2).
   const patternKey = params.get("pattern");
-  const pattern = patternKey ? patternById(`pattern.${patternKey}`) : undefined;
+  const mosaicKey = params.get("mosaic");
+  const mosaic = mosaicKey ? mosaicById(`mosaic.${mosaicKey}`) : undefined;
+  const mosaicCube = Number(params.get("cube") ?? "1");
+  const tile = mosaic?.tiles[mosaicCube - 1];
+  const pattern = tile
+    ? { id: mosaicGoalId(mosaic, mosaicCube), moves: tile.moves }
+    : patternKey
+      ? patternById(`pattern.${patternKey}`)
+      : undefined;
   const goal: GoalId = pattern ? `pattern:${pattern.id}` : "solved";
   // Back from a rescan: compare and update the saved cube first, so everything below
   // starts from the right place.
@@ -304,19 +325,57 @@ export function Solve() {
       });
   };
 
-  const patternName = pattern ? t(`patterns.names.${patternKey as "superflip"}`) : null;
+  const patternName = tile
+    ? t("patterns.mosaics.cubeOf", {
+        name: t(`patterns.mosaics.names.${mosaicKey as "heart"}`),
+        cube: mosaicCube,
+        total: mosaic.tiles.length,
+      })
+    : pattern
+      ? t(`patterns.names.${patternKey as "superflip"}`)
+      : null;
+  // A picture's cube shows its part on one face: how to hold it when it's made.
+  const holdNote = tile
+    ? t("patterns.mosaics.hold", {
+        front: t(`colors.${faceColor(tile.front)}`),
+        top: t(`colors.${faceColor(tile.top)}`),
+      })
+    : null;
+
+  // A rescan's answer and the quick check go above everything else beside the cube.
+  const notes = (
+    <>
+      {rescan && (
+        <RescanCard
+          view={rescan}
+          onDismiss={() => setRescan(null)}
+          onReplan={(setup) => replan(setup)}
+        />
+      )}
+      {checking && following && (
+        <QuickCheck
+          expected={stateAfter(following.start, following.plan, cursor)}
+          onClose={() => setChecking(false)}
+          onRescan={() => {
+            setChecking(false);
+            askRescan("scan");
+          }}
+        />
+      )}
+    </>
+  );
 
   return (
     <section aria-labelledby="solve-heading" className="flex flex-col gap-6 max-md:gap-3">
-      <h1 id="solve-heading" className="text-3xl font-bold max-md:text-2xl">
+      <h1 id="solve-heading" className="sp-title">
         <GuideLink anchor="feature.solve">{t("solve.heading")}</GuideLink>
       </h1>
       {/* On a phone the intro goes to the end, so the cube and its buttons fit on screen. */}
       <p className="text-muted max-md:order-last md:-mt-4">{t("solve.intro")}</p>
 
-      <div className="grid grid-cols-[minmax(0,1fr)] gap-6 max-md:gap-3 md:grid-cols-[minmax(0,1fr)_24rem] md:grid-rows-[auto_1fr]">
-        <div className={`${STICKY_STAGE} self-start md:col-start-1 md:row-start-1`}>
-          <div className="mx-auto w-full max-w-[min(100%,70dvh)] rounded-3xl border border-border bg-surface">
+      <div className="grid grid-cols-[minmax(0,1fr)] gap-6 max-md:gap-3 md:grid-cols-[minmax(0,1fr)_24rem] md:grid-rows-[auto_1fr] xl:grid-cols-[20rem_minmax(0,1fr)_25rem] 2xl:grid-cols-[22rem_minmax(0,1fr)_27rem]">
+        <div className={`${STICKY_STAGE} self-start md:col-start-1 md:row-start-1 xl:col-start-2`}>
+          <div className="sp-card mx-auto w-full max-w-[min(100%,72dvh)]">
             <CubeView
               store={store}
               label={t("solve.cubeLabel")}
@@ -328,48 +387,34 @@ export function Solve() {
             />
           </div>
         </div>
-        <div className="mx-auto w-full max-w-[min(100%,70dvh)] self-start max-md:order-last md:col-start-1 md:row-start-2">
+        <div className="mx-auto w-full max-w-[min(100%,72dvh)] self-start max-md:order-last md:col-start-1 md:row-start-2 xl:col-start-2">
           <CubeTools />
         </div>
-        <div className="flex flex-col gap-4 max-md:gap-3 md:col-start-2 md:row-span-2 md:row-start-1">
-          {rescan && (
-            <RescanCard
-              view={rescan}
-              onDismiss={() => setRescan(null)}
-              onReplan={(setup) => replan(setup)}
-            />
-          )}
-          {checking && following && (
-            <QuickCheck
-              expected={stateAfter(following.start, following.plan, cursor)}
-              onClose={() => setChecking(false)}
-              onRescan={() => {
-                setChecking(false);
-                askRescan("scan");
-              }}
-            />
-          )}
-          {following ? (
-            <FollowPanel
-              following={following}
-              cursor={cursor}
-              marked={markedCount > 0}
-              onNext={forward}
-              onBack={back}
-              onPlayStage={(end) => {
-                store.getState().doMoves(steps.slice(cursor, end).map((s) => s.move));
-                setCursor(end);
-              }}
-              onJump={(to) => {
-                setCube([...following.startMoves, ...steps.slice(0, to).map((x) => x.move)]);
-                setCursor(to);
-              }}
-              onRestart={stopFollowing}
-              onRescan={askRescan}
-              onQuickCheck={() => setChecking(true)}
-            />
-          ) : (
-            <div className="flex flex-col gap-4">
+        {following ? (
+          <FollowPanel
+            following={following}
+            cursor={cursor}
+            marked={markedCount > 0}
+            onNext={forward}
+            onBack={back}
+            onPlayStage={(end) => {
+              store.getState().doMoves(steps.slice(cursor, end).map((s) => s.move));
+              setCursor(end);
+            }}
+            onJump={(to) => {
+              setCube([...following.startMoves, ...steps.slice(0, to).map((x) => x.move)]);
+              setCursor(to);
+            }}
+            onRestart={stopFollowing}
+            onRescan={askRescan}
+            onQuickCheck={() => setChecking(true)}
+            holdNote={holdNote}
+            notes={notes}
+          />
+        ) : (
+          <div className={SIDE}>
+            <div className={LEFT}>
+              {notes}
               <div className={panel}>
                 <h2 className="font-semibold">{t("solve.setup")}</h2>
                 <div className="mt-2 flex flex-wrap gap-2">
@@ -450,7 +495,7 @@ export function Solve() {
                       spellCheck={false}
                       aria-invalid={badMoves}
                       aria-describedby="solve-moves-help"
-                      className="min-h-11 min-w-0 flex-1 rounded-xl border border-border bg-raised px-3 font-mono"
+                      className="sp-field min-w-0 flex-1 font-mono"
                     />
                     <button type="submit" className={button}>
                       {t("cube.doAll")}
@@ -462,6 +507,45 @@ export function Solve() {
                 </form>
               </div>
 
+              <div className={panel}>
+                <h2 className="font-semibold">{t("solve.goal")}</h2>
+                {pattern && patternName ? (
+                  <div className="mt-2 flex items-center gap-3">
+                    {mosaic && tile ? (
+                      <MosaicPicture
+                        mosaic={mosaic}
+                        picked={mosaicCube}
+                        label={t("patterns.picture", { name: patternName })}
+                        className="w-16 shrink-0"
+                      />
+                    ) : (
+                      <CubeThumb
+                        state={applyMoves(solvedState(), parseAlg(pattern.moves))}
+                        label={t("patterns.picture", { name: patternName })}
+                        className="size-16"
+                      />
+                    )}
+                    <div className="flex flex-col gap-1">
+                      <p data-testid="solve-goal">
+                        {t("solve.goalPattern", { name: patternName })}
+                      </p>
+                      {holdNote && <p className="text-sm text-muted">{holdNote}</p>}
+                      <Link to="/solve" className="text-sm underline underline-offset-4">
+                        {t("solve.goalSolved")}
+                      </Link>
+                    </div>
+                  </div>
+                ) : (
+                  <div className="mt-2 flex flex-col gap-1">
+                    <p data-testid="solve-goal">{t("solve.goalSolved")}</p>
+                    <Link to="/patterns" className="text-sm underline underline-offset-4">
+                      {t("nav.patterns")}
+                    </Link>
+                  </div>
+                )}
+              </div>
+            </div>
+            <div className={RIGHT}>
               <fieldset className={panel}>
                 <legend className="px-1 font-semibold">
                   <GuideLink anchor="settings.solve.method">{t("solve.method")}</GuideLink>
@@ -516,34 +600,6 @@ export function Solve() {
                 </fieldset>
               )}
 
-              <div className={panel}>
-                <h2 className="font-semibold">{t("solve.goal")}</h2>
-                {pattern && patternName ? (
-                  <div className="mt-2 flex items-center gap-3">
-                    <CubeThumb
-                      state={applyMoves(solvedState(), parseAlg(pattern.moves))}
-                      label={t("patterns.picture", { name: patternName })}
-                      className="size-16"
-                    />
-                    <div className="flex flex-col gap-1">
-                      <p data-testid="solve-goal">
-                        {t("solve.goalPattern", { name: patternName })}
-                      </p>
-                      <Link to="/solve" className="text-sm underline underline-offset-4">
-                        {t("solve.goalSolved")}
-                      </Link>
-                    </div>
-                  </div>
-                ) : (
-                  <div className="mt-2 flex flex-col gap-1">
-                    <p data-testid="solve-goal">{t("solve.goalSolved")}</p>
-                    <Link to="/patterns" className="text-sm underline underline-offset-4">
-                      {t("nav.patterns")}
-                    </Link>
-                  </div>
-                )}
-              </div>
-
               <div className={STICKY_ACTIONS}>
                 <button
                   type="button"
@@ -560,8 +616,8 @@ export function Solve() {
                 )}
               </div>
             </div>
-          )}
-        </div>
+          </div>
+        )}
       </div>
     </section>
   );
@@ -578,6 +634,8 @@ function FollowPanel({
   onRescan,
   onQuickCheck,
   marked,
+  notes,
+  holdNote,
 }: {
   following: Following;
   cursor: number;
@@ -590,6 +648,10 @@ function FollowPanel({
   onRestart: () => void;
   onRescan: (how: "scan" | "type") => void;
   onQuickCheck: () => void;
+  /** Rescan answers and the quick check, shown above this step. */
+  notes: ReactNode;
+  /** For one cube of a picture: how to hold it to show its part. */
+  holdNote: string | null;
 }) {
   const { t } = useTranslation();
   const { plan } = following;
@@ -615,169 +677,187 @@ function FollowPanel({
   const isSetup = plan.stages.some((s) => s.kind === "setup");
 
   return (
-    <div className="flex flex-col gap-4 max-md:gap-3" data-testid="solve-follow">
-      <div className={`${panel} max-md:order-4`}>
-        <p className="text-sm text-muted">
-          {t(`methods.${plan.method}.name`)} · {t("solve.totalMoves", { count: plan.totalMoves })}
-        </p>
-        <p className="mt-1">{holdText.purpose}</p>
-        {plan.method === "shortest" && (
-          <p className="mt-1 text-sm text-muted">{t("solve.shortestNote")}</p>
-        )}
-      </div>
-
-      <nav aria-label={t("solve.stagesLabel")} className={`${panel} max-md:order-3`}>
-        <h2 className="font-semibold">{t("solve.stagesLabel")}</h2>
-        <ol className="mt-2 flex flex-wrap gap-2">
-          {plan.stages.map((s, i) => {
-            const isCurrent = i === current && !done;
-            const finished = done || i < current;
-            return (
-              <li key={i}>
-                <button
-                  type="button"
-                  aria-current={isCurrent ? "step" : undefined}
-                  onClick={() => onJump(starts[i]!)}
-                  className={`min-h-11 rounded-xl px-3 text-sm font-medium ${
-                    isCurrent
-                      ? "bg-accent text-on-accent"
-                      : finished
-                        ? "bg-raised text-muted"
-                        : "bg-raised hover:bg-border"
-                  }`}
-                >
-                  {stageText(t, plan, s).title}
-                </button>
-              </li>
-            );
-          })}
-        </ol>
-      </nav>
-
-      <div
-        className={`${panel} max-md:order-1`}
-        aria-live="polite"
-        data-testid="solve-stage"
-        data-kind={stage.kind}
-      >
-        {done ? (
-          <p className="text-xl font-bold text-success" data-testid="solve-done">
-            {isSetup
-              ? t("practice.setUp")
-              : plan.goal === "solved"
-                ? t("solve.done")
-                : t("solve.patternDone")}
+    <div className={SIDE} data-testid="solve-follow">
+      <div className={LEFT}>
+        <div className={`${panel} max-md:order-4`}>
+          <p className="text-sm text-muted">
+            {t(`methods.${plan.method}.name`)} · {t("solve.totalMoves", { count: plan.totalMoves })}
           </p>
-        ) : (
-          <>
-            <p className="text-sm text-muted">
-              {t("solve.stageOf", { current: current + 1, total: plan.stages.length })}
-            </p>
-            <h2 className="text-xl font-bold">
-              <GuideLink anchor="solve.follow">{text.title}</GuideLink>
-            </h2>
-            <p className="mt-1">{text.purpose}</p>
-            {marked && (
-              <p className="mt-1 text-sm text-muted" data-testid="solve-marked">
-                <GuideLink anchor="solve.marks">{t("solve.marked")}</GuideLink>
-              </p>
-            )}
-            {stage.caseId && (
-              <p className="mt-1 text-sm text-muted">
-                {t("solve.case", { name: caseName(t, stage.caseId) })}
-              </p>
-            )}
-            {next && (
-              <p className="mt-3 text-lg font-semibold" data-testid="solve-move-words">
-                {moveText(t, next)}{" "}
-                <span className="font-mono text-muted">({formatMove(next)})</span>
-              </p>
-            )}
-            <p className="mt-3 text-sm font-semibold">{t("solve.stageMoves")}</p>
-            <p className="mt-1 flex flex-wrap gap-1 font-mono" data-testid="solve-stage-moves">
-              {stage.moves.map((m, i) => {
-                const at = starts[current]! + i;
-                return (
-                  <span
-                    key={i}
-                    className={`rounded px-1 ${
-                      at === cursor ? "bg-accent text-on-accent" : at < cursor ? "text-muted" : ""
+          <p className="mt-1">{holdText.purpose}</p>
+          {plan.method === "shortest" && (
+            <p className="mt-1 text-sm text-muted">{t("solve.shortestNote")}</p>
+          )}
+        </div>
+
+        <nav aria-label={t("solve.stagesLabel")} className={`${panel} max-md:order-3`}>
+          <h2 className="font-semibold">{t("solve.stagesLabel")}</h2>
+          <ol className="mt-2 flex flex-wrap gap-2">
+            {plan.stages.map((s, i) => {
+              const isCurrent = i === current && !done;
+              const finished = done || i < current;
+              return (
+                <li key={i}>
+                  <button
+                    type="button"
+                    aria-current={isCurrent ? "step" : undefined}
+                    onClick={() => onJump(starts[i]!)}
+                    className={`min-h-11 rounded-xl px-3 text-sm font-medium ${
+                      isCurrent
+                        ? "bg-accent text-on-accent"
+                        : finished
+                          ? "bg-raised text-muted"
+                          : "bg-raised hover:bg-border"
                     }`}
                   >
-                    {formatMove(m)}
-                  </span>
-                );
-              })}
-            </p>
-          </>
-        )}
-        <p className="mt-3 text-sm text-muted" data-testid="solve-progress">
-          {t("solve.moveOf", { current: Math.min(cursor + 1, steps.length), total: steps.length })}
-        </p>
+                    {stageText(t, plan, s).title}
+                  </button>
+                </li>
+              );
+            })}
+          </ol>
+        </nav>
       </div>
 
-      {done && isSetup && (
-        <button
-          type="button"
-          className={`${primaryButton} min-h-14 text-lg max-md:order-2`}
-          onClick={onRestart}
+      <div className={RIGHT}>
+        {notes}
+        <div
+          className={`${panel} max-md:order-1`}
+          aria-live="polite"
+          data-testid="solve-stage"
+          data-kind={stage.kind}
         >
-          {t("practice.solveNow")}
-        </button>
-      )}
-      {!done && !isSetup && (
-        <div className={`${panel} max-md:order-2`} data-testid="solve-check">
-          <h2 className="font-semibold">
-            <GuideLink anchor="solve.rescan">{t("solve.check.title")}</GuideLink>
-          </h2>
-          {atBoundary ? (
-            <p className="mt-1 text-sm font-medium text-success" data-testid="solve-check-suggest">
-              {t("solve.check.suggest")}
-            </p>
+          {done ? (
+            <>
+              <p className="text-xl font-bold text-success" data-testid="solve-done">
+                {isSetup
+                  ? t("practice.setUp")
+                  : plan.goal === "solved"
+                    ? t("solve.done")
+                    : t("solve.patternDone")}
+              </p>
+              {holdNote && plan.goal !== "solved" && (
+                <p className="mt-1" data-testid="solve-hold-note">
+                  {holdNote}
+                </p>
+              )}
+            </>
           ) : (
-            <p className="mt-1 text-sm text-muted">{t("solve.check.help")}</p>
+            <>
+              <p className="text-sm text-muted">
+                {t("solve.stageOf", { current: current + 1, total: plan.stages.length })}
+              </p>
+              <h2 className="text-xl font-bold">
+                <GuideLink anchor="solve.follow">{text.title}</GuideLink>
+              </h2>
+              <p className="mt-1">{text.purpose}</p>
+              {marked && (
+                <p className="mt-1 text-sm text-muted" data-testid="solve-marked">
+                  <GuideLink anchor="solve.marks">{t("solve.marked")}</GuideLink>
+                </p>
+              )}
+              {stage.caseId && (
+                <p className="mt-1 text-sm text-muted">
+                  {t("solve.case", { name: caseName(t, stage.caseId) })}
+                </p>
+              )}
+              {next && (
+                <p className="mt-3 text-lg font-semibold" data-testid="solve-move-words">
+                  {moveText(t, next)}{" "}
+                  <span className="font-mono text-muted">({formatMove(next)})</span>
+                </p>
+              )}
+              <p className="mt-3 text-sm font-semibold">{t("solve.stageMoves")}</p>
+              <p className="mt-1 flex flex-wrap gap-1 font-mono" data-testid="solve-stage-moves">
+                {stage.moves.map((m, i) => {
+                  const at = starts[current]! + i;
+                  return (
+                    <span
+                      key={i}
+                      className={`rounded px-1 ${
+                        at === cursor ? "bg-accent text-on-accent" : at < cursor ? "text-muted" : ""
+                      }`}
+                    >
+                      {formatMove(m)}
+                    </span>
+                  );
+                })}
+              </p>
+            </>
           )}
-          <div className="mt-2 flex flex-wrap gap-2">
-            <button type="button" className={button} onClick={() => onRescan("scan")}>
-              {t("solve.rescan.scan")}
-            </button>
-            <button type="button" className={button} onClick={onQuickCheck}>
-              {t("solve.check.quick")}
-            </button>
-            <button type="button" className={button} onClick={() => onRescan("type")}>
-              {t("solve.rescan.type")}
-            </button>
-          </div>
+          <p className="mt-3 text-sm text-muted" data-testid="solve-progress">
+            {t("solve.moveOf", {
+              current: Math.min(cursor + 1, steps.length),
+              total: steps.length,
+            })}
+          </p>
         </div>
-      )}
 
-      <div className={`flex flex-wrap gap-2 max-md:order-last ${STICKY_ACTIONS}`}>
-        <button type="button" className={button} onClick={onBack} disabled={cursor === 0}>
-          {t("solve.back")}
-        </button>
-        {next && (
-          <button type="button" className={`${primaryButton} max-md:flex-1`} onClick={onNext}>
-            {isRotation(next)
-              ? `${t("solve.rotation")} (${formatMove(next)})`
-              : t("solve.next", { move: formatMove(next) })}
+        {done && isSetup && (
+          <button
+            type="button"
+            className={`${primaryButton} min-h-14 text-lg max-md:order-2`}
+            onClick={onRestart}
+          >
+            {t("practice.solveNow")}
           </button>
         )}
-        {!done && cursor < stageEnd && (
-          <button type="button" className={button} onClick={() => onPlayStage(stageEnd)}>
-            {t("solve.playStage")}
-          </button>
+        {!done && !isSetup && (
+          <div className={`${panel} max-md:order-2`} data-testid="solve-check">
+            <h2 className="font-semibold">
+              <GuideLink anchor="solve.rescan">{t("solve.check.title")}</GuideLink>
+            </h2>
+            {atBoundary ? (
+              <p
+                className="mt-1 text-sm font-medium text-success"
+                data-testid="solve-check-suggest"
+              >
+                {t("solve.check.suggest")}
+              </p>
+            ) : (
+              <p className="mt-1 text-sm text-muted">{t("solve.check.help")}</p>
+            )}
+            <div className="mt-2 flex flex-wrap gap-2">
+              <button type="button" className={button} onClick={() => onRescan("scan")}>
+                {t("solve.rescan.scan")}
+              </button>
+              <button type="button" className={button} onClick={onQuickCheck}>
+                {t("solve.check.quick")}
+              </button>
+              <button type="button" className={button} onClick={() => onRescan("type")}>
+                {t("solve.rescan.type")}
+              </button>
+            </div>
+          </div>
         )}
-        <button type="button" className={`${button} max-md:hidden`} onClick={onRestart}>
-          {t("solve.restart")}
-        </button>
+
+        <div className={`flex flex-wrap gap-2 max-md:order-last ${STICKY_ACTIONS}`}>
+          <button type="button" className={button} onClick={onBack} disabled={cursor === 0}>
+            {t("solve.back")}
+          </button>
+          {next && (
+            <button type="button" className={`${primaryButton} max-md:flex-1`} onClick={onNext}>
+              {isRotation(next)
+                ? `${t("solve.rotation")} (${formatMove(next)})`
+                : t("solve.next", { move: formatMove(next) })}
+            </button>
+          )}
+          {!done && cursor < stageEnd && (
+            <button type="button" className={button} onClick={() => onPlayStage(stageEnd)}>
+              {t("solve.playStage")}
+            </button>
+          )}
+          <button type="button" className={`${button} max-md:hidden`} onClick={onRestart}>
+            {t("solve.restart")}
+          </button>
+        </div>
+        {/* On a phone, Start over sits lower down, away from the buttons you press all the time. */}
+        <div className="max-md:order-5 md:hidden">
+          <button type="button" className={button} onClick={onRestart}>
+            {t("solve.restart")}
+          </button>
+        </div>
+        <p className="text-sm text-muted max-md:hidden">{t("solve.keys")}</p>
       </div>
-      {/* On a phone, Start over sits lower down, away from the buttons you press all the time. */}
-      <div className="max-md:order-5 md:hidden">
-        <button type="button" className={button} onClick={onRestart}>
-          {t("solve.restart")}
-        </button>
-      </div>
-      <p className="text-sm text-muted max-md:hidden">{t("solve.keys")}</p>
     </div>
   );
 }

@@ -14,7 +14,7 @@ export function GuideIndex() {
   return (
     <section aria-labelledby="guide-heading" className="flex flex-col gap-6">
       <div>
-        <h1 id="guide-heading" className="text-3xl font-bold">
+        <h1 id="guide-heading" className="sp-title">
           <GuideLink anchor="feature.guide">{t("guide.title")}</GuideLink>
         </h1>
         <p className="mt-2 text-muted">{t("guide.intro")}</p>
@@ -30,7 +30,7 @@ export function GuideIndex() {
           value={query}
           onChange={(event) => setQuery(event.target.value)}
           placeholder={t("guide.searchPlaceholder")}
-          className="mt-2 min-h-11 w-full rounded-xl border border-border bg-raised px-4 text-text placeholder:text-muted"
+          className="sp-field mt-2 w-full px-4"
         />
         {query.trim() !== "" && (
           <div aria-live="polite" className="mt-3">
@@ -42,7 +42,7 @@ export function GuideIndex() {
                   <li key={hit.id}>
                     <Link
                       to={`/guide/${hit.pageId}#${hit.anchor}`}
-                      className="block rounded-xl bg-surface px-4 py-3 hover:bg-raised"
+                      className="sp-card block px-4 py-3 hover:bg-raised"
                     >
                       <span className="font-medium">{hit.title}</span>
                       <span className="block text-sm text-muted">{hit.pageTitle}</span>
@@ -62,7 +62,7 @@ export function GuideIndex() {
             <li key={page.id}>
               <Link
                 to={`/guide/${page.id}`}
-                className="flex min-h-11 items-center rounded-xl bg-surface px-4 py-3 hover:bg-raised"
+                className="sp-card flex min-h-11 items-center px-4 py-3 hover:bg-raised"
               >
                 {page.title}
               </Link>

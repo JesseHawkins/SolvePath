@@ -19,11 +19,9 @@ import { solver } from "../solver/client";
 import { useCubeSettings } from "../settings/cubeSettings";
 import { lessonPath } from "./Learn";
 
-const panel = "rounded-2xl border border-border bg-surface p-4";
-const button =
-  "min-h-11 rounded-xl bg-raised px-4 font-semibold hover:bg-border disabled:opacity-60";
-const primary =
-  "min-h-11 rounded-xl bg-accent px-5 font-semibold text-on-accent disabled:opacity-60";
+const panel = "sp-card p-4";
+const button = "sp-btn";
+const primary = "sp-btn-primary";
 
 /** Lessons with steps to ask about (not Notation). */
 const ASKABLE = LESSONS.filter(
@@ -97,7 +95,7 @@ export function Quiz() {
             {t("learn.heading")}
           </Link>
         </p>
-        <h1 id="quiz-heading" className="text-3xl font-bold">
+        <h1 id="quiz-heading" className="sp-title">
           <GuideLink anchor="learn.quiz">{t("learn.quiz.heading")}</GuideLink>
         </h1>
         <p className="mt-2 text-muted">{t("learn.quiz.intro")}</p>

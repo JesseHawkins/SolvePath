@@ -5,8 +5,7 @@ import { GuideLink } from "../guide/GuideLink";
 import { freshSolver } from "../solver/client";
 
 const CUBES = 50;
-const button =
-  "min-h-11 rounded-xl bg-accent px-5 font-semibold text-on-accent disabled:opacity-60";
+const button = "sp-btn-primary";
 const cell = "border-b border-border px-2 py-1 text-left";
 
 export function Benchmark() {
@@ -36,7 +35,7 @@ export function Benchmark() {
   return (
     <section aria-labelledby="benchmark-heading" className="flex flex-col gap-6">
       <div>
-        <h1 id="benchmark-heading" className="text-3xl font-bold">
+        <h1 id="benchmark-heading" className="sp-title">
           <GuideLink anchor="feature.benchmark">{t("benchmark.heading")}</GuideLink>
         </h1>
         <p className="mt-2 text-muted">{t("benchmark.intro")}</p>
@@ -53,7 +52,7 @@ export function Benchmark() {
       )}
       {result && (
         <div className="flex flex-col gap-4" data-testid="benchmark-result">
-          <div className="rounded-2xl border border-border bg-surface p-4">
+          <div className="sp-card p-4">
             <h2 className="font-semibold">{t("benchmark.tables")}</h2>
             <table className="mt-2 w-full text-sm">
               <tbody>
@@ -90,7 +89,7 @@ export function Benchmark() {
               </tbody>
             </table>
           </div>
-          <div className="rounded-2xl border border-border bg-surface p-4">
+          <div className="sp-card p-4">
             <h2 className="font-semibold">{t("benchmark.methods", { count: CUBES })}</h2>
             <table className="mt-2 w-full text-sm">
               <thead>
@@ -123,7 +122,7 @@ export function Benchmark() {
               </tbody>
             </table>
           </div>
-          <div className="rounded-2xl border border-border bg-surface p-4">
+          <div className="sp-card p-4">
             <h2 className="font-semibold">{t("benchmark.shortest")}</h2>
             <table className="mt-2 w-full text-sm">
               <thead>
@@ -151,7 +150,7 @@ export function Benchmark() {
           <div>
             <button
               type="button"
-              className="min-h-11 rounded-xl bg-raised px-4 font-semibold hover:bg-border"
+              className="sp-btn"
               onClick={() =>
                 void navigator.clipboard
                   .writeText(JSON.stringify(result, null, 1))

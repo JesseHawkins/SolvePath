@@ -32,11 +32,9 @@ import { faceColor } from "../solver/labels";
 import { solver } from "../solver/client";
 import { casePath } from "./Algorithms";
 
-const panel = "rounded-2xl border border-border bg-surface p-4";
-const button =
-  "min-h-11 rounded-xl bg-raised px-4 font-semibold hover:bg-border disabled:opacity-60";
-const primary =
-  "min-h-11 rounded-xl bg-accent px-5 font-semibold text-on-accent disabled:opacity-60";
+const panel = "sp-card p-4";
+const button = "sp-btn";
+const primary = "sp-btn-primary";
 
 /** Naming a case within this long counts as knowing it at a glance. */
 const RECOGNIZE_MS = 4000;
@@ -74,7 +72,7 @@ export function Trainers() {
             {t("learn.heading")}
           </Link>
         </p>
-        <h1 id="trainers-heading" className="text-3xl font-bold">
+        <h1 id="trainers-heading" className="sp-title">
           <GuideLink anchor="learn.trainers">{t("learn.trainers.heading")}</GuideLink>
         </h1>
         <p className="mt-2 text-muted">{t("learn.trainers.intro")}</p>
@@ -96,7 +94,7 @@ export function Trainers() {
               role="radio"
               aria-checked={chosen}
               onClick={() => pickSet(s)}
-              className={`rounded-2xl border-2 bg-surface p-4 text-left ${
+              className={`sp-card border-2 p-4 text-left ${
                 chosen ? "border-accent" : "border-border hover:border-accent"
               }`}
               data-testid="trainer-set"
