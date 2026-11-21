@@ -18,10 +18,10 @@ const canonical = (s: CubeState) =>
   ORIENTATIONS.map((o) => faceletString(asSeen(applyMoves(s, o.rotation)))).sort()[0]!;
 
 describe("patterns", () => {
-  it("has 15 patterns, all different", () => {
-    expect(PATTERNS).toHaveLength(15);
-    expect(new Set(PATTERNS.map((p) => canonical(make(p.moves)))).size).toBe(15);
-    expect(new Set(PATTERNS.map((p) => p.id)).size).toBe(15);
+  it("has 91 patterns, all different", () => {
+    expect(PATTERNS).toHaveLength(91);
+    expect(new Set(PATTERNS.map((p) => canonical(make(p.moves)))).size).toBe(91);
+    expect(new Set(PATTERNS.map((p) => p.id)).size).toBe(91);
   });
 
   for (const p of PATTERNS) {

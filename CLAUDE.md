@@ -4,7 +4,7 @@ Working notes for anyone (human or AI) building SolvePath. Keep this file curren
 
 ## Current milestone
 
-**M8 (More methods): built (2026-11-20), waiting for the owner's try-out** (`docs/milestones/M08.md`). Roux and ZZ solvers on the Solve page, verified CMLL data (42 cases, two sources), Roux and ZZ courses and drills, a CMLL trainer, and drills that solve with their own method. M5 to M7 are also waiting for their try-outs. Next: M9 (accounts, PLAN.md 12). It changes the auth and privacy model, so **ask the owner before starting it** (ground rule 5). The M4 to M8 try-lists carry over: the owner reports anything off.
+**M8.5 (Polish): built (2026-11-21), waiting for the owner's try-out.** The new look (blue-black, sky cyan, frosted cards, Space Grotesk and Inter), a side rail and wide pages on a computer, six themes including Custom, ten wallpapers, 91 patterns, and pictures made of 2 or 4 cubes. See `docs/milestones/M08.5.md` for the try-list. M5 to M8 are also waiting for try-outs. Next: M9 (accounts). It changes the auth and privacy model, so **ask the owner before starting it** (ground rule 5).
 
 Milestone plan: `docs/PLAN.md` Section 12. **Queued owner requests: `docs/PLAN.md` 12.3. Check it at the start of every build.** Changelogs: `docs/milestones/`. Lessons: `docs/LESSONS.md`.
 
@@ -22,25 +22,26 @@ Milestone plan: `docs/PLAN.md` Section 12. **Queued owner requests: `docs/PLAN.m
 
 ## Commands
 
-| Task                                        | Command                                                     |
-| ------------------------------------------- | ----------------------------------------------------------- |
-| Install (exact lockfile versions)           | `npm ci` or `make install`                                  |
-| Dev server (localhost)                      | `npm run dev`                                               |
-| Dev server over HTTPS for phones on the LAN | `make dev` (uses mkcert certs if present, else self-signed) |
-| Unit tests                                  | `npm test` (Vitest, all workspaces)                         |
-| Browser tests                               | `npm run test:e2e` (Playwright, builds and previews first)  |
-| Browser tests under a folder path           | `BASE_PATH=/cube/ npm run test:e2e`                         |
-| Browser tests against a running deploy      | `E2E_BASE_URL=http://127.0.0.1:8088/ npx playwright test`   |
-| Lint / format                               | `npm run lint`, `npm run format:check`, `npm run format`    |
-| Type check                                  | `npm run typecheck`                                         |
-| Guide anchor check                          | `npm run check:guide`                                       |
-| License check                               | `npm run check:licenses`                                    |
-| Everything CI runs (minus e2e)              | `npm run ci`                                                |
-| Build static site                           | `npm run build` → `apps/web/dist`                           |
-| Vision accuracy report                      | `npm run vision:report` (writes `docs/vision-accuracy.md`)  |
-| Record a real test clip (dev only, HTTPS)   | `npm run fixtures:record`                                   |
-| Add a recorded clip                         | `npm run fixtures:add -- <clip> <facts.json>`               |
-| Full-mode stack                             | `make up` / `make down` / `make logs` (needs `deploy/.env`) |
+| Task                                        | Command                                                           |
+| ------------------------------------------- | ----------------------------------------------------------------- |
+| Install (exact lockfile versions)           | `npm ci` or `make install`                                        |
+| Dev server (localhost)                      | `npm run dev`                                                     |
+| Dev server over HTTPS for phones on the LAN | `make dev` (uses mkcert certs if present, else self-signed)       |
+| Unit tests                                  | `npm test` (Vitest, all workspaces)                               |
+| Browser tests                               | `npm run test:e2e` (Playwright, builds and previews first)        |
+| Browser tests under a folder path           | `BASE_PATH=/cube/ npm run test:e2e`                               |
+| Browser tests against a running deploy      | `E2E_BASE_URL=http://127.0.0.1:8088/ npx playwright test`         |
+| Lint / format                               | `npm run lint`, `npm run format:check`, `npm run format`          |
+| Type check                                  | `npm run typecheck`                                               |
+| Guide anchor check                          | `npm run check:guide`                                             |
+| License check                               | `npm run check:licenses`                                          |
+| Everything CI runs (minus e2e)              | `npm run ci`                                                      |
+| Build static site                           | `npm run build` → `apps/web/dist`                                 |
+| Vision accuracy report                      | `npm run vision:report` (writes `docs/vision-accuracy.md`)        |
+| Remake the multi-cube picture moves         | `npm run mosaics:make` (writes `packages/algs/data/mosaics.json`) |
+| Record a real test clip (dev only, HTTPS)   | `npm run fixtures:record`                                         |
+| Add a recorded clip                         | `npm run fixtures:add -- <clip> <facts.json>`                     |
+| Full-mode stack                             | `make up` / `make down` / `make logs` (needs `deploy/.env`)       |
 
 ## Layout
 
@@ -63,6 +64,9 @@ tools/                 Node scripts (run directly with Node's TypeScript support
 - **Internal packages have no build step.** Their `package.json` `exports` point at `src/index.ts`; Vite and Vitest compile them.
 - **Phone layouts:** on a one-column screen the cube or camera sticks to the top (`STICKY_STAGE`) and the main buttons stick to the bottom (`STICKY_ACTIONS`, last in their column), from `apps/web/src/components/phoneLayout.ts`. One-column grids use `grid-cols-[minmax(0,1fr)]`. `e2e/phone.spec.ts` checks it at 393 by 660.
 - **Colors only from theme tokens** (`apps/web/src/theme/tokens.ts`). Tailwind's default palette is turned off, so `bg-red-500` doesn't exist. Use `bg-surface`, `text-muted`, `bg-accent`, and so on. `tokens.test.ts` checks WCAG AA contrast for every theme.
+- **Appearance (`apps/web/src/theme/appearance.ts`):** the theme, custom color, wallpaper, and Random seed, saved on this device (zustand, "solvepath.appearance"). A custom color becomes a whole theme in `custom.ts` (`deriveTheme`), always readable (a property test tries 2,000 colors). Wallpapers are SVG drawn in code (`wallpapers.ts`), in the theme's `ink`. The Colors page (`/colors`) is where people pick them.
+- **Shared styles (`apps/web/src/styles.css`):** use `sp-card` for cards, `sp-btn` and `sp-btn-primary` for buttons, `sp-field` for inputs and selects, `sp-title` for every page's h1, `sp-eyebrow` for small labels, and `sp-picked` for a chosen card. Don't write new per-page button or card strings. Toggles use `border-line` (off) and `border-accent-line bg-accent` (on).
+- **Wide screens:** the side rail shows at `lg` (1024 px), and three-column pages (Solve, Timer, Lesson) at `xl`. A page that needs its panels in two side columns on a computer but one ordered column on a phone uses plain wrapper divs with `xl:contents` / `max-md:contents` (never on an element with a role). The phone rules (`STICKY_STAGE`, `STICKY_ACTIONS` last) still apply.
 - **All UI text in `apps/web/src/i18n/en.ts`**, used through `useTranslation()`. Keys are type-checked.
 - **Every feature and setting has a Guide entry.** Add its id to `apps/web/src/guide/registry.ts`, add a heading ending in `{#that.id}` under `docs/guide/`, and link titles with `<GuideLink anchor="that.id">`. `npm run check:guide` fails on any mismatch or broken link.
 - **Cube model rules (`packages/cube-core`):** a state is 54 sticker numbers in Kociemba facelet order. `compose(a, b)` means "do a, then b". Moves are computed from 3D geometry (`geometry.ts`, `moves.ts`), never typed in as tables. The user's frame: x right, y up, z toward the user, so F faces the user and the camera sees B. Camera-to-cube left/right only goes through `cameraGridToBackFace` in `pov.ts`.
@@ -73,6 +77,7 @@ tools/                 Node scripts (run directly with Node's TypeScript support
 - **Solvers (`packages/solvers`):** start from the real cube in the user's frame and think about `asSeen(state)`, worked out again after every stage (`Tracker`). Every stage `kind` needs a title and purpose in `en.ts` (`stages.*`) and an entry in `apps/web/src/solver/labels.ts`. `methods.test.ts` runs 1,000 cubes per method; keep the average move limits there.
 - **Rescan (`packages/solvers/src/rescan.ts`, `apps/web/src/solver/arrival.ts`):** compare up to how the cube is held; a mistake is up to `MISTAKE_DEPTH` turns. The Scan page and net editor hand a reading to Solve through `rescanInbox.ts` (session storage, an id per reading). Solve handles a reading once per id and clears it after showing it.
 - **Sources (`packages/sources`):** where a cube state or moves come from (camera, manual, virtual, smart cube). Smart cubes are a stub behind `SMART_CUBE_ENABLED = false`.
+- **Mosaics (`packages/algs/data/mosaics.json`, `packages/solvers/src/mosaic.ts`):** pictures made of 2 to 4 cubes (`MOSAIC_MAX_CUBES`). The pictures are our own designs in face letters; the moves come from `npm run mosaics:make` (a block search), never typed in, and `mosaics.test.ts` checks every cube with `faceShown`. Solve takes one cube as a goal with `?mosaic=heart&cube=2` (goal id `pattern:mosaic.heart.2`, found by `goalById`).
 - **Practice positions (`packages/algs/data/practice.json`):** a case's position is its source's setup; mix-ups come from `easyScramble`. `practice.test.ts` checks each.
 - **Effects:** give `useEffect` a body in braces unless the arrow returns a clean-up on purpose (a returned value is called as the clean-up and crashes).
 - **Timer (`packages/timer`, `apps/web/src/timer/`):** the timer is a pure state machine (`step(state, event, options)`, every event timed). Stats follow PLAN.md C7 (WCA ao5, csTimer's 5% trim above). Sessions and solves live in Dexie (`timer/data.ts`, database "solvepath") in the PLAN's record shapes; session names come from `SESSION_NAMES`. Imports are checked field by field and never bring in free text.

@@ -25,9 +25,8 @@ const STEPS = ["corner", "grip", "over", "done"] as const;
 /** Seen once on this device: start straight with the camera next time. */
 export const LESSON_SEEN_KEY = "solvepath.scan.lessonSeen";
 
-const button =
-  "min-h-11 rounded-xl bg-raised px-4 font-semibold hover:bg-border disabled:opacity-60";
-const primaryButton = "min-h-11 rounded-xl bg-accent px-5 font-semibold text-on-accent";
+const button = "sp-btn";
+const primaryButton = "sp-btn-primary";
 
 // The scene's directions. The corner UFR points at the phone along `toward`; `up` is
 // "up" for the phone and the picture (the cube is tipped, as a person holds it), and
@@ -110,7 +109,7 @@ export function GripLesson({ onDone }: { onDone: () => void }) {
   return (
     <section
       aria-labelledby="lesson-title"
-      className="flex flex-col gap-3 rounded-3xl border border-border bg-surface p-4"
+      className="flex flex-col gap-3 sp-card p-4"
       data-testid="grip-lesson"
       data-step={kind}
       data-holding={holding}

@@ -28,8 +28,7 @@ import { useActiveProfile } from "../settings/profiles";
 import { useRescanInbox } from "../solver/rescanInbox";
 import { ScanToSolve } from "../solver/ScanToSolve";
 
-const button =
-  "min-h-11 rounded-xl bg-raised px-4 font-semibold hover:bg-border disabled:opacity-60";
+const button = "sp-btn";
 
 /** How many problems to list at once (the first ones are the ones to fix first). */
 const SHOW_PROBLEMS = 3;
@@ -78,17 +77,17 @@ export function NetEditor() {
 
   return (
     <section aria-labelledby="net-heading" className="flex flex-col gap-4 max-md:gap-3">
-      <h1 id="net-heading" className="text-3xl font-bold max-md:text-2xl">
+      <h1 id="net-heading" className="sp-title">
         <GuideLink anchor="scan.net-editor">{t("netEditor.title")}</GuideLink>
       </h1>
       {rescan && (
-        <p className="rounded-2xl border border-accent bg-surface p-3" data-testid="net-rescan">
+        <p className="sp-card border-accent p-3" data-testid="net-rescan">
           {t("netEditor.rescan")}
         </p>
       )}
       <p className="text-muted">{t("netEditor.help", { top: word("U"), front: word("F") })}</p>
       <div className="grid grid-cols-[minmax(0,1fr)] gap-4 md:grid-cols-[auto_minmax(0,1fr)]">
-        <div className="flex flex-col gap-3 rounded-3xl border border-border bg-surface p-4">
+        <div className="flex flex-col gap-3 sp-card p-4">
           <fieldset className="flex flex-col gap-2">
             <legend className="mb-1 text-sm font-semibold">{t("netEditor.colors")}</legend>
             <div className="flex flex-wrap gap-2">
@@ -131,7 +130,7 @@ export function NetEditor() {
           </button>
         </div>
         <div className="flex flex-col gap-3">
-          <div aria-live="polite" className="rounded-3xl border border-border bg-surface p-4">
+          <div aria-live="polite" className="sp-card p-4">
             {diagnosis.ok ? (
               <p className="font-semibold text-success" data-testid="net-ok">
                 {t("netEditor.ok")}

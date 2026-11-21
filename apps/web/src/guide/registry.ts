@@ -34,6 +34,7 @@ export const FEATURE_IDS = [
   "solve.marks",
   "solve.remembered",
   "feature.patterns",
+  "patterns.mosaics",
   "feature.practice",
   "feature.learn",
   "learn.lessons",
@@ -70,10 +71,14 @@ export const FEATURE_IDS = [
   "solve.rescan",
   "solve.quick-check",
   "feature.benchmark",
+  "feature.colors",
+  "feature.wide-layout",
 ] as const;
 
 export const SETTINGS_KEYS = [
   "settings.appearance.theme",
+  "settings.appearance.custom",
+  "settings.appearance.wallpaper",
   "settings.cube.arrows",
   "settings.cube.arrow-look",
   "settings.cube.look",

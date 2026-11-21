@@ -11,9 +11,8 @@ import { practiceName } from "../learn/names";
 import { courseText } from "../learn/text";
 import { solver } from "../solver/client";
 
-const panel = "rounded-2xl border border-border bg-surface p-4";
-const primary =
-  "min-h-11 rounded-xl bg-accent px-5 font-semibold text-on-accent disabled:opacity-60";
+const panel = "sp-card p-4";
+const primary = "sp-btn-primary";
 
 /** Drills by course, in course order (each drill under the course that teaches it). */
 function drillGroups(): { course: (typeof COURSES)[number]; drills: DrillDef[] }[] {
@@ -58,7 +57,7 @@ export function Drills() {
             {t("learn.heading")}
           </Link>
         </p>
-        <h1 id="drills-heading" className="text-3xl font-bold">
+        <h1 id="drills-heading" className="sp-title">
           <GuideLink anchor="learn.drills">{t("learn.drills.heading")}</GuideLink>
         </h1>
         <p className="mt-2 text-muted">{t("learn.drills.intro")}</p>

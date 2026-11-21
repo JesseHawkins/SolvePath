@@ -16,13 +16,48 @@ test("home page shows the app name and works with the keyboard", async ({ page }
   await expect(page.locator("#main")).toBeFocused();
 });
 
-test("theme choice applies and is remembered", async ({ page }) => {
+test("theme and wallpaper choices apply and are remembered", async ({ page }) => {
   await page.goto("./");
   await openMenu(page);
-  await page.getByRole("combobox", { name: "Theme" }).selectOption("light");
+  await page
+    .getByRole("navigation", { name: "Main" })
+    .getByRole("link", { name: "Colors" })
+    .click();
+  await expect(page.locator("html")).toHaveAttribute("data-theme", "blue-black");
+  await page.getByRole("radio", { name: /^Light/ }).click();
   await expect(page.locator("html")).toHaveAttribute("data-theme", "light");
+  await page.getByRole("radio", { name: "Honeycomb" }).click();
+  await expect(page.getByTestId("wallpaper")).toHaveAttribute("data-wallpaper", "honeycomb");
   await page.reload();
   await expect(page.locator("html")).toHaveAttribute("data-theme", "light");
+  await expect(page.getByTestId("wallpaper")).toHaveAttribute("data-wallpaper", "honeycomb");
+});
+
+test("a custom color from a hex code, kept readable", async ({ page }) => {
+  await page.goto("colors");
+  const hex = page.getByRole("textbox", { name: "Or type a hex code" });
+  await hex.fill("#3b1f5");
+  await expect(page.getByText(/A hex code looks like/)).toBeVisible();
+  await hex.fill("#3b1f5c");
+  await expect(page.locator("html")).toHaveAttribute("data-theme", "custom");
+  await expect(page.getByRole("radio", { name: /^Custom/ })).toHaveAttribute(
+    "aria-checked",
+    "true",
+  );
+  // Mid-gray is too light for white words and too dark for black ones: it gets moved.
+  await hex.fill("#777777");
+  await expect(page.getByText(/We made your color a little darker or lighter/)).toBeVisible();
+  await page.reload();
+  await expect(page.locator("html")).toHaveAttribute("data-theme", "custom");
+});
+
+test("an old saved theme still works", async ({ page }) => {
+  await page.addInitScript(() => {
+    if (!localStorage.getItem("solvepath.appearance"))
+      localStorage.setItem("solvepath.theme", "dark");
+  });
+  await page.goto("./");
+  await expect(page.locator("html")).toHaveAttribute("data-theme", "blue-black");
 });
 
 test("unknown pages show a friendly not-found message", async ({ page }) => {
@@ -44,7 +79,9 @@ const PAGES = [
   "solve",
   "solve?pattern=checkerboard",
   "patterns",
+  "patterns?m=heart&cube=2",
   "practice",
+  "colors",
   "guide/practice",
   "timer",
   "guide/timer",
@@ -63,14 +100,21 @@ const PAGES = [
   "learn/trainers",
   "guide/learn",
 ];
-const THEMES = ["dark", "light", "high-contrast"];
+const THEMES = ["blue-black", "graphite", "rainbow", "light", "high-contrast", "custom"];
 
 for (const theme of THEMES) {
   test(`no automatic accessibility problems in the ${theme} theme`, async ({ page }, testInfo) => {
     test.skip(testInfo.project.name !== "chromium", "One browser is enough for axe scans.");
     // Many pages, one after another: more time than one page needs.
     test.setTimeout(120_000);
-    await page.addInitScript((t) => localStorage.setItem("solvepath.theme", t), theme);
+    await page.addInitScript(
+      (t) =>
+        localStorage.setItem(
+          "solvepath.appearance",
+          JSON.stringify({ state: { theme: t, customColor: "#3b1f5c" }, version: 1 }),
+        ),
+      theme,
+    );
     for (const path of PAGES) {
       await page.goto(path);
       await expect(page.locator("html")).toHaveAttribute("data-theme", theme);

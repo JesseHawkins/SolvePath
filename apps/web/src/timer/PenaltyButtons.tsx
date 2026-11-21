@@ -25,7 +25,9 @@ export function PenaltyButtons({
           aria-pressed={penalty === p}
           onClick={() => onPenalty(p)}
           className={`min-h-11 min-w-14 rounded-xl px-3 font-semibold ${
-            penalty === p ? "bg-accent text-on-accent" : "bg-raised hover:bg-border"
+            penalty === p
+              ? "border-2 border-accent-line bg-accent text-on-accent"
+              : "border-2 border-line bg-raised hover:bg-border"
           }`}
         >
           {t(`timer.penalty.${p}`)}

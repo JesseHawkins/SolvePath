@@ -5,8 +5,7 @@ import { GuideLink } from "../guide/GuideLink";
 import { PROFILE_NAMES, useProfiles, type ProfileName } from "../settings/profiles";
 import { profileLabel } from "./profileLabel";
 
-const button =
-  "min-h-11 rounded-xl bg-raised px-3 text-sm font-semibold hover:bg-border disabled:opacity-60";
+const button = "sp-btn px-3 text-sm";
 
 export function ProfilesPanel() {
   const { t } = useTranslation();
@@ -15,7 +14,7 @@ export function ProfilesPanel() {
   if (profiles.length === 0) return null;
   const all: CubeProfile[] = [DEFAULT_PROFILE, ...profiles];
   return (
-    <details className="rounded-2xl border border-border bg-surface p-3" data-testid="profiles">
+    <details className="sp-card p-3" data-testid="profiles">
       <summary className="cursor-pointer font-semibold">{t("profiles.title")}</summary>
       <p className="mt-2 text-sm text-muted">
         {t("profiles.help")} <GuideLink anchor="settings.cube-profiles">{t("nav.guide")}</GuideLink>
@@ -57,7 +56,7 @@ export function ProfilesPanel() {
                       <select
                         value={base}
                         onChange={(e) => rename(p.id, e.target.value as ProfileName)}
-                        className="min-h-11 rounded-xl border border-border bg-surface px-2"
+                        className="sp-field px-2"
                       >
                         {PROFILE_NAMES.map((n) => (
                           <option key={n} value={n}>

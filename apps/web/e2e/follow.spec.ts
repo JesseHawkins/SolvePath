@@ -138,6 +138,7 @@ test("Quick check opens over the solve and closes again", async ({ page }) => {
 
 test("practice: pick Sune, follow its setup from solved, then solve it", async ({ page }) => {
   await page.goto("practice");
+  await page.getByRole("button", { name: "Sune (OLL 27)" }).click();
   await page.getByRole("button", { name: "Practice it: Sune (OLL 27)" }).click();
   const note = page.getByTestId("solve-practice");
   await expect(note).toContainText("Practice: Sune (OLL 27)");

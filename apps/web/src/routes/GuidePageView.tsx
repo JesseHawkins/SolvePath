@@ -56,7 +56,7 @@ export function GuidePageView() {
       {/* eslint-disable-next-line jsx-a11y/click-events-have-key-events, jsx-a11y/no-noninteractive-element-interactions -- clicks here only come from the links inside, which are keyboard reachable */}
       <article
         ref={articleRef}
-        className="guide-prose rounded-3xl border border-border bg-surface p-6 sm:p-8"
+        className="guide-prose sp-card p-6 sm:p-8"
         onClick={onClick}
         dangerouslySetInnerHTML={{ __html: page.html }}
       />

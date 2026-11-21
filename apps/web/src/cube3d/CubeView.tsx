@@ -394,8 +394,8 @@ export function CubeView({
 }
 
 const toolButton = "min-h-11 rounded-xl px-3 font-semibold";
-const toolOff = "border border-border bg-raised text-text hover:bg-border";
-const toolOn = "bg-accent text-on-accent";
+const toolOff = "border-2 border-line bg-raised text-text hover:bg-border";
+const toolOn = "border-2 border-accent-line bg-accent text-on-accent";
 
 /**
  * Mark pieces, the look, the arrows, and (for the UV look) the sound. Pages put it under
@@ -410,7 +410,7 @@ export function CubeTools() {
   const onMarking = useMarks((s) => s.setMarking);
   if (!webgl) return null;
   return (
-    <div className="flex flex-col gap-2 p-2">
+    <div className="sp-card flex flex-wrap items-center gap-x-5 gap-y-2 px-3 py-2.5">
       <div className="flex flex-wrap items-center gap-2">
         <button
           type="button"
@@ -427,7 +427,7 @@ export function CubeTools() {
           <select
             value={look}
             onChange={(e) => setLook(e.target.value as CubeLook)}
-            className="min-h-11 rounded-xl border border-border bg-raised px-2"
+            className="sp-field px-2"
           >
             {CUBE_LOOKS.map((l) => (
               <option key={l} value={l}>
@@ -460,7 +460,7 @@ function ArrowLookPicker() {
         <select
           value={arrowLook}
           onChange={(e) => setArrowLook(e.target.value as ArrowLook)}
-          className="min-h-11 rounded-xl border border-border bg-raised px-2"
+          className="sp-field px-2"
         >
           {ARROW_LOOKS.map((l) => (
             <option key={l} value={l}>
@@ -714,8 +714,8 @@ function InspectControls({ inspecting, onToggle }: { inspecting: boolean; onTogg
         onPointerDown={(e) => e.stopPropagation()}
         className={`absolute right-3 top-3 min-h-11 rounded-xl px-4 font-semibold ${
           inspecting
-            ? "bg-accent text-on-accent"
-            : "border border-border bg-raised text-text hover:bg-border"
+            ? "border-2 border-accent-line bg-accent text-on-accent"
+            : "border-2 border-line bg-raised text-text hover:bg-border"
         }`}
       >
         {t("cube.inspect")}

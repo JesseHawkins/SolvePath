@@ -16,10 +16,9 @@ import { caseTitle } from "./names";
 import { useLearnPrefs } from "./prefs";
 import { lessonTitle } from "./text";
 
-const panel = "rounded-2xl border-2 border-accent bg-surface p-4";
-const primary =
-  "inline-flex min-h-11 items-center rounded-xl bg-accent px-5 font-semibold text-on-accent disabled:opacity-60";
-const button = "min-h-11 rounded-xl bg-raised px-4 font-semibold hover:bg-border";
+const panel = "sp-card border-2 border-accent p-4";
+const primary = "sp-btn-primary";
+const button = "sp-btn";
 
 /** The player's numbers, ready for words (ids become names). */
 function reasonParams(t: TFunction, s: Suggestion): Record<string, string | number> {

@@ -1,0 +1,147 @@
+{
+  "about": "Pictures made of 2 or 4 cubes side by side (M8.5). These are our own designs (there's no published source for them), in face letters: U white, R red, F green, D yellow, L orange, B blue on usual colors. Each cube shows one 3 by 3 part, cube 1 at the top left, by rows. The moves are found by packages/solvers/src/mosaic.ts (npm run mosaics:make) and checked by mosaics.test.ts: from solved, holding front toward you and top up, the face shows the part.",
+  "mosaics": [
+    {
+      "id": "mosaic.heart",
+      "columns": 2,
+      "picture": ["RRUURR", "RRRRRR", "RRRRRR", "URRRRU", "UURRUU", "UUUUUU"],
+      "tiles": [
+        {
+          "front": "R",
+          "top": "U",
+          "moves": "U' L' U"
+        },
+        {
+          "front": "R",
+          "top": "U",
+          "moves": "U L U'"
+        },
+        {
+          "front": "U",
+          "top": "B",
+          "moves": "R U F' U F' U2 B"
+        },
+        {
+          "front": "U",
+          "top": "B",
+          "moves": "B U2 F' R' U F U"
+        }
+      ]
+    },
+    {
+      "id": "mosaic.smiley",
+      "columns": 2,
+      "picture": ["DDDDDD", "DBDDBD", "DDDDDD", "BDDDDB", "DBBBBD", "DDDDDD"],
+      "tiles": [
+        {
+          "front": "B",
+          "top": "U",
+          "moves": "F B R' L U' D'"
+        },
+        {
+          "front": "B",
+          "top": "U",
+          "moves": "F B R' L U' D'"
+        },
+        {
+          "front": "B",
+          "top": "D",
+          "moves": "B' U L2 B2 R' B' L' F U"
+        },
+        {
+          "front": "B",
+          "top": "L",
+          "moves": "R2 D' R F L' D2 L2"
+        }
+      ]
+    },
+    {
+      "id": "mosaic.diamond",
+      "columns": 2,
+      "picture": ["UUBBUU", "UBBBBU", "BBBBBB", "BBBBBB", "UBBBBU", "UUBBUU"],
+      "tiles": [
+        {
+          "front": "B",
+          "top": "D",
+          "moves": "R U' B R B2 R2 U"
+        },
+        {
+          "front": "B",
+          "top": "D",
+          "moves": "R B2 L' U' B L B"
+        },
+        {
+          "front": "B",
+          "top": "D",
+          "moves": "U' F2 D' L' D F U2"
+        },
+        {
+          "front": "B",
+          "top": "U",
+          "moves": "B R B2 L' U' B L"
+        }
+      ]
+    },
+    {
+      "id": "mosaic.arrow",
+      "columns": 2,
+      "picture": ["UUUFUU", "UUUUFU", "FFFFFF", "FFFFFF", "UUUUFU", "UUUFUU"],
+      "tiles": [
+        {
+          "front": "U",
+          "top": "L",
+          "moves": "R"
+        },
+        {
+          "front": "F",
+          "top": "U",
+          "moves": "B L D' B' R' U' D"
+        },
+        {
+          "front": "U",
+          "top": "L",
+          "moves": "F L2 F' L"
+        },
+        {
+          "front": "F",
+          "top": "U",
+          "moves": "R U2 L' F R' U2 L D'"
+        }
+      ]
+    },
+    {
+      "id": "mosaic.hi",
+      "columns": 2,
+      "picture": ["RURURU", "RRRURU", "RURURU"],
+      "tiles": [
+        {
+          "front": "R",
+          "top": "U",
+          "moves": "U F B' R' F' B"
+        },
+        {
+          "front": "R",
+          "top": "U",
+          "moves": "F B'"
+        }
+      ]
+    },
+    {
+      "id": "mosaic.exclamation",
+      "columns": 1,
+      "picture": ["URU", "URU", "URU", "URU", "UUU", "URU"],
+      "tiles": [
+        {
+          "front": "R",
+          "top": "U",
+          "moves": "F B'"
+        },
+        {
+          "front": "U",
+          "top": "L",
+          "moves": "R F' B U' F B'"
+        }
+      ]
+    }
+  ]
+}

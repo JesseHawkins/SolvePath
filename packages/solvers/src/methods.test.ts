@@ -16,7 +16,7 @@ import {
   type CubeState,
   type Face,
 } from "@solvepath/cube-core";
-import { PATTERNS } from "@solvepath/algs";
+import { MOSAICS, mosaicGoalId, PATTERNS } from "@solvepath/algs";
 import { describe, expect, it } from "vitest";
 import { moveCount, type MethodId, type SolvePlan } from "./plan";
 import { progressOf, type Progress } from "./progress";
@@ -297,6 +297,19 @@ describe("pattern goals", () => {
         expect(plan.stages.at(-1)!.kind).toBe("pattern");
       }
     }
+  });
+
+  it("every method reaches every cube of every mosaic", () => {
+    const starts = cubes(8, 5);
+    MOSAICS.forEach((m, i) =>
+      m.tiles.forEach((_, cube) => {
+        const state = starts[(i + cube) % starts.length]!;
+        for (const method of ["beginner", "cfop", "roux", "zz"] as MethodId[]) {
+          const plan = solve(state, { method, goal: `pattern:${mosaicGoalId(m, cube + 1)}` });
+          expect(planReachesGoal(state, plan)).toBe(true);
+        }
+      }),
+    );
   });
 
   it("an already solved cube gets just the hold step", () => {

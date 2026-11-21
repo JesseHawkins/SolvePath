@@ -11,7 +11,7 @@ import { CASE_SETS, casesIn } from "../learn/cases";
 import { caseTitle } from "../learn/names";
 import { useLearnPrefs } from "../learn/prefs";
 
-const panel = "rounded-2xl border border-border bg-surface p-4";
+const panel = "sp-card p-4";
 export const casePath = (id: string) => `/learn/algs/${id}`;
 
 export function Algorithms() {
@@ -28,7 +28,7 @@ export function Algorithms() {
             {t("learn.heading")}
           </Link>
         </p>
-        <h1 id="algs-heading" className="text-3xl font-bold">
+        <h1 id="algs-heading" className="sp-title">
           <GuideLink anchor="learn.algs">{t("learn.algs.heading")}</GuideLink>
         </h1>
         <p className="mt-2 text-muted">{t("learn.algs.intro")}</p>
@@ -75,7 +75,7 @@ export function Algorithms() {
                   <li key={`${set}-${entry.id}`}>
                     <Link
                       to={casePath(entry.id)}
-                      className="flex h-full flex-col items-center gap-1 rounded-xl border border-border bg-surface p-2 text-center hover:border-accent"
+                      className="sp-card flex h-full flex-col items-center gap-1 p-2 text-center hover:border-accent"
                       data-testid="alg-case"
                     >
                       <CaseImage

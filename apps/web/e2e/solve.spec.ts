@@ -103,6 +103,7 @@ test("remembers the cube across pages and reloads until you change it", async ({
     .getByRole("navigation", { name: "Main" })
     .getByRole("link", { name: "Patterns" })
     .click();
+  await page.getByRole("button", { name: "Checkerboard", exact: true }).click();
   await page.getByRole("link", { name: "Make it: Checkerboard" }).click();
   await expect(page.getByTestId("solve-goal")).toHaveText("Pattern: Checkerboard");
   await expect(cube).toHaveAttribute("data-facelets", scanned);
@@ -128,12 +129,19 @@ test("remembers the cube across pages and reloads until you change it", async ({
   expect(errors).toEqual([]);
 });
 
-test("patterns page lists 15 patterns and makes one", async ({ page }) => {
+test("patterns page lists every pattern and makes one", async ({ page }) => {
   test.setTimeout(60_000);
   const errors: string[] = [];
   page.on("pageerror", (e) => errors.push(e.message));
   await page.goto("patterns");
-  await expect(page.getByTestId("pattern-card")).toHaveCount(15);
+  await expect(page.getByTestId("pattern-card")).toHaveCount(91);
+  await page.getByRole("radio", { name: "Hard", exact: true }).click();
+  await expect(page.getByRole("radio", { name: "Hard", exact: true })).toBeChecked();
+  await expect.poll(() => page.getByTestId("pattern-card").count()).toBeLessThan(91);
+  expect(await page.getByTestId("pattern-card").count()).toBeGreaterThan(10);
+  await page.getByRole("radio", { name: "Easy", exact: true }).click();
+  await page.getByRole("button", { name: "Checkerboard", exact: true }).click();
+  await expect(page.getByTestId("pattern-detail")).toContainText("3 moves");
   await page.getByRole("link", { name: "Make it: Checkerboard" }).click();
   await expect(page.getByTestId("solve-goal")).toHaveText("Pattern: Checkerboard");
   const cube = page.getByTestId("cube-view");
@@ -150,6 +158,36 @@ test("patterns page lists 15 patterns and makes one", async ({ page }) => {
     expect(s[0]).toBe(s[4]);
     expect(s[1]).not.toBe(s[4]);
   }
+  expect(errors).toEqual([]);
+});
+
+test("a picture made of 4 cubes: pick a cube and make it", async ({ page }) => {
+  test.setTimeout(60_000);
+  const errors: string[] = [];
+  page.on("pageerror", (e) => errors.push(e.message));
+  await page.goto("patterns");
+  await page.getByRole("radio", { name: "2 to 4 cubes" }).click();
+  await expect(page.getByTestId("mosaic-card")).toHaveCount(6);
+  await page.getByRole("button", { name: /^Heart/ }).click();
+  await page.getByTestId("mosaic-detail").getByText("Cube 3", { exact: true }).click();
+  await expect(page.getByRole("radio", { name: "Cube 3" })).toBeChecked();
+  await expect(page.getByTestId("mosaic-detail")).toContainText(
+    "Then hold it with white facing you and blue on top.",
+  );
+  await page.getByRole("link", { name: "Make it: Heart, cube 3 of 4" }).click();
+  await expect(page.getByTestId("solve-goal")).toHaveText("Pattern: Heart, cube 3 of 4");
+  const cube = page.getByTestId("cube-view");
+  await expect(cube).toHaveAttribute("data-ready", "true");
+  await page.getByLabel("Shortest found", { exact: true }).check();
+  await page.getByRole("button", { name: "Solve it" }).click();
+  await playAll(page);
+  await expect(page.getByText("Pattern made! Nice.")).toBeVisible();
+  await expect(page.getByTestId("solve-hold-note")).toContainText("white facing you");
+  // The bottom left of the heart, on the white face: 3 red stickers and 6 white.
+  const f = (await cube.getAttribute("data-facelets"))!;
+  const white = f.slice(0, 9);
+  expect([...white].filter((x) => x === "R")).toHaveLength(3);
+  expect([...white].filter((x) => x === "U")).toHaveLength(6);
   expect(errors).toEqual([]);
 });
 

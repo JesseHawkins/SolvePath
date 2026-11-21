@@ -1,14 +1,14 @@
 import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
-import "@fontsource-variable/lexend";
+import "@fontsource-variable/inter";
+import "@fontsource-variable/space-grotesk";
 import "@fontsource-variable/jetbrains-mono";
 import "./styles.css";
 import "./i18n";
 import { App } from "./App";
-import { applyTheme, installThemeStylesheet, loadTheme } from "./theme/apply";
+import { startAppearance } from "./theme/appearance";
 
-installThemeStylesheet();
-applyTheme(loadTheme());
+startAppearance();
 
 const root = document.getElementById("root");
 if (!root) throw new Error("Missing #root element in index.html");

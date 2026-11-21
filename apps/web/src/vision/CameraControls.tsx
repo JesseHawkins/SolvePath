@@ -3,8 +3,7 @@ import { useTranslation } from "react-i18next";
 import { GuideLink } from "../guide/GuideLink";
 import type { CameraChoice, CameraInfo, CameraStatus } from "./camera";
 
-const primaryButton =
-  "min-h-11 rounded-xl bg-accent px-5 font-semibold text-on-accent disabled:opacity-60";
+const primaryButton = "sp-btn-primary";
 
 export function CameraPicker({
   choice,
@@ -17,14 +16,14 @@ export function CameraPicker({
 }) {
   const { t } = useTranslation();
   return (
-    <label className="flex flex-col gap-1 rounded-2xl border border-border bg-surface p-4">
+    <label className="flex flex-col gap-1 sp-card p-4">
       <span className="font-semibold">
         <GuideLink anchor="settings.scan.camera">{t("scan.cameraChoice.label")}</GuideLink>
       </span>
       <select
         value={choice}
         onChange={(e) => onChoose(e.target.value as CameraChoice)}
-        className="min-h-11 rounded-xl border border-border bg-raised px-2"
+        className="sp-field px-2"
         data-testid="scan-camera"
       >
         <option value="front">{t("scan.cameraChoice.front")}</option>

@@ -7,8 +7,7 @@ import type { SessionRecord, SolveRecord } from "./data";
 import { phaseIds } from "./phases";
 import { PenaltyButtons } from "./PenaltyButtons";
 
-const button =
-  "min-h-11 rounded-xl bg-raised px-4 font-semibold hover:bg-border disabled:opacity-60";
+const button = "sp-btn";
 
 export function SolveDialog({
   solve,
@@ -52,7 +51,7 @@ export function SolveDialog({
       className="fixed inset-0 z-50 flex items-start justify-center overflow-auto bg-bg/90 p-4"
       data-testid="solve-dialog"
     >
-      <div className="flex w-full max-w-md flex-col gap-3 rounded-2xl border border-border bg-surface p-4">
+      <div className="flex w-full max-w-md flex-col gap-3 sp-card p-4">
         <h2 id="solve-dialog-title" className="text-xl font-bold">
           {t("timer.detail.title", { number })}
         </h2>
@@ -93,7 +92,7 @@ export function SolveDialog({
           <label className="flex flex-col gap-1 text-sm">
             {t("timer.detail.move")}
             <select
-              className="min-h-11 rounded-xl border border-border bg-raised px-3 text-base"
+              className="sp-field text-base"
               value={solve.session}
               onChange={(e) => onMove(e.target.value)}
             >

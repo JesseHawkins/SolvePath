@@ -6,10 +6,8 @@ import { db } from "../data/db";
 import { addDrillResult } from "./data";
 import { seconds, TapClockButton, useTapClock } from "./TapClock";
 
-const button =
-  "min-h-11 rounded-xl bg-raised px-4 font-semibold hover:bg-border disabled:opacity-60";
-const primary =
-  "min-h-11 rounded-xl bg-accent px-5 font-semibold text-on-accent disabled:opacity-60";
+const button = "sp-btn";
+const primary = "sp-btn-primary";
 
 export function DrillTimer({ drillId, onNewCube }: { drillId: string; onNewCube: () => void }) {
   const { t } = useTranslation();

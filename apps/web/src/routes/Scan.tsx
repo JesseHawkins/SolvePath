@@ -65,10 +65,8 @@ import { drawCornerGuide, type CenterMark } from "../vision/drawGuide";
 import { useVisionWorker } from "../vision/useVisionWorker";
 import type { CornerWorkerFrame } from "../vision/worker";
 
-const button =
-  "min-h-11 rounded-xl bg-raised px-4 font-semibold hover:bg-border disabled:opacity-60";
-const primaryButton =
-  "min-h-11 rounded-xl bg-accent px-5 font-semibold text-on-accent disabled:opacity-60";
+const button = "sp-btn";
+const primaryButton = "sp-btn-primary";
 
 export function Scan() {
   const { t } = useTranslation();
@@ -341,7 +339,7 @@ export function Scan() {
 
   return (
     <section aria-labelledby="scan-heading" className="flex flex-col gap-6 max-lg:gap-3">
-      <h1 id="scan-heading" className="text-3xl font-bold max-lg:text-2xl">
+      <h1 id="scan-heading" className="sp-title">
         <GuideLink anchor="feature.scan">{t("scanPage.heading")}</GuideLink>
       </h1>
       <p className="text-sm text-muted max-lg:-mt-2 lg:-mt-5">
@@ -350,7 +348,7 @@ export function Scan() {
 
       {rescan && (
         <p
-          className="flex flex-wrap items-center gap-3 rounded-2xl border border-accent bg-surface p-3"
+          className="flex flex-wrap items-center gap-3 sp-card border-accent p-3"
           data-testid="scan-rescan"
         >
           {t("solve.rescan.checking")}
@@ -377,7 +375,7 @@ export function Scan() {
             }`}
           >
             <div
-              className="relative mx-auto w-full max-w-[min(100%,calc(75dvh*var(--aspect)))] overflow-hidden rounded-3xl border border-border bg-surface max-lg:max-w-[min(100%,calc(44dvh*var(--aspect)))]"
+              className="relative mx-auto w-full max-w-[min(100%,calc(75dvh*var(--aspect)))] overflow-hidden sp-card max-lg:max-w-[min(100%,calc(44dvh*var(--aspect)))]"
               style={{ "--aspect": aspect } as React.CSSProperties}
               data-testid="scan-view"
               data-step={frame?.step ?? "off"}
@@ -448,7 +446,7 @@ export function Scan() {
             </div>
           </div>
           <div className="flex flex-col gap-3">
-            <details className="rounded-2xl border border-border bg-surface p-3">
+            <details className="sp-card p-3">
               <summary className="cursor-pointer font-semibold">{t("scanPage.settings")}</summary>
               <div className="mt-2 flex flex-col gap-2">
                 <CameraPicker choice={choice} cameras={cameras} onChoose={chooseCamera} />
@@ -478,7 +476,7 @@ export function Scan() {
       )}
 
       {failed && (
-        <div className="flex flex-col gap-3 rounded-3xl border border-border bg-surface p-4">
+        <div className="flex flex-col gap-3 sp-card p-4">
           <p role="alert">{t("scan.corner.hint.rescan")}</p>
           <div className="flex flex-wrap gap-2">
             <button type="button" className={primaryButton} onClick={startScan}>
@@ -492,10 +490,7 @@ export function Scan() {
       )}
 
       {decision?.kind === "ask" && (
-        <div
-          className="flex flex-col gap-3 rounded-3xl border border-border bg-surface p-4"
-          data-testid="scan-mirror"
-        >
+        <div className="flex flex-col gap-3 sp-card p-4" data-testid="scan-mirror">
           <h2 className="text-xl font-bold">{t("scanPage.mirror.question")}</h2>
           <p className="text-sm text-muted">{t("scanPage.mirror.help")}</p>
           <div className="flex flex-wrap gap-3">
@@ -527,7 +522,7 @@ export function Scan() {
           className="grid grid-cols-[minmax(0,1fr)] gap-4 lg:grid-cols-[auto_minmax(0,1fr)]"
           data-testid="scan-review"
         >
-          <div className="flex flex-col gap-3 rounded-3xl border border-border bg-surface p-4">
+          <div className="flex flex-col gap-3 sp-card p-4">
             <h2 className="text-xl font-bold">
               <GuideLink anchor="scan.review">{t("scanPage.review.title")}</GuideLink>
             </h2>
@@ -584,7 +579,7 @@ export function Scan() {
             {answer.popped ? (
               <div
                 role="alert"
-                className="flex flex-col gap-2 rounded-3xl border border-danger bg-surface p-4"
+                className="flex flex-col gap-2 sp-card border-danger p-4"
                 data-testid="scan-popped"
               >
                 <p>{t(`scanPage.popped.${answer.popped.kind}`)}</p>
@@ -652,10 +647,7 @@ function MarkingCard({
   const looks = profileLooks(profile);
   const word = (c: StickerColor) => t(`colors.${colorWord(profile, c)}`);
   return (
-    <div
-      className="flex flex-col gap-2 rounded-3xl border border-border bg-surface p-4"
-      data-testid="scan-marking-offer"
-    >
+    <div className="flex flex-col gap-2 sp-card p-4" data-testid="scan-marking-offer">
       <h2 className="text-lg font-bold">
         <GuideLink anchor="scan.marking">
           {t("scanPage.marking.title", { a: word(a), b: word(b) })}
@@ -705,7 +697,7 @@ function ProfileNote({
       <select
         value={draftName}
         onChange={(e) => onName(e.target.value as ProfileName)}
-        className="min-h-11 rounded-xl border border-border bg-surface px-2"
+        className="sp-field px-2"
       >
         {PROFILE_NAMES.map((n) => (
           <option key={n} value={n}>

@@ -82,11 +82,18 @@ export interface PieceTable {
   dist: Uint8Array;
 }
 
-/** The fewest moves to put `pieces` home, for every place they can be (built by BFS). */
-export function buildTable(set: MoveSet, pieces: readonly Piece[]): Uint8Array {
+/**
+ * The fewest moves to put `pieces` home (or on `goals`, a code for each), for every place
+ * they can be (built by BFS).
+ */
+export function buildTable(
+  set: MoveSet,
+  pieces: readonly Piece[],
+  goals: readonly number[] = pieces.map(homeCode),
+): Uint8Array {
   const n = pieces.length;
   const dist = new Uint8Array(24 ** n).fill(UNKNOWN);
-  let frontier = [encode(pieces.map(homeCode))];
+  let frontier = [encode(goals)];
   dist[frontier[0]!] = 0;
   const codes = new Array<number>(n);
   const kinds = pieces.map((p) => p.kind);
@@ -132,7 +139,8 @@ const AXIS: Partial<Record<MoveFamily, number>> = {
 };
 
 /**
- * A search that puts a group of pieces home with a set of moves. `tables` each cover some
+ * A search that puts a group of pieces home (or on `goals`, a code for each piece) with a set
+ * of moves. `tables` each cover some
  * of the pieces; the guess is the largest. Moves of the same layer are never done twice in
  * a row, and moves on the same axis (which can be done in any order) only in one order.
  */
@@ -146,6 +154,7 @@ export class BlockSearch {
     readonly set: MoveSet,
     readonly pieces: readonly Piece[],
     groups: readonly (readonly number[])[],
+    goals: readonly number[] = pieces.map(homeCode),
   ) {
     this.kinds = pieces.map((p) => p.kind);
     this.tables = groups.map((of) => ({
@@ -153,6 +162,7 @@ export class BlockSearch {
       dist: buildTable(
         set,
         of.map((i) => pieces[i]!),
+        of.map((i) => goals[i]!),
       ),
     }));
     const n = set.moves.length;
@@ -186,12 +196,23 @@ export class BlockSearch {
 
   /** A shortest list of moves that puts every piece home (or null past `maxDepth`). */
   solve(c: CubieState, maxDepth = 20): Move[] | null {
-    const start = this.codes(c);
-    const h0 = this.estimate(start);
+    const h0 = this.estimate(this.codes(c));
     if (h0 === UNKNOWN) throw new Error("These pieces can't be solved with these moves.");
+    for (let bound = h0; bound <= maxDepth; bound++) {
+      const found = this.searchAt(c, bound);
+      if (found) return found;
+    }
+    return null;
+  }
+
+  /**
+   * Moves (at most `bound` of them) that put every piece home, or null. One round of the
+   * search, for callers that try several searches side by side, one length at a time.
+   */
+  searchAt(c: CubieState, bound: number): Move[] | null {
     const n = this.set.moves.length;
     const path: number[] = [];
-    const search = (codes: number[], g: number, bound: number, last: number): boolean => {
+    const search = (codes: number[], g: number, last: number): boolean => {
       const h = this.estimate(codes);
       if (h === 0) return true;
       if (g + h > bound) return false;
@@ -200,15 +221,12 @@ export class BlockSearch {
         if (!this.allowed[row + m]) continue;
         const moved = codes.map((code, i) => this.set.next(this.kinds[i]!, code, m));
         path.push(m);
-        if (search(moved, g + 1, bound, m)) return true;
+        if (search(moved, g + 1, m)) return true;
         path.pop();
       }
       return false;
     };
-    for (let bound = h0; bound <= maxDepth; bound++) {
-      if (search(start, 0, bound, n)) return path.map((m) => this.set.moves[m]!);
-    }
-    return null;
+    return search(this.codes(c), 0, n) ? path.map((m) => this.set.moves[m]!) : null;
   }
 }
 

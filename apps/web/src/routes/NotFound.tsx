@@ -5,7 +5,7 @@ export function NotFound() {
   const { t } = useTranslation();
   return (
     <section aria-labelledby="nf-heading">
-      <h1 id="nf-heading" className="text-3xl font-bold">
+      <h1 id="nf-heading" className="sp-title">
         {t("notFound.heading")}
       </h1>
       <p className="mt-2 text-muted">{t("notFound.body")}</p>

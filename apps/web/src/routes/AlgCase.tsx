@@ -16,11 +16,9 @@ import { lessonTitle } from "../learn/text";
 import { solver } from "../solver/client";
 import { lessonPath } from "./Learn";
 
-const panel = "rounded-2xl border border-border bg-surface p-4";
-const button =
-  "min-h-11 rounded-xl bg-raised px-4 font-semibold hover:bg-border disabled:opacity-60";
-const primary =
-  "min-h-11 rounded-xl bg-accent px-5 font-semibold text-on-accent disabled:opacity-60";
+const panel = "sp-card p-4";
+const button = "sp-btn";
+const primary = "sp-btn-primary";
 
 /** Turns, not counting whole-cube turns (x, y, z). */
 const turns = (moves: string) =>
@@ -97,7 +95,7 @@ function CaseView({ entry }: { entry: CaseEntry }) {
             {t("learn.algs.heading")}
           </Link>
         </p>
-        <h1 id="case-heading" className="text-3xl font-bold">
+        <h1 id="case-heading" className="sp-title">
           {title}
         </h1>
         <p className="text-muted">{t("learn.algs.group", { group: entry.group })}</p>
