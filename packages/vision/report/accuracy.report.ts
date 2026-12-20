@@ -221,9 +221,13 @@ test("vision accuracy report", { timeout: 600_000 }, () => {
   fs.writeFileSync(REPORT, lines.join("\n"));
 
   // No regressions: at least as many exact cubes as the baseline.
-  const baseline = fs.existsSync(BASELINE)
-    ? (JSON.parse(fs.readFileSync(BASELINE, "utf8")) as typeof totals)
-    : null;
+  // Read, don't check first: a missing file just means "no baseline yet".
+  let baseline: typeof totals | null = null;
+  try {
+    baseline = JSON.parse(fs.readFileSync(BASELINE, "utf8")) as typeof totals;
+  } catch (error) {
+    if ((error as NodeJS.ErrnoException).code !== "ENOENT") throw error;
+  }
   if (process.env.UPDATE_BASELINE === "1" || !baseline) {
     fs.writeFileSync(BASELINE, `${JSON.stringify(totals, null, 2)}\n`);
     return;
