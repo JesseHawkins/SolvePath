@@ -1,0 +1,26 @@
+name: Bug
+description: Something does not work as the Guide says
+labels: [bug]
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened
+      description: What you did, what you expected, and what you saw. Screenshots help.
+    validations:
+      required: true
+  - type: input
+    id: where
+    attributes:
+      label: Page
+      placeholder: "Solve, Scan, Timer, Learn..."
+  - type: input
+    id: browser
+    attributes:
+      label: Browser and device
+      placeholder: "Safari on iPhone 14 Pro, Chrome 150 on Fedora..."
+  - type: textarea
+    id: cube
+    attributes:
+      label: Cube state (if it matters)
+      description: The moves from solved that make it, for example `R U R' U'`.
