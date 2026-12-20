@@ -1,0 +1,34 @@
+# Security
+
+## Report a problem
+
+Please report privately. Use GitHub's
+[private vulnerability reporting](https://github.com/JesseHawkins/SolvePath/security/advisories/new).
+Do not open a public issue for a security problem.
+
+You will get a first answer within a few days. This is a one-person project, so please be patient.
+
+## What is in scope
+
+The app is a static website that runs in your browser. The parts that matter:
+
+| Area              | What we promise                                                                                       | How it is enforced                                                                                                                                                                                    |
+| ----------------- | ----------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Camera            | Video is never recorded, saved or uploaded. Each frame is read once, inside the device, then dropped. | The code path has no upload. The Caddy `Content-Security-Policy` sets `connect-src 'self'`, so a page script cannot send frames elsewhere. `Permissions-Policy` limits camera use to the site itself. |
+| Personal data     | Kids' profiles collect none. No ads, no analytics, no trackers.                                       | Nothing is collected. Ground rule 4 and 5 in `CLAUDE.md` forbid it, and a change needs the owner's say.                                                                                               |
+| Stored data       | Solves, progress and cube colors stay in this browser (IndexedDB).                                    | Imports are checked field by field and never bring in free text.                                                                                                                                      |
+| Dependencies      | Free and open source only, exact versions.                                                            | `npm run check:licenses` on every PR. Lockfile and GitHub Actions pinned by commit SHA. Docker images pinned by digest. Dependabot opens weekly update PRs.                                           |
+| Secrets           | None in the repo.                                                                                     | gitleaks scans the full git history in CI. `deploy/.env` is git-ignored. `.env.example` holds no real value.                                                                                          |
+| Server (optional) | The PocketBase admin page is never public.                                                            | Caddy returns 404 for `/_/`. CI checks it. The admin landing page needs a password.                                                                                                                   |
+
+## Out of scope
+
+- The optional full-mode stack is a scaffold for now. Accounts arrive in a later milestone, and this file will grow a threat model then.
+- Problems in a dependency itself: report them to that project. Tell us too, so we can update.
+
+## Checks that run on every change
+
+- CodeQL with the `security-extended` query set.
+- gitleaks over the whole history.
+- `npm audit` through Dependabot alerts and weekly update PRs.
+- Browser tests through the real Caddy stack, which assert the route and header behavior above.

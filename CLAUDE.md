@@ -8,6 +8,8 @@ Working notes for anyone (human or AI) building SolvePath. Keep this file curren
 
 Milestone plan: `docs/PLAN.md` Section 12. **Queued owner requests: `docs/PLAN.md` 12.3. Check it at the start of every build.** Changelogs: `docs/milestones/`. Lessons: `docs/LESSONS.md`.
 
+**Public repo files:** `README.md`, `docs/ai-workflow.md`, `docs/architecture.md`, `SECURITY.md`, `CHANGELOG.md` are the front door. Update `CHANGELOG.md` and the README status at each milestone. From M8.5 on, changes go through pull requests (CI must be green).
+
 ## Ground rules (from SOLVEPATH_SPEC.md Section 0)
 
 1. One milestone at a time. Each ends with passing tests, a working build, `docs/milestones/MXX.md`, an updated `docs/LESSONS.md`, an updated "Current milestone" above, and one git commit. Then stop for the owner.
@@ -22,26 +24,28 @@ Milestone plan: `docs/PLAN.md` Section 12. **Queued owner requests: `docs/PLAN.m
 
 ## Commands
 
-| Task                                        | Command                                                           |
-| ------------------------------------------- | ----------------------------------------------------------------- |
-| Install (exact lockfile versions)           | `npm ci` or `make install`                                        |
-| Dev server (localhost)                      | `npm run dev`                                                     |
-| Dev server over HTTPS for phones on the LAN | `make dev` (uses mkcert certs if present, else self-signed)       |
-| Unit tests                                  | `npm test` (Vitest, all workspaces)                               |
-| Browser tests                               | `npm run test:e2e` (Playwright, builds and previews first)        |
-| Browser tests under a folder path           | `BASE_PATH=/cube/ npm run test:e2e`                               |
-| Browser tests against a running deploy      | `E2E_BASE_URL=http://127.0.0.1:8088/ npx playwright test`         |
-| Lint / format                               | `npm run lint`, `npm run format:check`, `npm run format`          |
-| Type check                                  | `npm run typecheck`                                               |
-| Guide anchor check                          | `npm run check:guide`                                             |
-| License check                               | `npm run check:licenses`                                          |
-| Everything CI runs (minus e2e)              | `npm run ci`                                                      |
-| Build static site                           | `npm run build` → `apps/web/dist`                                 |
-| Vision accuracy report                      | `npm run vision:report` (writes `docs/vision-accuracy.md`)        |
-| Remake the multi-cube picture moves         | `npm run mosaics:make` (writes `packages/algs/data/mosaics.json`) |
-| Record a real test clip (dev only, HTTPS)   | `npm run fixtures:record`                                         |
-| Add a recorded clip                         | `npm run fixtures:add -- <clip> <facts.json>`                     |
-| Full-mode stack                             | `make up` / `make down` / `make logs` (needs `deploy/.env`)       |
+| Task                                        | Command                                                              |
+| ------------------------------------------- | -------------------------------------------------------------------- |
+| Install (exact lockfile versions)           | `npm ci` or `make install`                                           |
+| Dev server (localhost)                      | `npm run dev`                                                        |
+| Dev server over HTTPS for phones on the LAN | `make dev` (uses mkcert certs if present, else self-signed)          |
+| Unit tests                                  | `npm test` (Vitest, all workspaces)                                  |
+| Unit test coverage                          | `npm run test:coverage` (slow, about 4 minutes; writes `coverage/`)  |
+| README screenshots                          | `npm run build && npm run preview`, then `node tools/screenshots.ts` |
+| Browser tests                               | `npm run test:e2e` (Playwright, builds and previews first)           |
+| Browser tests under a folder path           | `BASE_PATH=/cube/ npm run test:e2e`                                  |
+| Browser tests against a running deploy      | `E2E_BASE_URL=http://127.0.0.1:8088/ npx playwright test`            |
+| Lint / format                               | `npm run lint`, `npm run format:check`, `npm run format`             |
+| Type check                                  | `npm run typecheck`                                                  |
+| Guide anchor check                          | `npm run check:guide`                                                |
+| License check                               | `npm run check:licenses`                                             |
+| Everything CI runs (minus e2e)              | `npm run ci`                                                         |
+| Build static site                           | `npm run build` → `apps/web/dist`                                    |
+| Vision accuracy report                      | `npm run vision:report` (writes `docs/vision-accuracy.md`)           |
+| Remake the multi-cube picture moves         | `npm run mosaics:make` (writes `packages/algs/data/mosaics.json`)    |
+| Record a real test clip (dev only, HTTPS)   | `npm run fixtures:record`                                            |
+| Add a recorded clip                         | `npm run fixtures:add -- <clip> <facts.json>`                        |
+| Full-mode stack                             | `make up` / `make down` / `make logs` (needs `deploy/.env`)          |
 
 ## Layout
 
