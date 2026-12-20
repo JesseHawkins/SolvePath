@@ -17,12 +17,15 @@ import {
   type Face,
 } from "@solvepath/cube-core";
 import { MOSAICS, mosaicGoalId, PATTERNS } from "@solvepath/algs";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { moveCount, type MethodId, type SolvePlan } from "./plan";
 import { progressOf, type Progress } from "./progress";
 import { rouxStageDone, rouxStages, rouxView } from "./roux";
 import { planReachesGoal, solve } from "./solve";
 import { eoLineDone } from "./zz";
+
+// 1,000 random cubes per method: slow on a shared CI runner, so a roomy ceiling for the whole file.
+vi.setConfig({ testTimeout: 60_000 });
 
 const RUNS = 1000;
 /** Average move counts must stay under these (measured: about 63, 76, and 149). */
