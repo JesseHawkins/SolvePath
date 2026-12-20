@@ -5,5 +5,11 @@ export default defineConfig({
   test: {
     projects: ["config", "packages/*", "apps/web", "tools"],
     passWithNoTests: true,
+    coverage: {
+      provider: "v8",
+      reporter: ["text-summary", "json-summary", "lcov"],
+      include: ["packages/*/src/**", "apps/web/src/**", "tools/**"],
+      exclude: ["**/*.test.*", "**/*.d.ts", "**/synthetic/**"],
+    },
   },
 });
