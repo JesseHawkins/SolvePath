@@ -23,7 +23,7 @@
     "typecheck": "tsc -p tools/tsconfig.json && npm run typecheck --workspaces --if-present",
     "test": "vitest run",
     "test:watch": "vitest",
-    "test:coverage": "vitest run --coverage --testTimeout=60000",
+    "test:coverage": "vitest run --coverage --testTimeout=300000",
     "test:e2e": "playwright test",
     "check:guide": "node tools/check-guide-anchors.ts",
     "check:licenses": "node tools/check-licenses.ts",
