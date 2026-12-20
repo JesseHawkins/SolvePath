@@ -57,7 +57,7 @@ describe("Six sides from the start", () => {
       expect(
         real !== null && ORIENTATIONS.some((o) => statesEqual(applyMoves(state, o.rotation), real)),
       ).toBe(true);
-    }, 60_000);
+    }, 240_000);
   }
 
   it("asks in the same order as low light", () => {

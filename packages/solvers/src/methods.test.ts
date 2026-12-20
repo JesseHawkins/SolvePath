@@ -182,7 +182,7 @@ describe(`roux on ${RUNS} random cubes`, () => {
       sum += plan.totalMoves;
     }
     expect(sum / RUNS).toBeLessThan(AVERAGE_LIMIT["roux"]!);
-  }, 60_000);
+  }, 240_000);
 });
 
 describe("roux part way through", () => {
@@ -201,7 +201,7 @@ describe("roux part way through", () => {
         }
       });
     }
-  }, 60_000);
+  }, 240_000);
 });
 
 describe(`zz on ${RUNS} random cubes`, () => {

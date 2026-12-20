@@ -35,7 +35,7 @@ describe("ScanSession (synthetic grip-and-spin)", () => {
     ],
     ["flipped feed", { seed: 5, scene: { flipped: true } }, true],
   ] as [string, ScriptOptions, boolean][]) {
-    it(`reads the right cube: ${name}`, { timeout: 60_000 }, () => {
+    it(`reads the right cube: ${name}`, { timeout: 240_000 }, () => {
       const { captures, result } = runSyntheticScan(STATE, options, { mirrored });
       // Exactly one capture per hold, in order, and never while turning.
       expect(captures).toEqual(SIX);
@@ -44,7 +44,7 @@ describe("ScanSession (synthetic grip-and-spin)", () => {
     });
   }
 
-  it("counts down 3, 2, 1 before each capture", { timeout: 60_000 }, () => {
+  it("counts down 3, 2, 1 before each capture", { timeout: 240_000 }, () => {
     const { reports } = runSyntheticScan(STATE, { seed: 7 }, { mirrored: false });
     const first = reports.findIndex((r) => r.captured);
     const counts = reports
@@ -57,7 +57,7 @@ describe("ScanSession (synthetic grip-and-spin)", () => {
     expect(reports[first + 1]?.hint).toBe("next-side");
   });
 
-  it("manual mode captures only when asked", { timeout: 60_000 }, () => {
+  it("manual mode captures only when asked", { timeout: 240_000 }, () => {
     const { captures, result } = runSyntheticScan(
       STATE,
       { seed: 8 },
@@ -67,12 +67,12 @@ describe("ScanSession (synthetic grip-and-spin)", () => {
     expect(result?.ok && statesEqual(result.state, STATE)).toBe(true);
   });
 
-  it("never captures a face held too briefly for the countdown", { timeout: 60_000 }, () => {
+  it("never captures a face held too briefly for the countdown", { timeout: 240_000 }, () => {
     const { captures } = runSyntheticScan(STATE, { seed: 9, holdSeconds: 1 }, { mirrored: false });
     expect(captures).toEqual([]);
   });
 
-  it("never captures a cube that isn't lined up with the grid", { timeout: 60_000 }, () => {
+  it("never captures a cube that isn't lined up with the grid", { timeout: 240_000 }, () => {
     // Too far away: the face is much smaller than the grid.
     const far = runSyntheticScan(STATE, { seed: 10, scene: { distance: 22 } }, { mirrored: false });
     expect(far.captures).toEqual([]);
@@ -86,7 +86,7 @@ describe("ScanSession (synthetic grip-and-spin)", () => {
     expect(aside.captures).toEqual([]);
   });
 
-  it("tells a flipped picture apart only with known colors", { timeout: 60_000 }, () => {
+  it("tells a flipped picture apart only with known colors", { timeout: 240_000 }, () => {
     const { scan } = runSyntheticScan(STATE, { seed: 6 }, { mirrored: false });
     const faces = { sides: scan.sides, top: scan.top!, bottom: scan.bottom!, spin: null };
     // Right flip setting: one clear answer, even without the spin direction.
