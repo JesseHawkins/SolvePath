@@ -61,7 +61,7 @@ function LessonMissing() {
   return (
     <section className="flex flex-col gap-4">
       <p>{t("learn.lesson.notFound")}</p>
-      <Link to="/learn" className="underline">
+      <Link to="/learn" className="inline-block py-1 underline">
         {t("learn.lesson.back2")}
       </Link>
     </section>
@@ -106,7 +106,7 @@ function LessonView({ lesson }: { lesson: Lesson }) {
     <section aria-labelledby="lesson-heading" className="flex flex-col gap-6">
       <div>
         <p className="text-sm text-muted">
-          <Link to="/learn" className="underline">
+          <Link to="/learn" className="inline-block py-1 underline">
             {t("learn.heading")}
           </Link>{" "}
           · {t(`learn.courses.${lesson.course}.title`)}

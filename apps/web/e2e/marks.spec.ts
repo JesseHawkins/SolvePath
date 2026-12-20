@@ -222,6 +222,8 @@ test("the demo song starts with the high notes and plays out loud", async ({ pag
 });
 
 test("every arrow look draws, on the classic and the UV cube", async ({ page }, testInfo) => {
+  // Ten WebGL screenshots and a reload. CI draws in software, so allow more than the default 30 s.
+  test.setTimeout(120_000);
   const { cube, errors } = await open(page, "cube");
   await page.getByLabel("Type some moves").fill("R U");
   await page.getByRole("button", { name: "One at a time" }).click();
