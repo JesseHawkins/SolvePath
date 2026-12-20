@@ -14,7 +14,7 @@ import { caseTitle } from "../learn/names";
 import { useLearnPrefs } from "../learn/prefs";
 import { lessonTitle } from "../learn/text";
 import { solver } from "../solver/client";
-import { lessonPath } from "./Learn";
+import { lessonPath } from "../learn/paths";
 
 const panel = "sp-card p-4";
 const button = "sp-btn";
