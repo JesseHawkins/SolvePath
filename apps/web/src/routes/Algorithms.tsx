@@ -24,7 +24,7 @@ export function Algorithms() {
     <section aria-labelledby="algs-heading" className="flex flex-col gap-6">
       <div>
         <p className="text-sm text-muted">
-          <Link to="/learn" className="underline">
+          <Link to="/learn" className="inline-block py-1 underline">
             {t("learn.heading")}
           </Link>
         </p>

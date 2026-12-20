@@ -68,7 +68,7 @@ export function Trainers() {
     <section aria-labelledby="trainers-heading" className="flex flex-col gap-6">
       <div>
         <p className="text-sm text-muted">
-          <Link to="/learn" className="underline">
+          <Link to="/learn" className="inline-block py-1 underline">
             {t("learn.heading")}
           </Link>
         </p>
