@@ -4,7 +4,7 @@
 # checksums.txt, and the base image is pinned by digest.
 # To upgrade: read docs/UPGRADES.md first (PocketBase is pre-1.0).
 
-FROM alpine:3.24.4@sha256:f59abe656b692d901e184be3445e084786602108599d2a51d229c0f5a48c71bf AS download
+FROM alpine:3.25.1@sha256:deacde40308b959536d03736c06b3d40e090189155a25fe244ec5c606cf9dc2e AS download
 ARG TARGETARCH=amd64
 ARG PB_VERSION=0.40.6
 ARG PB_SHA256_amd64=0e1f609158ed945f809f8a02ae012aa0427129c66ebb63c1aee76f2c0309373f
@@ -20,7 +20,7 @@ RUN set -eu; \
     echo "$sum  pb.zip" | sha256sum -c -; \
     unzip -q pb.zip pocketbase
 
-FROM alpine:3.24.4@sha256:f59abe656b692d901e184be3445e084786602108599d2a51d229c0f5a48c71bf
+FROM alpine:3.25.1@sha256:deacde40308b959536d03736c06b3d40e090189155a25fe244ec5c606cf9dc2e
 ARG PB_VERSION=0.40.6
 LABEL org.opencontainers.image.title="SolvePath PocketBase" \
       org.opencontainers.image.version="${PB_VERSION}" \
