@@ -21,7 +21,7 @@ import { lessonText, lessonTitle } from "../learn/text";
 import { solver } from "../solver/client";
 import { markedPieces, type MarkedPiece } from "../solver/stageMarks";
 import { useCubeSettings } from "../settings/cubeSettings";
-import { lessonPath } from "./Learn";
+import { lessonPath } from "../learn/paths";
 
 const button = "sp-btn";
 const primary = "sp-btn-primary";

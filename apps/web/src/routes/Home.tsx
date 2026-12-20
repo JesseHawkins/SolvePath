@@ -22,7 +22,7 @@ import { useSavedCube } from "../solver/savedCube";
 import { sessionSolves } from "../timer/data";
 import { useTimerSettings } from "../timer/settings";
 import { asTimed } from "../timer/timed";
-import { lessonPath } from "./Learn";
+import { lessonPath } from "../learn/paths";
 
 const QUICK: NavKey[] = ["scan", "timer", "patterns", "guide"];
 

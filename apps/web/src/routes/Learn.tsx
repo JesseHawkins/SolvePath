@@ -9,10 +9,10 @@ import { Link } from "react-router";
 import { GuideLink } from "../guide/GuideLink";
 import { CoachCard } from "../learn/Coach";
 import { lessonStatuses } from "../learn/data";
+import { lessonPath } from "../learn/paths";
 import { courseText, lessonTitle } from "../learn/text";
 
 const panel = "sp-card p-4";
-export const lessonPath = (id: string) => `/learn/${id.replace(".", "/")}`;
 
 export function Learn() {
   const { t } = useTranslation();

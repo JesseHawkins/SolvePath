@@ -9,7 +9,7 @@ import { useTranslation } from "react-i18next";
 import { Link, useNavigate } from "react-router";
 import { GuideLink } from "../guide/GuideLink";
 import { guidePathFor } from "../guide/data";
-import { lessonPath } from "../routes/Learn";
+import { lessonPath } from "./paths";
 import { solver } from "../solver/client";
 import { coachInput } from "./data";
 import { caseTitle } from "./names";

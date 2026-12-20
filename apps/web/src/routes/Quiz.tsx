@@ -17,7 +17,7 @@ import { lessonText, lessonTitle } from "../learn/text";
 import { moveText } from "../solver/labels";
 import { solver } from "../solver/client";
 import { useCubeSettings } from "../settings/cubeSettings";
-import { lessonPath } from "./Learn";
+import { lessonPath } from "../learn/paths";
 
 const panel = "sp-card p-4";
 const button = "sp-btn";
