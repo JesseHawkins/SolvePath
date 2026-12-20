@@ -52,8 +52,8 @@ export function Drills() {
   return (
     <section aria-labelledby="drills-heading" className="flex flex-col gap-6">
       <div>
-        <p className="text-sm text-muted">
-          <Link to="/learn" className="inline-block py-1 underline">
+        <p className="text-sm text-muted mb-3">
+          <Link to="/learn" className="inline-block min-h-6 py-1 underline">
             {t("learn.heading")}
           </Link>
         </p>
