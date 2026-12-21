@@ -125,8 +125,30 @@ jobs:
           check 200 $B/
           check 200 $B/guide/privacy
           check 404 $B/_/
+          check 404 $B/assets/not-there.js
           check 401 $B/admin-home/
           check 200 -u admin:ci-only $B/admin-home/versions.json
+      - name: Check browser caching
+        run: |
+          set -eu
+          B=http://127.0.0.1:8088
+          cache() { curl -s -o /dev/null -D - "$B$1" | tr -d '\r' | grep -i '^cache-control:' || true; }
+          asset=$(curl -s $B/ | grep -o '/assets/[^"]*\.js' | head -1)
+          test -n "$asset"
+          cache "$asset" | grep -q immutable
+          cache / | grep -q no-cache
+          if cache /assets/not-there.js | grep -q immutable; then exit 1; fi
+      - name: Check container limits
+        run: |
+          set -eu
+          for c in web pocketbase; do
+            id=$(docker compose -f deploy/docker-compose.yml ps -q $c)
+            got=$(docker inspect "$id" --format '{{.HostConfig.ReadonlyRootfs}} {{.HostConfig.CapDrop}} {{.HostConfig.SecurityOpt}}')
+            echo "$c: $got"
+            test "$got" = "true [ALL] [no-new-privileges:true]"
+          done
+        env:
+          ADMIN_HOME_PASSWORD: unused
       - name: Check security headers
         run: |
           set -eu
