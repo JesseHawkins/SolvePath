@@ -4,12 +4,13 @@ Every dependency is pinned to an exact version (npm lockfile, Docker tags plus d
 
 ## Calendar
 
-| When                           | What                                                                                                                                                                                                         |
-| ------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| Monthly (first week)           | Review npm updates: `npm outdated`. Apply patch and minor updates in one branch, run `npm run ci` and `npm run test:e2e`, check `npm run check:licenses`. Check security advisories: `npm audit --omit=dev`. |
-| Monthly                        | Check new PocketBase, Caddy, Alpine, and Node releases (see below).                                                                                                                                          |
-| Quarterly (Jan, Apr, Jul, Oct) | Review major versions (React, Vite, TypeScript, three.js, Tailwind, ESLint, Playwright). Read each changelog, try the upgrade on a branch, record the result in `docs/LESSONS.md`.                           |
-| Any time                       | Security fixes for anything we ship: apply as soon as the tests pass.                                                                                                                                        |
+| When                           | What                                                                                                                                                                                                                  |
+| ------------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Weekly                         | Dependabot opens update PRs (npm, Docker, GitHub Actions). Merge one only when CI is green and its changelog is read.                                                                                                 |
+| Monthly (first week)           | Review what Dependabot left: `npm outdated`. Apply patch and minor updates in one branch, run `npm run ci` and `npm run test:e2e`, check `npm run check:licenses`. Check security advisories: `npm audit --omit=dev`. |
+| Monthly                        | Check new PocketBase, Caddy, Alpine, and Node releases (see below).                                                                                                                                                   |
+| Quarterly (Jan, Apr, Jul, Oct) | Review major versions (React, Vite, TypeScript, three.js, Tailwind, ESLint, Playwright). Read each changelog, try the upgrade on a branch, record the result in `docs/LESSONS.md`.                                    |
+| Any time                       | Security fixes for anything we ship: apply as soon as the tests pass.                                                                                                                                                 |
 
 ## How to upgrade
 
@@ -42,7 +43,7 @@ Watch-list:
 
 ### GitHub Actions
 
-Find the commit SHA for the new tag (`gh api repos/<owner>/<action>/git/ref/tags/<tag>`) and replace it in `.github/workflows/ci.yml`, keeping the tag in the comment.
+Find the commit SHA for the new tag (`gh api repos/<owner>/<action>/git/ref/tags/<tag>`) and replace it in every file in `.github/workflows/` that uses it, keeping the tag in the comment.
 
 ## Rollback
 

@@ -1,6 +1,6 @@
 # How this was built with AI
 
-SolvePath was built by one person directing [Claude Code](https://claude.com/claude-code). Claude wrote nearly all of the code. The owner wrote the spec, made the product calls, tried every milestone on real phones, and could say no at every gate.
+SolvePath was built by one person directing [Claude Code](https://claude.com/claude-code). Claude wrote nearly all of the code. The owner wrote the spec, made the product calls, tried the camera milestones on real phones, and could say no at every gate.
 
 This page shows the method. The point is not "AI wrote an app". The point is that a **written contract, hard gates and machine checks** turn an AI into something you can trust with a 45,000-line codebase.
 
@@ -9,9 +9,9 @@ This page shows the method. The point is not "AI wrote an app". The point is tha
 |                    |                                                                                         |
 | ------------------ | --------------------------------------------------------------------------------------- |
 | Elapsed            | 6 days of commits (Nov 16 to 21, 2026)                                                  |
-| Milestones         | 10 (M0 to M8.5), each one commit, each with a changelog                                 |
+| Milestones         | 10 (M0 to M8.5), each with a changelog                                                  |
 | Size               | about 45,000 lines of code and docs                                                     |
-| Tests              | 850+ unit and property tests in 73 files, 12 browser specs                              |
+| Tests              | 900+ unit and property tests, 13 browser test files                                     |
 | Decisions on paper | [`PLAN.md`](PLAN.md): 733 lines. [`LESSONS.md`](LESSONS.md): a candid log per milestone |
 
 ## The loop
@@ -51,7 +51,7 @@ The human stayed in charge of the calls that matter. When Claude first recommend
 
 ### 3. One milestone at a time, with a gate
 
-Ground rule 1 in [`CLAUDE.md`](../CLAUDE.md): each milestone ends with passing tests, a working build, a changelog in [`milestones/`](milestones), updated lessons, an updated "Current milestone", and one commit. Then Claude **stops for the owner**. It does not start M9 (accounts) without asking, because that changes the privacy model (ground rule 5).
+Ground rule 1 in [`CLAUDE.md`](../CLAUDE.md): each milestone ends with passing tests, a working build, a changelog in [`milestones/`](milestones), updated lessons, an updated "Current milestone", and a commit. Fixes that came out of a try-out are commits of their own. Then Claude **stops for the owner**. It does not start M9 (accounts) without asking, because that changes the privacy model (ground rule 5).
 
 ### 4. The owner tries it on real devices
 
@@ -78,18 +78,18 @@ It is kept current at every milestone. A fresh session can pick up work without 
 
 AI-written code needs checks that do not depend on the AI being right. These do not:
 
-| Risk                                    | Check                                                                                                                                                 |
-| --------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------- |
-| A made-up or mistyped algorithm         | `verify.test.ts` applies each one to the cube model and compares it to the source's own setup and picture, a second source, and a count of every case |
-| An impossible cube state                | States only come from solved by legal moves. Tests assert it                                                                                          |
-| A cube model with a subtle bug          | A property test checks it against cubing.js on random move sequences                                                                                  |
-| Vision that "mostly works"              | `npm run vision:report` must stay at or above a committed baseline. A synthetic camera renders known cubes, so every test knows the right answer      |
-| Hand-labelled test data                 | Never. The owner reads colors off real photos. The AI never labels stickers                                                                           |
-| Unreadable colors in a theme            | A test checks WCAG AA contrast for every theme, and for 2,000 random custom colors                                                                    |
-| Accessibility regressions               | axe scans run in every theme                                                                                                                          |
-| Doc drift                               | `check:guide` fails if a feature has no Guide entry or a link is broken                                                                               |
-| A bad dependency                        | `check:licenses` fails on any license off the allow list                                                                                              |
-| Behavior that only breaks in production | Browser tests run against the production build, under two base paths, and again through the real Caddy stack                                          |
+| Risk                                    | Check                                                                                                                                                                                                                                                                |
+| --------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| A made-up or mistyped algorithm         | `verify.test.ts` applies each one to the cube model. Case algorithms must match the source's own setup and a count of every case. OLL, PLL and CMLL must match the source's picture too, and CMLL a second source. F2L has neither a picture nor a second source yet |
+| An impossible cube state                | States only come from solved by legal moves. Tests assert it                                                                                                                                                                                                         |
+| A cube model with a subtle bug          | A property test checks it against cubing.js on random move sequences                                                                                                                                                                                                 |
+| Vision that "mostly works"              | `npm run vision:report` must stay at or above a committed baseline. A synthetic camera renders known cubes, so every test knows the right answer                                                                                                                     |
+| Hand-labelled test data                 | Never. The owner reads colors off real photos. The AI never labels stickers                                                                                                                                                                                          |
+| Unreadable colors in a theme            | A test checks WCAG AA contrast for every theme, and for 2,000 random custom colors                                                                                                                                                                                   |
+| Accessibility regressions               | axe scans run in every theme                                                                                                                                                                                                                                         |
+| Doc drift                               | `check:guide` fails if a feature has no Guide entry or a link is broken                                                                                                                                                                                              |
+| A bad dependency                        | `check:licenses` fails on any license off the allow list                                                                                                                                                                                                             |
+| Behavior that only breaks in production | Browser tests run against the production build, under two base paths, and again through the real Caddy stack                                                                                                                                                         |
 
 ## Where the AI was wrong
 
@@ -106,12 +106,12 @@ A portfolio that shows only wins is a brochure. These are from [`LESSONS.md`](LE
 - Wrote the spec and the rules.
 - Chose the performance floor, the tools, the look and the privacy promises.
 - Answered Claude's numbered questions (each with a recommendation) in a few words.
-- Tried each milestone on real phones and a real cube, and said what felt wrong.
+- Tried M1 to M4 on real phones and a real cube, and said what felt wrong. M5 to M8.5 are next.
 - Held back M9 until the privacy question is settled.
 
 ## Honest limits
 
-- Work went straight to `main`, one commit per milestone, before this repo had CI history. From the polish pass on, changes go through pull requests with CI.
-- The vision report has synthetic cubes and a few real scans. It has no library of real video clips yet.
+- Work went straight to `main` before this repo had CI history. From the polish pass on, changes go through pull requests with CI.
+- The vision report has synthetic cubes only. Two real photos and seven measured real scans are fixed tests. There is no library of real video clips yet.
 - Milestones M5 to M8.5 are built and tested, and are waiting on the owner's hands-on try-out.
 - Accounts, sync and leaderboards (M9 and later) are planned, not built. The server stack runs and passes health checks, but it holds no app data yet.

@@ -1,6 +1,6 @@
 # SolvePath: Build Plan
 
-Status: **approved 2026-11-16. M0 and M1 done; M2 built, waiting for real clips (see `docs/milestones/`).** Revision 6 adds what the M2 vision spike found (marked "M2 finding" in Section 5).
+Status: **approved 2026-11-16. M0 to M8.5 are built (see `docs/milestones/`). M5 to M8.5 wait for the owner's try-out.** Revision 6 adds what the M2 vision spike found (marked "M2 finding" in Section 5).
 Date: 2026-11-16
 Source spec: `SOLVEPATH_SPEC.md`
 

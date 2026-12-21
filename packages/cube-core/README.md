@@ -2,8 +2,6 @@
 
 The cube model: notation, moves, orientation, point-of-view transforms, validity checks, and color schemes. The source of truth every other package uses. No DOM.
 
-Status: done in M1. See `docs/milestones/M01.md`.
-
 | File             | What it does                                                                        |
 | ---------------- | ----------------------------------------------------------------------------------- |
 | `faces.ts`       | The six faces and their 3D directions.                                              |

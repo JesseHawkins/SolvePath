@@ -20,8 +20,6 @@ This Guide explains every part of the app in plain words. Anywhere in the app, a
 
 You can also search the Guide. Type a word like "theme" and pick a result.
 
-The Guide works even when you're offline.
-
 ## On a computer {#feature.wide-layout}
 
 A computer screen is big, so SolvePath uses all of it:

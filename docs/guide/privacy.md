@@ -16,7 +16,7 @@ The [UV glow look](#cube.sound) can move to music. Only if you press a button, i
 
 - Sound is **never recorded, saved, or uploaded**.
 - It's only measured (how loud, low notes and high notes), inside your device, to move the cube.
-- It stops when you press **Stop listening**, pick another look, or leave the page.
+- It stops when you press **Stop**, pick another look, or leave the page.
 
 ## Your data {#privacy.data}
 
@@ -26,4 +26,4 @@ There are no ads, no trackers, and no analytics. The app never collects a child'
 
 ## Keeping your data safe {#privacy.backup}
 
-Some browsers (especially Safari on iPhone and iPad) can delete a website's saved data if you don't visit it for a while. To keep your progress safe, you can add SolvePath to your Home Screen, or make a backup file from Settings.
+Some browsers (especially Safari on iPhone and iPad) can delete a website's saved data if you don't visit it for a while. To keep your progress safe, you can add SolvePath to your Home Screen, or save your times to a file: on the [Timer](#feature.timer) page, press **Save my times to a file**.

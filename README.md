@@ -7,7 +7,7 @@
 
 **Point a camera at any 3x3 puzzle cube and get a path to solve it.** Learn five methods step by step, practice the hard parts, and time your solves. It runs in the browser, needs no install, collects no personal data, and never records your camera.
 
-Built in six days by one person directing [Claude Code](https://claude.com/claude-code), with machine-verified algorithms, 850+ tests, and a written record of every decision. See [how it was built](docs/ai-workflow.md).
+Built in six days by one person directing [Claude Code](https://claude.com/claude-code), with machine-verified algorithms, 900+ tests, and a written record of every decision. See [how it was built](docs/ai-workflow.md).
 
 <p align="center"><img src="docs/images/solve.png" width="820" alt="The Solve page: a scrambled cube in 3D with the next move highlighted, the list of steps, and the plan for the Beginner method"></p>
 
@@ -20,8 +20,8 @@ Built in six days by one person directing [Claude Code](https://claude.com/claud
 | **Rescan**        | Lost your place? Rescan. It says whether you are on track, ahead, behind or made a mistake, and fixes the mix-up.                                                                                     |
 | **Learn**         | Courses for every method, drills for each stage, algorithm trainers with spaced repetition, a "Next move?" quiz, and a Coach that tells you what to practice next.                                    |
 | **Timer**         | Keyboard and touch, inspection, penalties, WCA and csTimer averages, sessions and charts. Import from csTimer.                                                                                        |
-| **Make pictures** | Patterns made of 2 to 4 cubes, with the moves found by search, not typed.                                                                                                                             |
-| **Look**          | Six themes plus a Custom color that is always readable, ten wallpapers, and a UV look that moves to music.                                                                                            |
+| **Make pictures** | Patterns made of 2 or 4 cubes, with the moves found by search, not typed.                                                                                                                             |
+| **Look**          | Six themes, one of them made from a color you pick and always readable, ten wallpapers, and a UV look that moves to music.                                                                            |
 
 <table>
   <tr>
@@ -40,7 +40,7 @@ Built in six days by one person directing [Claude Code](https://claude.com/claud
 - **No download.** Phones, tablets and computers.
 - **Camera video is never recorded, saved or uploaded.** Each picture is read once, on your device, then thrown away. In the Docker deploy, a strict Content Security Policy backs this up.
 - **No ads, no trackers, no analytics.** Free to use and free to host.
-- **Kids' profiles collect no personal information.**
+- **No accounts, and no personal information asked for.** Your solves and settings stay in your browser.
 
 ## Built with AI, engineered like production
 
@@ -48,8 +48,8 @@ Built in six days by one person directing [Claude Code](https://claude.com/claud
 
 - **A written contract.** [`CLAUDE.md`](CLAUDE.md) holds the ground rules, the commands and the conventions the AI works under. Rules like "never invent a cube algorithm" exist because a language model would happily make one up.
 - **A spec, then a verified plan.** Claude checked the spec against the real package registries and wrote [`PLAN.md`](docs/PLAN.md), with a table of 14 findings where the spec was wrong, out of date, or changed by the owner.
-- **Gated milestones.** Ten milestones, each with passing tests, a changelog, a lessons entry, and one commit. Then it stops for the owner.
-- **Checks that do not trust the AI.** Every algorithm is applied to the cube model and compared to its published source. Every cube state is built from solved by legal moves. The cube model is checked against a second library.
+- **Gated milestones.** Ten milestones, each with passing tests, a changelog and a lessons entry. Fixes from the owner's try-outs follow as their own commits. Changes now go through pull requests.
+- **Checks that do not trust the AI.** Every algorithm is applied to the cube model and compared to its published source or to what its lesson says it does. Every cube state is built from solved by legal moves. The cube model is checked against a second library.
 - **Honest records.** [`LESSONS.md`](docs/LESSONS.md) logs the dead ends, the bugs that took longest, and where the AI was wrong.
 - **Off the shelf first.** cubing.js, three.js, Dexie, Comlink, React Router. Custom code only where nothing good exists: the camera vision and the teaching solvers.
 
@@ -79,21 +79,21 @@ flowchart LR
 
 ## Quality gates
 
-| Gate                    | What it checks                                                                                                              | Where                                  |
-| ----------------------- | --------------------------------------------------------------------------------------------------------------------------- | -------------------------------------- |
-| Lint, format, types     | ESLint with jsx-a11y, Prettier, strict TypeScript with `noUncheckedIndexedAccess`                                           | `ci.yml`                               |
-| Unit and property tests | 850+ tests in 73 files. Fast-check properties for the cube model, vision and themes                                         | `npm test`                             |
-| Algorithm proof         | Each algorithm applied to the model, compared to its source's setup and picture, a second source, and a count of every case | `packages/algs/src/verify.test.ts`     |
-| Vision accuracy         | Synthetic and real scans must stay at or above a committed baseline                                                         | `npm run vision:report`                |
-| Browser tests           | Playwright on desktop, a phone, and a fake webcam, under two base paths                                                     | `npm run test:e2e`                     |
-| Accessibility           | axe scans in every theme. WCAG AA contrast is a unit test for every theme                                                   | `e2e/`, `tokens.test.ts`               |
-| Docs do not drift       | A feature without a Guide entry, or a broken Guide link, fails CI                                                           | `npm run check:guide`                  |
-| Licenses                | Only an allow list of open-source licenses. 531 packages checked                                                            | `npm run check:licenses`               |
-| Deploy stack            | The real Docker Compose stack comes up healthy. Routes and security headers are checked. Browser tests run through Caddy    | `ci.yml`                               |
-| Code security           | CodeQL (`security-extended`)                                                                                                | `codeql.yml`                           |
-| Secrets                 | gitleaks over the full git history                                                                                          | `secrets.yml`                          |
-| Supply chain            | Exact versions, lockfile, Actions pinned by SHA, Docker images by digest, weekly Dependabot PRs                             | [`docs/UPGRADES.md`](docs/UPGRADES.md) |
-| Coverage                | v8 coverage report on every run                                                                                             | `ci.yml`                               |
+| Gate                    | What it checks                                                                                                                                                                                                                                                                   | Where                                  |
+| ----------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------- |
+| Lint, format, types     | ESLint with jsx-a11y, Prettier, strict TypeScript with `noUncheckedIndexedAccess`                                                                                                                                                                                                | `ci.yml`                               |
+| Unit and property tests | 900+ tests. Fast-check properties for the cube model, vision and themes                                                                                                                                                                                                          | `npm test`                             |
+| Algorithm proof         | Each case algorithm is applied to the model and compared to its source's setup, with a count of every case. OLL, PLL and CMLL are also compared to the source's picture, and CMLL to a second source. Beginner and 2-Look algorithms are tested for what the lesson says they do | `packages/algs/src/verify.test.ts`     |
+| Vision accuracy         | Synthetic scans must stay at or above a committed baseline. Two real photos and seven measured real scans are fixed tests                                                                                                                                                        | `npm run vision:report`                |
+| Browser tests           | Playwright on desktop, a phone, and a fake webcam, under two base paths                                                                                                                                                                                                          | `npm run test:e2e`                     |
+| Accessibility           | axe scans in every theme. WCAG AA contrast is a unit test for every theme                                                                                                                                                                                                        | `e2e/`, `tokens.test.ts`               |
+| Docs do not drift       | A feature without a Guide entry, or a broken Guide link, fails CI                                                                                                                                                                                                                | `npm run check:guide`                  |
+| Licenses                | Every npm package must have a license from an allow list                                                                                                                                                                                                                         | `npm run check:licenses`               |
+| Deploy stack            | The real Docker Compose stack comes up healthy. Routes and security headers are checked. Browser tests run through Caddy                                                                                                                                                         | `ci.yml`                               |
+| Code security           | CodeQL (`security-extended`)                                                                                                                                                                                                                                                     | `codeql.yml`                           |
+| Secrets                 | gitleaks over the full git history                                                                                                                                                                                                                                               | `secrets.yml`                          |
+| Supply chain            | Exact versions, lockfile, Actions pinned by SHA, Docker images by digest, weekly Dependabot PRs                                                                                                                                                                                  | [`docs/UPGRADES.md`](docs/UPGRADES.md) |
+| Coverage                | v8 coverage report on every run                                                                                                                                                                                                                                                  | `ci.yml`                               |
 
 ## Run it yourself
 
@@ -103,7 +103,7 @@ You need [Node.js 24](https://nodejs.org/) (see `.nvmrc`).
 npm ci          # install exact dependency versions
 npm run dev     # http://localhost:5173
 npm test        # unit tests
-npm run ci      # everything CI runs, minus the browser tests
+npm run ci      # the quick checks: lint, format, types, unit tests, guide, licenses, build
 npm run build   # static site in apps/web/dist
 ```
 
@@ -129,7 +129,7 @@ npm run build   # static site in apps/web/dist
 
 Milestones M0 to M8.5 are built and tested. M5 to M8.5 are waiting on the owner's hands-on try-out, and the milestone files list what to try. Next is **M9, accounts and sync**. It changes the privacy model, so it waits for an explicit go.
 
-Known limits: the vision report uses synthetic cubes and a few real scans, not a library of real video. The server stack runs and passes health checks, but holds no app data yet.
+Known limits: the vision report uses synthetic cubes. Real cubes are covered by two photos and seven measured scans, not by a library of real video. The server stack runs and passes health checks, but holds no app data yet.
 
 ## License
 
