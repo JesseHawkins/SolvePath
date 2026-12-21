@@ -17,7 +17,8 @@ import {
 import { makePlan, type GoalId, type SolvePlan } from "@solvepath/solvers";
 import { CubeThumb } from "../components/CubeThumb";
 import { MosaicPicture } from "../components/MosaicPicture";
-import { CubeTools, CubeView } from "../cube3d/CubeView";
+import { CubeTools } from "../cube3d/CubeTools";
+import { CubeView } from "../cube3d/CubeView";
 import { createCubeStore } from "../cube3d/store";
 import { STICKY_ACTIONS, STICKY_STAGE } from "../components/phoneLayout";
 import { GuideLink } from "../guide/GuideLink";

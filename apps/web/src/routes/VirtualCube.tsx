@@ -10,7 +10,8 @@ import {
   type Move,
 } from "@solvepath/cube-core";
 import { ARROW_STYLES } from "../cube3d/arrow";
-import { CubeTools, CubeView } from "../cube3d/CubeView";
+import { CubeTools } from "../cube3d/CubeTools";
+import { CubeView } from "../cube3d/CubeView";
 import { createCubeStore } from "../cube3d/store";
 import { STICKY_STAGE } from "../components/phoneLayout";
 import { GuideLink } from "../guide/GuideLink";
