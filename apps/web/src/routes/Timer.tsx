@@ -113,20 +113,22 @@ function useNetColors(scramble: string | null): string[] | null {
   }, [scramble, profile]);
 }
 
+const NO_SESSIONS: SessionRecord[] = [];
+
 export function Timer() {
   const { t } = useTranslation();
   const settings = useTimerSettings();
   const sessionId = settings.sessionId;
   const setSettings = settings.set;
 
-  // Make sure there's a session to put solves in.
+  const sessions = useLiveQuery(listSessions, []) ?? NO_SESSIONS;
+  // Make sure there's a session to put solves in, also after this one is deleted.
   useEffect(() => {
     void ensureSession(sessionId).then((id) => {
       if (id !== sessionId) setSettings({ sessionId: id });
     });
-  }, [sessionId, setSettings]);
+  }, [sessionId, sessions, setSettings]);
 
-  const sessions = useLiveQuery(listSessions, []) ?? [];
   const solves = useLiveQuery(
     () => (sessionId ? sessionSolves(sessionId) : Promise.resolve([] as SolveRecord[])),
     [sessionId],

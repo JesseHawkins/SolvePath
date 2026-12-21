@@ -6,8 +6,20 @@
  */
 import { create } from "zustand";
 import { createJSONStorage, persist } from "zustand/middleware";
-import { formatAlg, movesEqual, parseAlg, type Move } from "@solvepath/cube-core";
+import {
+  ALL_MOVES,
+  applyMoves,
+  FACES,
+  formatAlg,
+  movesEqual,
+  parseAlg,
+  solvedState,
+  statesEqual,
+  type CubeState,
+  type Move,
+} from "@solvepath/cube-core";
 import { mergeTurns, type GoalId, type SolvePlan } from "@solvepath/solvers";
+import { stateAfter, stepsOf } from "./follow";
 
 export interface SavedFollow {
   /** Moves from solved to the cube the plan starts from. */
@@ -39,6 +51,52 @@ interface SavedCube {
 
 /** The goal a saved plan was made for (a different goal starts over). */
 export const followGoal = (f: SavedFollow | null): GoalId | null => f?.plan.goal ?? null;
+
+const isObject = (v: unknown): v is Record<string, unknown> => typeof v === "object" && v !== null;
+const isMove = (v: unknown) => isObject(v) && ALL_MOVES.some((m) => movesEqual(m, v as never));
+
+function isPlan(v: unknown): v is SolvePlan {
+  if (!isObject(v) || !isObject(v.hold) || !Array.isArray(v.stages)) return false;
+  const faces: readonly unknown[] = FACES;
+  return (
+    typeof v.method === "string" &&
+    typeof v.goal === "string" &&
+    typeof v.totalMoves === "number" &&
+    faces.includes(v.hold.up) &&
+    faces.includes(v.hold.front) &&
+    v.stages.length > 0 &&
+    v.stages.every(
+      (s: unknown) =>
+        isObject(s) &&
+        typeof s.kind === "string" &&
+        (s.caseId === undefined || typeof s.caseId === "string") &&
+        Array.isArray(s.moves) &&
+        s.moves.every(isMove) &&
+        Array.isArray(s.algIds) &&
+        s.algIds.every((id) => typeof id === "string"),
+    )
+  );
+}
+
+/** A saved follow-along, or null if any part of it can't be used. */
+function cleanFollow(v: unknown): SavedFollow | null {
+  if (!isObject(v) || typeof v.start !== "string" || !isPlan(v.plan)) return null;
+  const cursor = v.cursor;
+  if (!Number.isInteger(cursor) || (cursor as number) < 0) return null;
+  if ((cursor as number) > stepsOf(v.plan).length) return null;
+  try {
+    parseAlg(v.start);
+  } catch {
+    return null;
+  }
+  return { start: v.start, plan: v.plan, cursor: cursor as number };
+}
+
+/** True if the cube is where this follow-along left it. */
+export function matchesCube(f: SavedFollow, cube: CubeState): boolean {
+  const start = applyMoves(solvedState(), parseAlg(f.start));
+  return statesEqual(stateAfter(start, f.plan, f.cursor), cube);
+}
 
 export const useSavedCube = create<SavedCube>()(
   persist(
@@ -78,12 +136,12 @@ export const useSavedCube = create<SavedCube>()(
         practice: s.practice,
         follow: s.follow,
       }),
-      // Anything saved that doesn't read as moves is dropped.
+      // Anything saved that doesn't read as moves is dropped. A plan is checked on its own,
+      // so a bad one doesn't lose the cube.
       merge: (saved, current) => {
         const s = (saved ?? {}) as Partial<SavedCube>;
         try {
           parseAlg(s.moves ?? "");
-          if (s.follow) parseAlg(s.follow.start);
           const practice =
             s.practice && typeof s.practice.id === "string" && typeof s.practice.setup === "string"
               ? (parseAlg(s.practice.setup), s.practice)
@@ -93,7 +151,7 @@ export const useSavedCube = create<SavedCube>()(
             moves: s.moves ?? "",
             fromScan: s.fromScan ?? null,
             practice,
-            follow: s.follow ?? null,
+            follow: cleanFollow(s.follow),
           };
         } catch {
           return current;

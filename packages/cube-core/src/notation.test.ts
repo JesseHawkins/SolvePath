@@ -56,6 +56,19 @@ describe("notation", () => {
     }
   });
 
+  it("rejects words that every JavaScript object knows", () => {
+    for (const bad of ["constructor", "toString", "valueOf", "hasOwnProperty"]) {
+      expect(() => parseAlg(bad), bad).toThrow(NotationError);
+    }
+  });
+
+  it("rejects repeats that never end, and groups with nothing in them", () => {
+    for (const bad of ["(R U)999999", "((R U)999)999", "()9", "((()9999)9999)9999", "[,]"]) {
+      expect(() => parseAlg(bad), bad).toThrow(NotationError);
+    }
+    expect(parseAlg("(R U)500")).toHaveLength(1000);
+  });
+
   it("formats wide moves as lowercase by default, or with w", () => {
     const moves = parseAlg("Rw u'");
     expect(formatAlg(moves)).toBe("r u'");

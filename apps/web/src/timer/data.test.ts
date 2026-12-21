@@ -104,6 +104,51 @@ describe("timer data", () => {
     expect(JSON.stringify(solves)).not.toContain("comment");
   });
 
+  it("doesn't double a csTimer file imported twice, and keeps twins inside one file", async () => {
+    const file = {
+      session1: [
+        [[0, 9000], "R U", "", 1_700_000_000],
+        [[0, 9000], "R U", "", 1_700_000_000],
+        [[0, 9500], "F", "", 1_700_000_100],
+      ],
+    };
+    expect(await importData(file)).toEqual({ sessions: 1, solves: 3, skipped: 0 });
+    expect(await importData(file)).toEqual({ sessions: 0, solves: 0, skipped: 3 });
+    expect(await db.solves.count()).toBe(3);
+  });
+
+  it("brings in a solve once, even if the file lists it twice", async () => {
+    const a = await ensureSession(null);
+    await solveIn(a, 10_000);
+    const file = JSON.parse(JSON.stringify(await exportAll())) as { solves: unknown[] };
+    file.solves.push(file.solves[0]);
+    await db.sessions.clear();
+    await db.solves.clear();
+    expect(await importData(file)).toEqual({ sessions: 1, solves: 1, skipped: 1 });
+  });
+
+  it("saves nothing if an import fails part of the way", async () => {
+    const a = await ensureSession(null);
+    const b = (await addSession("evening")).id;
+    await solveIn(a, 10_000);
+    await solveIn(b, 11_000);
+    const file = JSON.parse(JSON.stringify(await exportAll())) as unknown;
+    await db.sessions.clear();
+    await db.solves.clear();
+    let calls = 0;
+    const fail = () => {
+      if (++calls === 2) throw new Error("disk full");
+    };
+    db.solves.hook("creating", fail);
+    try {
+      await expect(importData(file)).rejects.toThrow();
+    } finally {
+      db.solves.hook("creating").unsubscribe(fail);
+    }
+    expect(await db.solves.count()).toBe(0);
+    expect(await db.sessions.count()).toBe(0);
+  });
+
   it("refuses other files", async () => {
     await expect(importData({ hello: "there" })).rejects.toThrow();
   });

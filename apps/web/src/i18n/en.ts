@@ -107,6 +107,11 @@ export const en = {
     promise: "Free and open source. No ads. No tracking.",
     source: "Source code",
   },
+  broken: {
+    heading: "Something went wrong",
+    body: "This page stopped working. The things you saved are still here. Try loading the page again.",
+    reload: "Load it again",
+  },
   notFound: {
     heading: "Page not found",
     body: "This page doesn't exist.",
