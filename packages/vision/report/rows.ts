@@ -81,7 +81,8 @@ export function syntheticRows(
           oneByOne: run.scan.lowLight,
           finished: run.scan.step === "done",
           cube: readRight(run.result, scramble),
-          sure: run.result?.ok === true && !run.result.unsure,
+          // The app is sure when nothing is close and no square is outlined as doubtful.
+          sure: run.result?.ok === true && !run.result.unsure && run.result.doubtful.length === 0,
           ms: run.msPerFrame,
         });
       }

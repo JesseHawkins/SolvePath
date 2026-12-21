@@ -49,23 +49,19 @@ function dots({ cube, style, lighting, color }: (typeof LOOKS)[number], size: nu
 describe("finding the dots on a corner", () => {
   for (const look of LOOKS) {
     const dot = look.color === BLACK ? "black" : "white";
-    it(`${look.cube}: ${look.style}, ${look.lighting}, ${dot} dots a third wide`, () => {
+    const name = `${look.cube}: ${look.style}, ${look.lighting}, ${dot} dots`;
+    it(`${name} a third wide are all found`, () => {
       const { read, real } = dots(look, 0.33);
       expect(read).toEqual(real);
     });
-  }
-
-  it("never sees a dot that isn't there, however small the dots", () => {
-    for (const look of LOOKS) {
+    it(`${name} a quarter wide: never sees one that isn't there`, () => {
       const { read, real } = dots(look, 0.25);
       expect(read.filter((seen, i) => seen && !real[i])).toEqual([]);
-    }
-  });
+    });
+  }
 
   it.fails("known gap: finds every dot a quarter wide", () => {
-    for (const look of LOOKS) {
-      const { read, real } = dots(look, 0.25);
-      expect(read).toEqual(real);
-    }
+    const { read, real } = dots(LOOKS[0]!, 0.25);
+    expect(read).toEqual(real);
   });
 });

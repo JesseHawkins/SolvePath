@@ -92,7 +92,7 @@ function readClip(metaFile: string): VisionRow | null {
     oneByOne: false,
     finished: scan.step === "done",
     cube: readRight(result, meta.scramble),
-    sure: result?.ok === true && !result.unsure,
+    sure: result?.ok === true && !result.unsure && result.doubtful.length === 0,
     ms: ms / Math.max(1, frames.length),
   };
 }
