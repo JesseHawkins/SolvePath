@@ -47,7 +47,10 @@ function readFrom(file: string, image: string): string | null {
 let gitCommit = process.env.GIT_COMMIT ?? "unknown";
 if (gitCommit === "unknown") {
   try {
-    gitCommit = execSync("git rev-parse --short HEAD", { cwd: root, encoding: "utf8" }).trim();
+    const git = (args: string) => execSync(`git ${args}`, { cwd: root, encoding: "utf8" }).trim();
+    gitCommit = git("rev-parse --short HEAD");
+    // Built with changes that aren't in that commit.
+    if (git("status --porcelain") !== "") gitCommit += "-dirty";
   } catch {
     // Not a git checkout (for example inside a Docker build). Keep "unknown".
   }

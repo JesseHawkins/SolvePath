@@ -8,15 +8,37 @@
 #   docker compose -f docker-compose.yml -f docker-compose.standalone.yml up -d --build
 name: solvepath
 
+# Both containers run with as little power as they can: no extra rights, a disk they can only
+# read (apart from their volumes and /tmp), and limits on memory, processes, and log size.
+x-hardened: &hardened
+  restart: unless-stopped
+  read_only: true
+  tmpfs:
+    - /tmp
+  cap_drop:
+    - ALL
+  security_opt:
+    - no-new-privileges:true
+  pids_limit: 200
+  logging:
+    driver: json-file
+    options:
+      max-size: 10m
+      max-file: "3"
+
 services:
   web:
+    <<: *hardened
     build:
       context: ..
       dockerfile: deploy/web.Dockerfile
       args:
         GIT_COMMIT: ${GIT_COMMIT:-unknown}
     image: solvepath-web:local
-    restart: unless-stopped
+    # Ports 80 and 443 in standalone mode (and Caddy's program file asks for it).
+    cap_add:
+      - NET_BIND_SERVICE
+    mem_limit: 256m
     environment:
       SITE_ADDRESS: ${SITE_ADDRESS:-:8080}
       ADMIN_HOME_USER: ${ADMIN_HOME_USER:-admin}
@@ -37,10 +59,11 @@ services:
       retries: 3
 
   pocketbase:
+    <<: *hardened
     build:
       context: ../server
     image: solvepath-pocketbase:0.40.6
-    restart: unless-stopped
+    mem_limit: 512m
     # Admin UI access: bound to localhost on the server by default.
     # Reach it with an SSH tunnel: ssh -L 8090:127.0.0.1:8090 your-server
     ports:
