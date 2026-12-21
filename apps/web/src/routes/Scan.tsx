@@ -81,7 +81,6 @@ export function Scan() {
     choose: chooseCamera,
     start: startCamera,
   } = useCamera();
-  const vision = useVisionWorker();
   const tokens = useThemeTokens();
   const active = useActiveProfile();
   const profiles = useProfiles((s) => s.profiles);
@@ -106,6 +105,8 @@ export function Scan() {
   const [pins, setPins] = useState<Pins>({});
   const [decision, setDecision] = useState<ScanDecision | null>(null);
   const [failed, setFailed] = useState(false);
+  const broken = useCallback(() => setFailed(true), []);
+  const vision = useVisionWorker(broken);
   const [picking, setPicking] = useState<number | null>(null);
   const [draftName, setDraftName] = useState<ProfileName>("speed");
   /** Tap-to-fix changes so far (each square's old color and the one picked). */
@@ -137,7 +138,7 @@ export function Scan() {
   const beginScan = useCallback(async () => {
     const saved = savedMirror(deviceId);
     flipUnknown.current = saved === null;
-    await vision.startCornerScan({
+    await vision().startCornerScan({
       mirrored: saved ?? "unknown",
       knownColors: knownColorsOf(active),
       profile: active,
@@ -145,12 +146,15 @@ export function Scan() {
       markedColor: active.marked ? profileLooks(active)[active.marked] : null,
     });
   }, [vision, deviceId, active]);
-  /** Set once this scan's session has been started in the worker. */
-  const started = useRef(false);
+  /**
+   * The `beginScan` that started the scan in the worker, or null before the first picture.
+   * It's a new function for another camera or cube, and then the scan starts over.
+   */
+  const started = useRef<typeof beginScan | null>(null);
 
   const startScan = () => {
     reset();
-    started.current = false;
+    started.current = null;
   };
 
   /** A finished scan: work out which cube it is (and whether to ask anything). */
@@ -175,11 +179,12 @@ export function Scan() {
       const bitmap = await grabFrame(v);
       if (!bitmap) return;
       // The scan starts with the first picture from the camera (no button to find).
-      if (!started.current) {
-        started.current = true;
+      if (started.current !== beginScan) {
+        started.current = beginScan;
+        setSides([]);
         await beginScan();
       }
-      const report = await vision.cornerFrame(
+      const report = await vision().cornerFrame(
         Comlink.transfer(bitmap, [bitmap]),
         performance.now(),
       );
@@ -203,7 +208,7 @@ export function Scan() {
   );
 
   const scanning = cameraStatus === "on" && !lesson && !decision && !failed;
-  useFramePump(video, scanning, onFrame);
+  useFramePump(video, scanning, onFrame, broken);
 
   // Draw the guide over the camera picture.
   useEffect(() => {

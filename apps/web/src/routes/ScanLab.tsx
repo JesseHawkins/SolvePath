@@ -1,6 +1,6 @@
 /**
- * Scan Lab: an early, rough test of reading a real cube with the camera
- * (M2 vision spike). The polished scan screen comes in M4.
+ * Scan Lab: the testing bench for reading a real cube with the camera and the
+ * vision worker. People scan with the Scan page.
  */
 import {
   applyMoves,
@@ -74,7 +74,6 @@ export function ScanLab() {
     start: startCamera,
     stop: stopCamera,
   } = useCamera();
-  const vision = useVisionWorker();
   const [scanning, setScanning] = useState(false);
   const [frame, setFrame] = useState<CornerWorkerFrame | null>(null);
   const [faces, setFaces] = useState<{ label: string; colors: Lab[] }[]>([]);
@@ -113,6 +112,11 @@ export function ScanLab() {
   const saved = savedMirror(deviceId);
   const flip: FlipSetting = flipChoice ?? (saved === null ? "auto" : saved ? "flipped" : "normal");
   const [calibration, setCalibration] = useState<Calibration>({ step: "idle" });
+  const broken = useCallback(() => {
+    setScanning(false);
+    setCalibration({ step: "idle" });
+  }, []);
+  const vision = useVisionWorker(broken);
   /** "Check the scan": the cube to make. `chained`: its moves start from the last one. */
   const [target, setTarget] = useState<{
     alg: string;
@@ -137,7 +141,7 @@ export function ScanLab() {
       mode,
     };
     // Both ways use the same steps: "Six sides" starts where low light switches to.
-    await vision.startCornerScan(
+    await vision().startCornerScan(
       method === "corners"
         ? { ...options, alwaysAskExtra: alwaysExtra }
         : { ...options, start: "faces" },
@@ -159,11 +163,11 @@ export function ScanLab() {
   const changeMode = (next: CaptureMode) => {
     setModeState(next);
     localStorage.setItem(CAPTURE_MODE_KEY, next);
-    void vision.setMode(next);
+    void vision().setMode(next);
   };
 
   const takePicture = useCallback(async () => {
-    const ok = await vision.requestCapture();
+    const ok = await vision().requestCapture();
     setNotLined(!ok);
   }, [vision]);
 
@@ -187,10 +191,10 @@ export function ScanLab() {
       const bitmap = await grabFrame(v);
       if (!bitmap) return;
       if (calibration.step === "moving") {
-        await vision.calibrationFrame(Comlink.transfer(bitmap, [bitmap]));
+        await vision().calibrationFrame(Comlink.transfer(bitmap, [bitmap]));
         calibrationFrames.current++;
         if (calibrationFrames.current >= CALIBRATION_FRAMES) {
-          const result = await vision.calibrationResult();
+          const result = await vision().calibrationResult();
           if (result?.ok) {
             saveMirror(deviceId, result.mirrored);
             setFlip(result.mirrored ? "flipped" : "normal");
@@ -209,7 +213,7 @@ export function ScanLab() {
         return;
       }
       const moved = Comlink.transfer(bitmap, [bitmap]);
-      const report = await vision.cornerFrame(moved, performance.now());
+      const report = await vision().cornerFrame(moved, performance.now());
       if (!report) return;
       setFrame(report);
       setMsAverage((m) => (m === null ? report.ms : m * 0.9 + report.ms * 0.1));
@@ -234,7 +238,7 @@ export function ScanLab() {
       if (report.aligned) setNotLined(false);
       if (report.step === "done") {
         setScanning(false);
-        setScanData(await vision.cornerScanData());
+        setScanData(await vision().cornerScanData());
         const r = report.result;
         if (target && r?.ok) {
           const right = sameCube(r.state, nameScannedColors(r.faceColors), target.state);
@@ -249,6 +253,7 @@ export function ScanLab() {
     cameraVideo,
     cameraStatus === "on" && (scanning || calibration.step === "moving"),
     onFrame,
+    broken,
   );
 
   // Calibration countdown, then 2.5 seconds of watching.
@@ -258,7 +263,9 @@ export function ScanLab() {
       if (calibration.left > 1) setCalibration({ step: "countdown", left: calibration.left - 1 });
       else {
         calibrationFrames.current = 0;
-        void vision.startCalibration().then(() => setCalibration({ step: "moving" }));
+        void vision()
+          .startCalibration()
+          .then(() => setCalibration({ step: "moving" }));
       }
     }, 1000);
     return () => clearTimeout(timer);
