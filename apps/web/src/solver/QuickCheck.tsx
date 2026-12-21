@@ -36,11 +36,13 @@ export function QuickCheck({
   const tokens = useThemeTokens();
   const { attachVideo, video, status, deviceId, facing, choice, cameras, choose, start } =
     useCamera();
-  const vision = useVisionWorker();
   const [frame, setFrame] = useState<CornerWorkerFrame | null>(null);
   const [check, setCheck] = useState<FaceCheck | null>(null);
-  const [round, setRound] = useState(0);
-  const started = useRef(-1);
+  /** Reading broke: say we're not sure, and offer another try. */
+  const broken = useCallback(() => setCheck({ match: null, seen: [] }), []);
+  const vision = useVisionWorker(broken);
+  /** The `begin` that started this check, or null: a new camera or cube starts it over. */
+  const started = useRef<typeof begin | null>(null);
   const overlay = useRef<HTMLCanvasElement>(null);
 
   const labels = facelets(expected);
@@ -52,35 +54,41 @@ export function QuickCheck({
   const backCamera = facing ? facing === "environment" : choice === "back";
   const mirrorPreview = !backCamera;
 
+  const begin = useCallback(
+    () =>
+      vision().startCornerScan({
+        mirrored: savedMirror(deviceId) ?? "unknown",
+        knownColors: knownColorsOf(active),
+        profile: active,
+        mode: "auto",
+        checkFace: { color: backColor, topColor },
+      }),
+    [vision, deviceId, active, backColor, topColor],
+  );
+
   const onFrame = useCallback(
     async (v: HTMLVideoElement) => {
       const bitmap = await grabFrame(v);
       if (!bitmap) return;
-      const mirrored = savedMirror(deviceId) ?? "unknown";
-      if (started.current !== round) {
-        started.current = round;
-        await vision.startCornerScan({
-          mirrored,
-          knownColors: knownColorsOf(active),
-          profile: active,
-          mode: "auto",
-          checkFace: { color: backColor, topColor },
-        });
+      if (started.current !== begin) {
+        started.current = begin;
+        await begin();
       }
-      const report = await vision.cornerFrame(
+      const report = await vision().cornerFrame(
         Comlink.transfer(bitmap, [bitmap]),
         performance.now(),
       );
       if (!report) return;
       setFrame(report);
       if (report.step === "done") {
-        const shot = await vision.faceShot();
+        const mirrored = savedMirror(deviceId) ?? "unknown";
+        const shot = await vision().faceShot();
         setCheck(shot ? checkBackFace(shot, back, active, mirrored) : { match: null, seen: [] });
       }
     },
-    [vision, deviceId, active, backColor, topColor, back, round],
+    [vision, deviceId, active, back, begin],
   );
-  useFramePump(video, status === "on" && check === null, onFrame);
+  useFramePump(video, status === "on" && check === null, onFrame, broken);
 
   useEffect(() => {
     const canvas = overlay.current;
@@ -103,7 +111,7 @@ export function QuickCheck({
   const again = () => {
     setCheck(null);
     setFrame(null);
-    setRound((r) => r + 1);
+    started.current = null;
   };
 
   const hint =

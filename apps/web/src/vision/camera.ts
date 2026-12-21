@@ -207,36 +207,54 @@ export async function grabFrame(video: HTMLVideoElement): Promise<ImageBitmap | 
   }
 }
 
+/** One frame can fail (while the camera changes, say). This many in a row won't get better. */
+const FAILED_FRAMES = 5;
+
 /**
  * Calls `onFrame` about PUMP_FPS times a second while `active`. Never runs
- * two at once: if the last frame isn't done, this one is skipped.
+ * two at once: if the last frame isn't done, this one is skipped. If frame after
+ * frame fails, it stops and calls `onBroken`.
  */
 export function useFramePump(
   video: HTMLVideoElement | null,
   active: boolean,
   onFrame: (video: HTMLVideoElement) => Promise<void>,
+  onBroken: () => void,
 ) {
-  const busy = useRef(false);
-  const handler = useRef(onFrame);
+  const handlers = useRef({ onFrame, onBroken });
   useEffect(() => {
-    handler.current = onFrame;
-  }, [onFrame]);
+    handlers.current = { onFrame, onBroken };
+  }, [onFrame, onBroken]);
 
   useEffect(() => {
     if (!video || !active) return;
     let stopped = false;
+    let busy = false;
+    let failed = 0;
     let last = 0;
     let timer: ReturnType<typeof setTimeout> | undefined;
     let callbackId: number | undefined;
     const tick = () => {
       if (stopped) return;
       const now = performance.now();
-      if (!busy.current && now - last >= 1000 / PUMP_FPS - 5) {
+      if (!busy && now - last >= 1000 / PUMP_FPS - 5) {
         last = now;
-        busy.current = true;
-        void handler.current(video).finally(() => {
-          busy.current = false;
-        });
+        busy = true;
+        handlers.current
+          .onFrame(video)
+          .then(
+            () => {
+              failed = 0;
+            },
+            () => {
+              if (stopped || ++failed < FAILED_FRAMES) return;
+              stopped = true;
+              handlers.current.onBroken();
+            },
+          )
+          .finally(() => {
+            busy = false;
+          });
       }
       schedule();
     };

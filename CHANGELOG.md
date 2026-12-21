@@ -8,6 +8,7 @@ Versions follow the milestones: `0.<milestone>`. The app is not released as 1.0 
 
 - Polish pass for the public repo: new README, architecture and AI workflow docs, security policy, contributing guide, CI additions (CodeQL, secret scan, coverage), Dependabot, issue and PR templates, README screenshots.
 - Hardening: the camera turns off as soon as a scan finishes, fails, or you leave the page. The microphone and shared sound stay off once you stop them.
+- Fix: a scan starts over when you change the camera or the cube, so it never mixes two. If reading the picture breaks, the page says so and you can scan again.
 - Hardening: the containers run with fewer rights, a read-only disk, and limits. A missing file is a 404, not the home page. `make up` marks a build from uncommitted files as "dirty".
 - Fix: new solves no longer go into a session you deleted. A file loads completely or not at all, and a csTimer file loaded twice doesn't double your solves.
 - Fix: Solve never shows a plan for a different cube. A damaged saved plan no longer stops the page. A page that crashes now says so and offers a way on.
