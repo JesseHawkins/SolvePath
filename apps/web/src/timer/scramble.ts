@@ -18,23 +18,25 @@ async function makeScramble(kind: ScrambleKind): Promise<string> {
 export function useScramble(kind: ScrambleKind): { scramble: string | null; next: () => void } {
   const [made, setMade] = useState<{ kind: ScrambleKind; text: string } | null>(null);
   const upcoming = useRef<{ kind: ScrambleKind; text: Promise<string> } | null>(null);
-  const live = useRef(true);
+  /** Goes up with every scramble asked for, so a late answer to an old question is dropped. */
+  const turn = useRef(0);
 
   const show = useCallback((which: ScrambleKind) => {
     const waiting = upcoming.current?.kind === which ? upcoming.current.text : makeScramble(which);
     upcoming.current = null;
+    const mine = ++turn.current;
     void waiting.then((text) => {
-      if (!live.current) return;
+      if (mine !== turn.current) return;
       setMade({ kind: which, text });
       upcoming.current = { kind: which, text: makeScramble(which) };
     });
   }, []);
 
   useEffect(() => {
-    live.current = true;
     show(kind);
+    const asked = turn;
     return () => {
-      live.current = false;
+      asked.current++;
     };
   }, [kind, show]);
 
