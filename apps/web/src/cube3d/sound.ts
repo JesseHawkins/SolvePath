@@ -31,6 +31,11 @@ let analyser: AnalyserNode | null = null;
 let stream: MediaStream | null = null;
 let bins: Uint8Array<ArrayBuffer> | null = null;
 let timers: ReturnType<typeof setTimeout>[] = [];
+/**
+ * Goes up every time sound stops. The browser can take a while to ask about the
+ * microphone, so a request checks its turn is still on before it starts listening.
+ */
+let turn = 0;
 
 /** True if this browser can share another tab's or the computer's sound. */
 export function canShareSound(): boolean {
@@ -50,6 +55,7 @@ function makeAnalyser(ctx: AudioContext): AnalyserNode {
 }
 
 function release() {
+  turn++;
   for (const timer of timers) clearTimeout(timer);
   timers = [];
   for (const track of stream?.getTracks() ?? []) track.stop();
@@ -66,8 +72,15 @@ export const useSound = create<SoundStore>()((set, get) => ({
   part: null,
   play: async (sound) => {
     get().stop();
+    const mine = turn;
     context = new AudioContext();
-    await context.resume();
+    try {
+      await context.resume();
+    } catch (e) {
+      if (mine !== turn) return;
+      throw e;
+    }
+    if (mine !== turn) return;
     analyser = makeAnalyser(context);
     // Everything goes to the cube at full strength, and to the speakers more quietly.
     const bus = context.createGain();
@@ -86,6 +99,7 @@ export const useSound = create<SoundStore>()((set, get) => ({
   },
   listen: async (source) => {
     get().stop();
+    const mine = turn;
     try {
       let s: MediaStream;
       if (source === "mic") {
@@ -99,11 +113,15 @@ export const useSound = create<SoundStore>()((set, get) => ({
         // Browsers only share sound along with a picture. We never look at the picture.
         s = await navigator.mediaDevices.getDisplayMedia({ video: true, audio: true });
         for (const track of s.getVideoTracks()) track.stop();
-        if (s.getAudioTracks().length === 0) {
+        if (mine === turn && s.getAudioTracks().length === 0) {
           for (const track of s.getTracks()) track.stop();
           set({ source: "off", problem: "no-sound" });
           return;
         }
+      }
+      if (mine !== turn) {
+        for (const track of s.getTracks()) track.stop();
+        return;
       }
       stream = s;
       context = new AudioContext();
@@ -114,6 +132,7 @@ export const useSound = create<SoundStore>()((set, get) => ({
       for (const track of s.getAudioTracks()) track.addEventListener("ended", () => get().stop());
       set({ source, problem: null });
     } catch (e) {
+      if (mine !== turn) return;
       release();
       const unsupported = e instanceof Error && e.message === "unsupported";
       set({ source: "off", problem: unsupported ? "unsupported" : "denied" });
