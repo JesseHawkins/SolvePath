@@ -312,3 +312,9 @@ A candid log, updated at the end of every milestone. It's the raw material for t
 **Do differently next time**
 
 - When splitting a page into columns, list every panel and the states it shows in (following or not, done or not) first, so none ends up only in one state.
+
+---
+
+## Portfolio review (after M8.5)
+
+- **Turning a device on is a question, not a command.** The browser can wait minutes for an answer about the camera or the microphone. By then the person may have left. Number each request, and turn off at once whatever answers an old one. The camera is now tied to the picture that shows it: no picture, no camera.
