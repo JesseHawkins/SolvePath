@@ -11,6 +11,7 @@ Versions follow the milestones: `0.<milestone>`. The app is not released as 1.0 
 - Keyboard and screen readers: every page names its browser tab. A page change moves the focus to the heading. The arrow keys pick choices. Windows keep the keyboard inside.
 - Fix: when something can't load or save, the app says so. Marking pieces with the arrow keys no longer steps through the plan.
 - Fix: a scan starts over when you change the camera or the cube, so it never mixes two. If reading the picture breaks, the page says so and you can scan again.
+- The vision accuracy report now tests the scan the app really uses, and does harder light too. The older, unused scan code is gone.
 - Hardening: the containers run with fewer rights, a read-only disk, and limits. A missing file is a 404, not the home page. `make up` marks a build from uncommitted files as "dirty".
 - Fix: new solves no longer go into a session you deleted. A file loads completely or not at all, and a csTimer file loaded twice doesn't double your solves.
 - Fix: Solve never shows a plan for a different cube. A damaged saved plan no longer stops the page. A page that crashes now says so and offers a way on.

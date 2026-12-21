@@ -36,7 +36,6 @@ import { alignment, alignmentAdvice, facesCamera, KEEP_ALIGNMENT, MIN_ALIGNMENT 
 import { applyGain, exposureGain, type LabImage } from "./image";
 import { LightCoach, type LightAdvice } from "./light";
 import { GLARE_LIMIT, sampleStickers } from "./sample";
-import { MIN_SCORE } from "./session";
 import {
   assembleSixFaces,
   assembleTwoCorners,
@@ -137,6 +136,8 @@ export interface CornerSessionOptions {
   checkFace?: { color: StickerColor; topColor: StickerColor } | null;
 }
 
+/** Lowest grid score that can count as a face. */
+const MIN_SCORE = 0.28;
 /** Lined up: the corner points are this close to the guide's (share of an edge). */
 export const CORNER_START = 0.15;
 /** Once lined up, it stays lined up up to this far off (so the signal doesn't flicker). */

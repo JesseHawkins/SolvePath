@@ -3,6 +3,7 @@
  * that records video. It never runs in the app, and it only saves files to
  * this device (they download like any other file).
  */
+import { EXTRA_SHARE } from "@solvepath/vision";
 import { CUBES, LIGHTING, type FixtureMeta } from "../fixture-meta.ts";
 
 const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
@@ -46,13 +47,13 @@ $("camera").addEventListener("click", () => {
     .catch((e: unknown) => (status.textContent = `Camera problem: ${String(e)}`));
 });
 
-/** The same guide box the app uses: a centered square, 80% of the short side. */
+/** The same guide as a "Six sides" scan: a centered square, this share of the short side. */
 function drawGuide() {
   overlay.width = video.videoWidth;
   overlay.height = video.videoHeight;
   const ctx = overlay.getContext("2d");
   if (!ctx) return;
-  const side = Math.min(overlay.width, overlay.height) * 0.8;
+  const side = Math.min(overlay.width, overlay.height) * EXTRA_SHARE;
   ctx.strokeStyle = "rgba(255,255,255,0.8)";
   ctx.lineWidth = 3;
   ctx.setLineDash([10, 10]);
