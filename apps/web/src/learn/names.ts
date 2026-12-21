@@ -7,8 +7,20 @@ import { drillById } from "@solvepath/learning";
 import type { MethodId } from "@solvepath/solvers";
 import type { TFunction } from "i18next";
 import type { en } from "../i18n/en";
-import { practiceKey } from "../routes/Practice";
 import { caseName } from "../solver/labels";
+
+/** A practice entry's text key ("practice.oll-27" → "oll-27"). */
+export const practiceKey = (id: string) => id.slice("practice.".length) as PracticeKey;
+export type PracticeKey =
+  | "scramble-3"
+  | "scramble-5"
+  | "scramble-8"
+  | "f2l-1"
+  | "oll-27"
+  | "oll-26"
+  | "pll-t"
+  | "pll-ua"
+  | "superflip";
 
 type DrillKey = keyof (typeof en)["learn"]["drills"]["names"];
 

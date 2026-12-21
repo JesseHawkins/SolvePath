@@ -19,6 +19,7 @@ import { finishLesson, lessonStatuses, startLesson } from "../learn/data";
 import { StepperControls, useStepper } from "../learn/MoveStepper";
 import { NotationPractice } from "../learn/NotationPractice";
 import { lessonText, lessonTitle } from "../learn/text";
+import { usePractice } from "../learn/usePractice";
 import { askSolver } from "../solver/client";
 import { markedPieces, type MarkedPiece } from "../solver/stageMarks";
 import { useCubeSettings } from "../settings/cubeSettings";
@@ -288,8 +289,7 @@ function watchText(t: TFunction, pieces: readonly MarkedPiece[], turns: number):
 /** "Set it up on my cube": a fresh cube for this step, opened on Solve to set up and solve. */
 function PracticeOnCube({ drillId }: { drillId: string }) {
   const { t } = useTranslation();
-  const navigate = useNavigate();
-  const [busy, setBusy] = useState(false);
+  const { making, practice } = usePractice();
   return (
     <div className={`${panel} flex flex-col gap-2`}>
       <h2 className="text-lg font-semibold">{t("learn.lesson.practice")}</h2>
@@ -297,20 +297,8 @@ function PracticeOnCube({ drillId }: { drillId: string }) {
         <button
           type="button"
           className={button}
-          disabled={busy}
-          onClick={() => {
-            setBusy(true);
-            tellIfFails(
-              askSolver((s) => s.drill(drillId))
-                .then((made) => {
-                  if (!made) return;
-                  void navigate(
-                    `/solve?practice=${encodeURIComponent(drillId)}&setup=${encodeURIComponent(made.setup)}`,
-                  );
-                })
-                .finally(() => setBusy(false)),
-            );
-          }}
+          disabled={making !== null}
+          onClick={() => practice(drillId)}
         >
           {t("learn.lesson.onCube")}
         </button>

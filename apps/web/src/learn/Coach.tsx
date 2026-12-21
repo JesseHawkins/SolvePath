@@ -7,11 +7,11 @@ import { COACH_RULES, coach, type Suggestion } from "@solvepath/learning";
 import type { TFunction } from "i18next";
 import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { Link, useNavigate } from "react-router";
+import { Link } from "react-router";
 import { GuideLink } from "../guide/GuideLink";
 import { guidePathFor } from "../guide/data";
 import { lessonPath } from "./paths";
-import { askSolver } from "../solver/client";
+import { usePractice } from "./usePractice";
 import { coachInput } from "./data";
 import { caseTitle } from "./names";
 import { useLearnPrefs } from "./prefs";
@@ -83,26 +83,11 @@ export function CoachCard() {
 
 function Tip({ tip }: { tip: Suggestion }) {
   const { t } = useTranslation();
-  const navigate = useNavigate();
   const [why, setWhy] = useState(false);
-  const [busy, setBusy] = useState(false);
+  const { making, practice } = usePractice();
   const params = reasonParams(t, tip);
   const { action } = tip;
 
-  const startDrill = (id: string) => {
-    setBusy(true);
-    tellIfFails(
-      askSolver((s) => s.drill(id))
-        .then((made) => {
-          if (made) {
-            void navigate(
-              `/solve?practice=${encodeURIComponent(id)}&setup=${encodeURIComponent(made.setup)}`,
-            );
-          }
-        })
-        .finally(() => setBusy(false)),
-    );
-  };
   const to = action.lesson
     ? lessonPath(action.lesson)
     : action.trainer
@@ -127,8 +112,8 @@ function Tip({ tip }: { tip: Suggestion }) {
           <button
             type="button"
             className={primary}
-            disabled={busy}
-            onClick={() => startDrill(action.drill!)}
+            disabled={making !== null}
+            onClick={() => practice(action.drill!)}
           >
             {t("learn.coach.go")}
           </button>

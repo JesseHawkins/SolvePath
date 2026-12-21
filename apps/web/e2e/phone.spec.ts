@@ -1,4 +1,4 @@
-import { expect, test } from "@playwright/test";
+import { expect, test, type Page } from "@playwright/test";
 import { expectOnScreen, scrollToBottom } from "./support/onScreen";
 
 // On a phone, the cube and the buttons for what you're doing must be on screen together.
@@ -65,29 +65,51 @@ test("the phone menu opens, and closes when you go somewhere", async ({ page }) 
   await expect(menu).toHaveAttribute("aria-expanded", "false");
 });
 
-test("no page is wider than a phone (which would make the phone zoom out)", async ({ page }) => {
-  await page.setViewportSize({ width: 393, height: 660 });
-  for (const path of [
-    "./",
-    "cube",
-    "solve",
-    "patterns",
-    "scan",
-    "scan/type",
-    "guide",
-    "guide/settings",
-  ]) {
+// A page wider than the phone makes the phone zoom out.
+const pageWidth = (page: Page) => page.evaluate(() => document.documentElement.scrollWidth);
+
+for (const path of [
+  "./",
+  "cube",
+  "solve",
+  "patterns",
+  "scan",
+  "scan/type",
+  "scan-lab",
+  "timer",
+  "learn",
+  "learn/beginner/cross",
+  "learn/drills",
+  "learn/algs",
+  "learn/algs/oll.27",
+  "learn/quiz",
+  "learn/trainers",
+  "practice",
+  "colors",
+  "diagnostics",
+  "benchmark",
+  "guide",
+  "guide/settings",
+  "no-such-page",
+]) {
+  test(`"${path}" is no wider than a phone`, async ({ page }) => {
+    await page.setViewportSize({ width: 393, height: 660 });
     await page.goto(path);
-    await page.waitForLoadState("networkidle");
-    const [scroll, inner] = await page.evaluate(() => [
-      document.documentElement.scrollWidth,
-      window.innerWidth,
-    ]);
-    expect(scroll, path).toBeLessThanOrEqual(inner);
-  }
-  // Following a solve too (its panel has long lines of moves).
+    await expect(page.locator("main h1")).toBeVisible();
+    // Let the fonts and late parts settle. (Not "networkidle": cubing.js first tries a worker file
+    // that a bundled app doesn't have, and the browser never reports that try as over.)
+    await page.evaluate(() => document.fonts.ready.then(() => undefined));
+    await page.waitForTimeout(500);
+    expect(await pageWidth(page)).toBeLessThanOrEqual(393);
+  });
+}
+
+test("following a solve is no wider than a phone (its panel has long lines of moves)", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 393, height: 660 });
   await page.goto("solve");
   await page.getByRole("button", { name: "Solve it" }).click();
   await expect(page.getByTestId("solve-follow")).toBeVisible();
-  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(393);
+  expect(await pageWidth(page)).toBeLessThanOrEqual(393);
 });

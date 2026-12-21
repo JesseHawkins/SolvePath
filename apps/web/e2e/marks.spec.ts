@@ -72,16 +72,29 @@ test("a tapped piece gets a mark that moves with it and is still there after a r
   expect(errors).toEqual([]);
 });
 
-test("every look draws, and the choice is kept", async ({ page }, testInfo) => {
+/** Every picture is different from every other (so each choice really changes what's drawn). */
+function expectAllDifferent(shots: Map<string, Buffer>) {
+  const names = [...shots.keys()];
+  names.forEach((a, i) =>
+    names.slice(i + 1).forEach((b) => {
+      expect(shots.get(a)!.equals(shots.get(b)!), `${a} looks the same as ${b}`).toBe(false);
+    }),
+  );
+}
+
+test("every look draws differently, and the choice is kept", async ({ page }, testInfo) => {
   const { cube, errors } = await open(page, "cube");
   await page.getByRole("button", { name: "Scramble" }).click();
   const look = page.getByLabel("Look:");
+  const looks = new Map<string, Buffer>();
   for (const value of ["white-core", "no-core", "glass", "wireframe", "uv", "standard"]) {
     await look.selectOption(value);
     await expect(cube).toHaveAttribute("data-look", value);
     await page.waitForTimeout(150);
-    await cube.screenshot({ path: testInfo.outputPath(`look-${value}.png`) });
+    const path = testInfo.outputPath(`look-${value}.png`);
+    looks.set(value, await cube.locator("canvas").screenshot({ path }));
   }
+  expectAllDifferent(looks);
   // The UV look offers the sound, and nothing listens until you press a button.
   await look.selectOption("uv");
   await expect(page.getByTestId("sound-bar")).toContainText("Not listening");
@@ -221,7 +234,9 @@ test("the demo song starts with the high notes and plays out loud", async ({ pag
   expect(errors).toEqual([]);
 });
 
-test("every arrow look draws, on the classic and the UV cube", async ({ page }, testInfo) => {
+test("every arrow look draws differently, on the classic and the UV cube", async ({
+  page,
+}, testInfo) => {
   // Ten WebGL screenshots and a reload. CI draws in software, so allow more than the default 30 s.
   test.setTimeout(120_000);
   const { cube, errors } = await open(page, "cube");
@@ -230,11 +245,14 @@ test("every arrow look draws, on the classic and the UV cube", async ({ page }, 
   const arrows = page.getByLabel("Arrows:");
   for (const look of ["standard", "uv"]) {
     await page.getByLabel("Look:").selectOption(look);
+    const shots = new Map<string, Buffer>();
     for (const value of ["solid", "see-through", "inverted", "frosted", "rainbow"]) {
       await arrows.selectOption(value);
       await page.waitForTimeout(150);
-      await cube.screenshot({ path: testInfo.outputPath(`arrow-${look}-${value}.png`) });
+      const path = testInfo.outputPath(`arrow-${look}-${value}.png`);
+      shots.set(value, await cube.locator("canvas").screenshot({ path }));
     }
+    expectAllDifferent(shots);
   }
   // The see-through amount has a slider, and both choices are kept.
   await arrows.selectOption("see-through");

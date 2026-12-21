@@ -2,15 +2,13 @@
  * Drills (spec 5.7): practice one step on its own. Each drill makes a fresh cube with
  * everything before that step done (by the method's own moves), to set up on Solve.
  */
-import { tellIfFails } from "../components/notice";
 import { COURSES, DRILLS, type DrillDef } from "@solvepath/learning";
-import { useState } from "react";
 import { useTranslation } from "react-i18next";
-import { Link, useNavigate } from "react-router";
+import { Link } from "react-router";
 import { GuideLink } from "../guide/GuideLink";
 import { practiceName } from "../learn/names";
 import { courseText } from "../learn/text";
-import { askSolver } from "../solver/client";
+import { usePractice } from "../learn/usePractice";
 
 const panel = "sp-card p-4";
 const primary = "sp-btn-primary";
@@ -35,22 +33,7 @@ function drillGroups(): { course: (typeof COURSES)[number]; drills: DrillDef[] }
 
 export function Drills() {
   const { t } = useTranslation();
-  const navigate = useNavigate();
-  const [busy, setBusy] = useState<string | null>(null);
-  const start = (id: string) => {
-    setBusy(id);
-    tellIfFails(
-      askSolver((s) => s.drill(id))
-        .then((made) => {
-          if (made) {
-            void navigate(
-              `/solve?practice=${encodeURIComponent(id)}&setup=${encodeURIComponent(made.setup)}`,
-            );
-          }
-        })
-        .finally(() => setBusy(null)),
-    );
-  };
+  const { making, practice } = usePractice();
   return (
     <section aria-labelledby="drills-heading" className="flex flex-col gap-6">
       <div>
@@ -80,11 +63,11 @@ export function Drills() {
                   <button
                     type="button"
                     className={primary}
-                    disabled={busy !== null}
+                    disabled={making !== null}
                     aria-label={`${t("learn.drills.start")}: ${name}`}
-                    onClick={() => start(d.id)}
+                    onClick={() => practice(d.id)}
                   >
-                    {busy === d.id ? t("learn.lesson.making") : t("learn.drills.start")}
+                    {making === d.id ? t("learn.lesson.making") : t("learn.drills.start")}
                   </button>
                 </li>
               );

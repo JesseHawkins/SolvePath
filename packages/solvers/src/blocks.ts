@@ -56,7 +56,8 @@ export class MoveSet {
 
 const UNKNOWN = 255;
 
-function encode(codes: readonly number[]): number {
+/** A group of codes as one number (its place in a table). */
+export function encode(codes: readonly number[]): number {
   let index = 0;
   for (let i = codes.length - 1; i >= 0; i--) index = index * 24 + codes[i]!;
   return index;

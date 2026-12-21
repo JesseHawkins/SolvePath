@@ -9,10 +9,10 @@ import { GuideLink } from "../guide/GuideLink";
 import { CaseImage } from "../learn/CasePicture";
 import { CASE_SETS, casesIn } from "../learn/cases";
 import { caseTitle } from "../learn/names";
+import { casePath } from "../learn/paths";
 import { useLearnPrefs } from "../learn/prefs";
 
 const panel = "sp-card p-4";
-export const casePath = (id: string) => `/learn/algs/${id}`;
 
 export function Algorithms() {
   const { t } = useTranslation();

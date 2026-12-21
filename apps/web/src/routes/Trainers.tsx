@@ -28,11 +28,11 @@ import { GuideLink } from "../guide/GuideLink";
 import { CasePicture } from "../learn/CasePicture";
 import { addTrainerResult, srsCards } from "../learn/data";
 import { caseTitle } from "../learn/names";
+import { casePath } from "../learn/paths";
 import { useLearnPrefs } from "../learn/prefs";
 import { seconds, TapClockButton, useTapClock } from "../learn/TapClock";
 import { faceColor } from "../solver/labels";
 import { askSolver } from "../solver/client";
-import { casePath } from "./Algorithms";
 
 const panel = "sp-card p-4";
 const button = "sp-btn";
