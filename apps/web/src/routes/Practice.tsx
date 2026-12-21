@@ -10,19 +10,7 @@ import { useTranslation } from "react-i18next";
 import { useNavigate, useSearchParams } from "react-router";
 import { CubeThumb } from "../components/CubeThumb";
 import { GuideLink } from "../guide/GuideLink";
-
-/** A practice entry's text key ("practice.oll-27" → "oll-27"). */
-export const practiceKey = (id: string) => id.slice("practice.".length) as PracticeKey;
-export type PracticeKey =
-  | "scramble-3"
-  | "scramble-5"
-  | "scramble-8"
-  | "f2l-1"
-  | "oll-27"
-  | "oll-26"
-  | "pll-t"
-  | "pll-ua"
-  | "superflip";
+import { practiceKey } from "../learn/names";
 
 /** A fixed example of each scramble for the pictures (a new one is made when picked). */
 function sampleRandom() {

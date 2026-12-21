@@ -2,19 +2,17 @@
  * One case's page (spec 5.7): its picture, every checked algorithm with its source, your
  * pick ("My algorithms"), how often you've done it, where else it's used, and practice.
  */
-import { tellIfFails } from "../components/notice";
 import { caseById, defaultAlg, TWO_LOOK, type CaseEntry } from "@solvepath/algs";
 import { parseAlg } from "@solvepath/cube-core";
-import { useState } from "react";
 import { useTranslation } from "react-i18next";
-import { Link, useNavigate, useParams } from "react-router";
+import { Link, useParams } from "react-router";
 import { GuideLink } from "../guide/GuideLink";
 import { CaseImage } from "../learn/CasePicture";
 import { lessonsFor } from "../learn/cases";
 import { caseTitle } from "../learn/names";
 import { useLearnPrefs } from "../learn/prefs";
 import { lessonTitle } from "../learn/text";
-import { askSolver } from "../solver/client";
+import { usePractice } from "../learn/usePractice";
 import { lessonPath } from "../learn/paths";
 
 const panel = "sp-card p-4";
@@ -61,7 +59,6 @@ function CaseMissing() {
 
 function CaseView({ entry }: { entry: CaseEntry }) {
   const { t } = useTranslation();
-  const navigate = useNavigate();
   const title = caseTitle(t, entry.id);
   const preferred = useLearnPrefs((s) => s.preferred[entry.id]);
   const prefer = useLearnPrefs((s) => s.prefer);
@@ -70,20 +67,7 @@ function CaseView({ entry }: { entry: CaseEntry }) {
   const using = preferred ?? usual;
   const lessons = lessonsFor(entry);
   const set = trainerSet(entry);
-  const [busy, setBusy] = useState(false);
-
-  const practice = () => {
-    setBusy(true);
-    tellIfFails(
-      askSolver((s) => s.caseCube(entry.id))
-        .then((made) => {
-          void navigate(
-            `/solve?practice=${encodeURIComponent(entry.id)}&setup=${encodeURIComponent(made.setup)}`,
-          );
-        })
-        .finally(() => setBusy(false)),
-    );
-  };
+  const { making, practice } = usePractice();
 
   return (
     <section aria-labelledby="case-heading" className="flex flex-col gap-6">
@@ -128,7 +112,12 @@ function CaseView({ entry }: { entry: CaseEntry }) {
           )}
           <div className="flex flex-wrap gap-2">
             {entry.set !== "f2l" && (
-              <button type="button" className={primary} disabled={busy} onClick={practice}>
+              <button
+                type="button"
+                className={primary}
+                disabled={making !== null}
+                onClick={() => practice(entry.id)}
+              >
                 {t("learn.algs.practiceIt")}
               </button>
             )}

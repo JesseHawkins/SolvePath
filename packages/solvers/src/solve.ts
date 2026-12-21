@@ -7,10 +7,12 @@ import { goalById } from "@solvepath/algs";
 import {
   applyMoves,
   asSeen,
+  cubieFromStickers,
   FACES,
   isIdentity,
   orientationOf,
   parseAlg,
+  permutationParity,
   solvedState,
   type CubeState,
   type Face,
@@ -59,7 +61,19 @@ function humanStages(state: CubeState, method: MethodId, face: Face): SolveStage
 
 const total = (stages: SolveStage[]) => stages.reduce((n, s) => n + moveCount(s.moves), 0);
 
+/** Can turns alone solve this cube? A twisted corner, a flipped edge or two swapped pieces can't be. */
+function solvable(state: CubeState): boolean {
+  const c = cubieFromStickers(asSeen(state));
+  const sum = (turns: readonly number[]) => turns.reduce((a, b) => a + b, 0);
+  return (
+    sum(c.co) % 3 === 0 &&
+    sum(c.eo) % 2 === 0 &&
+    permutationParity(c.cp) === permutationParity(c.ep)
+  );
+}
+
 export function solve(state: CubeState, options: SolveOptions): SolvePlan {
+  if (!solvable(state)) throw new Error("No turns can solve this cube. Check it before solving.");
   const goal = options.goal ?? "solved";
   const method = options.method;
 
