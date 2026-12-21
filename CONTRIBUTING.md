@@ -18,7 +18,7 @@ npm run ci                  # lint, format, types, unit tests, guide check, lice
 npm run test:e2e            # browser tests, if you touched the UI
 ```
 
-CI runs the same checks, plus CodeQL, a secret scan, coverage and the Docker stack.
+CI runs the same checks, plus the vision report, coverage, the Docker stack, CodeQL and a secret scan.
 
 ## Rules that are not negotiable
 

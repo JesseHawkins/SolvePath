@@ -1,8 +1,9 @@
 /**
  * Proves every algorithm in data/ does what its case says (PLAN.md 7.2).
  * CI fails on any mismatch. The checks never trust the algorithm alone:
- * each case must also match the source's own setup, its picture, and a
- * full count of the cases that exist (cases.test.ts).
+ * each case must also match the source's own setup and a full count of the
+ * cases that exist (cases.test.ts). OLL, PLL and CMLL cases must match the
+ * source's picture too. F2L has no picture and no second source yet.
  */
 import {
   applyMoves,

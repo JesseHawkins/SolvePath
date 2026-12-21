@@ -46,6 +46,8 @@ BASE_PATH=/cube/ npm run build
 
 CI runs the browser tests both ways.
 
-## Fixture videos (from M2)
+## Real test clips
 
-The vision fixture recorder and the conversion script arrive in M2. Playwright's fake camera needs `.y4m` files, which `ffmpeg` makes from the committed WebM clips.
+`npm run fixtures:record` starts a small page, on this computer only, that records a clip of a real cube being scanned. `npm run fixtures:add -- <clip> <facts.json>` checks the clip and copies it into `packages/test-fixtures/vision/`. The vision report then reads it (this needs `ffmpeg`). There are no real clips yet.
+
+The browser scan test doesn't need a clip. It makes its own fake webcam video.

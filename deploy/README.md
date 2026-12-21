@@ -20,12 +20,14 @@ Use HTTPS everywhere: browsers only allow the camera on secure pages.
 
 **Set the security headers too.** The Docker stack sends them, but a static host doesn't unless you set it up. Copy the values in the `header` block of [`Caddyfile`](Caddyfile), such as `Content-Security-Policy`, into your host's settings (on Cloudflare Pages, a `_headers` file). GitHub Pages can't set headers.
 
-## 2. Full mode (accounts, sync, leaderboards)
+## 2. Full mode (for accounts, which are not built yet)
+
+Accounts, sync and leaderboards are planned for M9 and later. Today this stack serves the same app as local-only mode, with the security headers set for you. PocketBase runs but holds no app data.
 
 Docker Compose runs two containers:
 
 - **web:** Caddy serving the app, the `/api` proxy to PocketBase, `/healthz`, and a password-protected `/admin-home/` page.
-- **pocketbase:** accounts and data, stored in the `pb_data` volume.
+- **pocketbase:** will hold accounts and data, stored in the `pb_data` volume.
 
 ### Setup
 
@@ -60,7 +62,7 @@ docker compose -f docker-compose.yml -f docker-compose.standalone.yml up -d --bu
 
 ### PocketBase admin UI
 
-It is never exposed to the internet (Caddy returns 404 for `/_/`). It's published on the server at `127.0.0.1:8090`. Reach it with an SSH tunnel:
+It is never exposed to the internet (Caddy returns 404 for `/_/`). It's published on the server at `127.0.0.1:8090` (`PB_ADMIN_BIND` and `PB_ADMIN_PORT` in `.env`). Reach it with an SSH tunnel:
 
 ```sh
 ssh -L 8090:127.0.0.1:8090 your-server

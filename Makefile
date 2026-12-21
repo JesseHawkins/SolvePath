@@ -34,7 +34,7 @@ lint: ## Lint and check formatting
 format: ## Fix formatting
 	npm run format
 
-ci: ## Everything CI runs, except the browser tests
+ci: ## The quick checks: lint, format, types, unit tests, guide, licenses, build
 	npm run ci
 
 up: ## Start the full-mode stack (needs deploy/.env)
