@@ -17,7 +17,7 @@ import { expect, test } from "vitest";
 import { cornerTemplate, fitCorner, sampleCorner, upsideDown, type Point } from "../src/corner";
 import { nameScannedColors } from "../src/check";
 import { CornerScanSession, EXTRA_SHARE, tooDark } from "../src/cornersession";
-import { toLab } from "../src/image";
+import { toLab, type LabImage, type RgbaImage } from "../src/image";
 import {
   assembleSixFaces,
   assembleTwoCorners,
@@ -340,6 +340,12 @@ function flatFace(colors: readonly string[]) {
   return { width: W, height: H, data };
 }
 
+/** Gives the same still picture for every frame. A fresh copy each time: the scan brightens it in place. */
+function still(picture: RgbaImage): () => LabImage {
+  const lab = toLab(picture);
+  return () => ({ ...lab, L: lab.L.slice(), a: lab.a.slice(), b: lab.b.slice() });
+}
+
 test("too dark: switches to six sides, asks for each by its colors, and gets the cube", () => {
   // The owner's first corner photo with one side lit only a little, as with just a screen.
   const frame = onGuide("corner-1.jpg");
@@ -353,7 +359,8 @@ test("too dark: switches to six sides, asks for each by its colors, and gets the
     }
   }
   const session = new CornerScanSession({ mirrored: false, knownColors: KNOWN });
-  for (let i = 0; i < 25 && session.step === "first"; i++) session.frame(toLab(frame), i * 100);
+  const dark = still(frame);
+  for (let i = 0; i < 25 && session.step === "first"; i++) session.frame(dark(), i * 100);
   expect(session.step).toBe("faces");
   expect(session.lowLight).toBe(true);
 
@@ -372,7 +379,7 @@ test("too dark: switches to six sides, asks for each by its colors, and gets the
     { family: "D", amount: 3 },
   ]);
   const truth = facelets(cube).map((l) => scheme[l]);
-  const grey = { width: 480, height: 270, data: new Uint8Array(480 * 270 * 4).fill(128) };
+  const grey = still({ width: 480, height: 270, data: new Uint8Array(480 * 270 * 4).fill(128) });
   const asked: Face[] = [];
   let t = 10000;
   while (session.step === "faces" && asked.length < 6) {
@@ -383,10 +390,9 @@ test("too dark: switches to six sides, asks for each by its colors, and gets the
     expect(session.askColor).toBe(truth[base + 4]);
     expect(session.askTopColor).toBe(truth[FACES.indexOf(TOP_NEIGHBOR[face]) * 9 + 4]);
     const hexes = truth.slice(base, base + 9).map((c) => DEFAULT_PROFILE.displayColors[c]);
-    const image = flatFace(hexes);
-    for (let i = 0; i < 25 && session.askFace === face; i++)
-      session.frame(toLab(image), (t += 100));
-    for (let i = 0; i < 4; i++) session.frame(toLab(grey), (t += 100));
+    const image = still(flatFace(hexes));
+    for (let i = 0; i < 25 && session.askFace === face; i++) session.frame(image(), (t += 100));
+    for (let i = 0; i < 4; i++) session.frame(grey(), (t += 100));
   }
   expect([...asked].sort()).toEqual([...FACES].sort());
   expect(session.step).toBe("done");
