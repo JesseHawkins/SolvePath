@@ -46,11 +46,6 @@ export function colorDistance(p: Lab, q: Lab): number {
   return Math.sqrt(dL * dL + da * da + db * db);
 }
 
-/** Plain distance in OKLab (all channels count the same). */
-export function labDistance(p: Lab, q: Lab): number {
-  return Math.hypot(p[0] - q[0], p[1] - q[1], p[2] - q[2]);
-}
-
 /** Chroma: how colorful (0 for white, gray, black). */
 export function chroma(p: Lab): number {
   return Math.hypot(p[1], p[2]);
@@ -64,17 +59,6 @@ export function medianLab(colors: readonly Lab[]): Lab {
     return values.length % 2 ? values[h]! : (values[h - 1]! + values[h]!) / 2;
   };
   return [mid(colors.map((c) => c[0])), mid(colors.map((c) => c[1])), mid(colors.map((c) => c[2]))];
-}
-
-export function meanLab(colors: readonly Lab[]): Lab {
-  const sum: Lab = [0, 0, 0];
-  for (const c of colors) {
-    sum[0] += c[0];
-    sum[1] += c[1];
-    sum[2] += c[2];
-  }
-  const n = colors.length || 1;
-  return [sum[0] / n, sum[1] / n, sum[2] / n];
 }
 
 /** OKLab back to an sRGB hex color like "#ff7a00" (for showing scanned colors on screen). */

@@ -396,7 +396,7 @@ One-face scan of the face toward the camera (the user's **B** face). Compare its
 
 ### 5.11 Fixtures and accuracy metric
 
-- **Ground truth from legal moves (Rule 7):** to record a fixture, start from a solved cube, apply a known scramble (shown by the tool), then record the grip-and-spin. The fixture's true state is "solved + scramble". No hand labeling of stickers.
+- **Ground truth from legal moves (Rule 7):** to record a fixture, start from a solved cube, apply a known scramble (shown by the tool), then record a "Six sides" scan. The fixture's true state is "solved + scramble". No hand labeling of stickers.
 - `tools/fixture-recorder/`: a **dev-only** page (excluded from the production build and from the PWA) that records a clip with `MediaRecorder` and downloads it with a metadata JSON: scramble, cube profile, lighting tag (daylight / warm bulb / dim / glare / studio), camera, flipped feed yes/no, marked yes/no. This is the only code in the project that records video, it never runs in the app, and it saves only to your own disk.
 - `npm run fixtures:add <clip> <meta.json>` validates and copies into `packages/test-fixtures/vision/`.
 - CI metrics: per-sticker accuracy, full-cube accuracy, and "needed tap-to-fix" rate per lighting tag. Thresholds start as "no regressions" and tighten as fixtures grow. Results are written to a markdown table on each run.

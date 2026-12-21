@@ -83,8 +83,6 @@ const OUTSIDE = [0.05, 0.09];
 const SEAM_WEIGHT = 0.6;
 /** How many starting spots get fully nudged into place. */
 const REFINE_STARTS = 3;
-/** A face counts as held straight at the camera if its width is within this much of its height. */
-export const SQUARE_TOLERANCE = 0.1;
 const SPREAD_WEIGHT = 2;
 
 function readLab(image: LabImage, x: number, y: number, out: Lab): boolean {

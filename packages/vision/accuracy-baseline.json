@@ -1,12 +1,18 @@
 {
-  "synthetic": {
+  "corners": {
     "clips": 16,
-    "cubes": 16,
-    "captures": 16
+    "cubes": 16
+  },
+  "sixsides": {
+    "clips": 16,
+    "cubes": 16
+  },
+  "onesided": {
+    "clips": 16,
+    "cubes": 11
   },
   "real": {
     "clips": 0,
-    "cubes": 0,
-    "captures": 0
+    "cubes": 0
   }
 }

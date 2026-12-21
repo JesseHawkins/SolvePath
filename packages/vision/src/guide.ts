@@ -11,8 +11,6 @@ import { poseCorners, type Box, type GridPose } from "./grid";
 
 /** The target face is a centered square, this share of the picture's short side. */
 export const TARGET_SHARE = 0.36;
-/** We look for the face this far around the target (share of the target's size, each side). */
-export const SEARCH_MARGIN = 0.35;
 /** "Lined up" means the face covers the target at least this well (overlap, 0 to 1). */
 export const MIN_ALIGNMENT = 0.8;
 /**
@@ -37,17 +35,6 @@ const ASPECT_SLACK = 0.15;
 export function guideTarget(width: number, height: number, share = TARGET_SHARE): Box {
   const side = Math.min(width, height) * share;
   return { x: (width - side) / 2, y: (height - side) / 2, width: side, height: side };
-}
-
-/** Where we look for the face: the target plus room around it. */
-export function searchArea(target: Box): Box {
-  const m = target.width * SEARCH_MARGIN;
-  return {
-    x: target.x - m,
-    y: target.y - m,
-    width: target.width + 2 * m,
-    height: target.height + 2 * m,
-  };
 }
 
 type Point = { x: number; y: number };
