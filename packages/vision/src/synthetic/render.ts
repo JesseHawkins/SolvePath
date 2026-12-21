@@ -57,6 +57,8 @@ export interface SceneSpec {
   style: CubeStyle;
   colors: CubeColors;
   lighting: Lighting;
+  /** Where the light comes from (see LIGHT). */
+  lightFrom: "side" | "front";
   /** Two fingers on opposite faces (top and bottom unless `grip` turns them). */
   fingers: boolean;
   /**
@@ -88,6 +90,7 @@ export const DEFAULT_SCENE: Omit<SceneSpec, "state"> = {
   style: "stickerless",
   colors: STICKERLESS_COLORS,
   lighting: "daylight",
+  lightFrom: "side",
   fingers: true,
   grip: [1, 0, 0, 0, 1, 0, 0, 0, 1],
   flipped: false,
@@ -103,11 +106,15 @@ interface Quad {
 }
 
 const SUPERSAMPLE = 2;
-const LIGHT_DIR = (() => {
-  const v: V3 = [0.4, 0.8, -0.6];
-  const n = Math.hypot(...v);
-  return v.map((x) => x / n) as V3;
-})();
+const toward = (...v: V3) => scale(v, 1 / Math.hypot(...v));
+/**
+ * The light: up high and to one side, so a corner's far side is dim. Or a bright, even room
+ * with the light in front, like the owner's good scans (every side of a corner well lit).
+ */
+const LIGHT = {
+  side: { from: toward(0.4, 0.8, -0.6), everywhere: 0.55 },
+  front: { from: toward(0.1, 0.4, -1), everywhere: 0.85 },
+};
 
 /** Gap between stickers, in cubie widths. Stickerless cubes only have thin seams. */
 const GAP: Record<CubeStyle, number> = { stickered: 0.12, stickerless: 0.035 };
@@ -211,8 +218,8 @@ function cubeQuads(spec: SceneSpec): Quad[] {
 
 /** Light reaching a surface, for each color channel. */
 function shade(spec: SceneSpec, q: Quad, rand: () => number): Rgb {
-  const diffuse = Math.max(0, dot(q.normal, LIGHT_DIR));
-  const light = 0.55 + 0.45 * diffuse;
+  const { from, everywhere } = LIGHT[spec.lightFrom];
+  const light = everywhere + (1 - everywhere) * Math.max(0, dot(q.normal, from));
   const tint: Rgb =
     spec.lighting === "warm"
       ? [1.05, 0.93, 0.68]
