@@ -12,7 +12,7 @@ flowchart TB
     UI["apps/web<br/>React, routes, Zustand stores"]
     R3F["3D cube<br/>three.js via react-three-fiber"]
     CAM["Camera<br/>getUserMedia, frame pump"]
-    DB[("IndexedDB, via Dexie<br/>solves, progress, cubes")]
+    DB[("IndexedDB, via Dexie: solves, progress<br/>localStorage: settings, cubes")]
   end
 
   subgraph Workers["Web Workers, never block the UI"]
@@ -34,15 +34,17 @@ flowchart TB
   SW -- "a plan: stages and moves" --> UI
   UI --> R3F
   UI <--> DB
-  CORE --- VW & SW & R3F & SRC & LEARN
+  CORE --- VW & SW & R3F & SRC & LEARN & ALGS
   ALGS --- SW & LEARN
+  LEARN -- "drills and case cubes" --> SW
+  UI --- LEARN & TIMER & SRC
 ```
 
-Packages depend downward only. `cube-core` depends on nothing. Nothing in `packages/` may touch the DOM, and lint enforces that.
+Packages depend downward only. `cube-core` uses only cubing.js, to read move notation. Nothing in `packages/` may touch the DOM, and lint enforces that.
 
 | Package     | Job                                                                           | Depends on                     |
 | ----------- | ----------------------------------------------------------------------------- | ------------------------------ |
-| `cube-core` | The cube model, moves from 3D geometry, notation, orientation frames          | nothing                        |
+| `cube-core` | The cube model, moves from 3D geometry, notation, orientation frames          | cubing.js, for notation        |
 | `algs`      | Algorithm and pattern data (JSON), each with a source URL, and its checks     | `cube-core`                    |
 | `solvers`   | Beginner, 2-Look CFOP, Full CFOP, Roux, ZZ, Shortest; rescan; mosaics         | `cube-core`, `algs`            |
 | `vision`    | Camera frames to a cube state, with honest doubt. A synthetic camera for test | `cube-core`                    |
@@ -69,7 +71,7 @@ Packages depend downward only. `cube-core` depends on nothing. Nothing in `packa
 ```mermaid
 flowchart LR
   A["Change"] --> B["lint, format, types"]
-  B --> C["850+ unit and property tests"]
+  B --> C["900+ unit and property tests"]
   C --> D["guide anchors, licenses"]
   D --> E["production build"]
   E --> F["Playwright: 3 projects,<br/>2 base paths, axe in every theme"]

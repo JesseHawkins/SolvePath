@@ -92,7 +92,7 @@ With the **UV glow** look, the cube dances to music. The stickers glow brighter,
 
 The test sounds need no microphone and work on every device. While any sound is on, three bars show how loud the low, middle, and high notes are.
 
-Before you press one of the listening buttons, nothing listens. The sound is only measured, inside your device, to move the cube. It is never recorded, saved, or sent anywhere. Press **Stop listening** to stop. It also stops when you pick another look or leave the page. See [Privacy](#privacy.microphone).
+Before you press one of the listening buttons, nothing listens. The sound is only measured, inside your device, to move the cube. It is never recorded, saved, or sent anywhere. Press **Stop** to stop. It also stops when you pick another look or leave the page. See [Privacy](#privacy.microphone).
 
 ## Trying moves {#cube.tryMoves}
 
