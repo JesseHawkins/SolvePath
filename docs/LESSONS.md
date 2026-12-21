@@ -319,3 +319,5 @@ A candid log, updated at the end of every milestone. It's the raw material for t
 
 - **Turning a device on is a question, not a command.** The browser can wait minutes for an answer about the camera or the microphone. By then the person may have left. Number each request, and turn off at once whatever answers an old one. The camera is now tied to the picture that shows it: no picture, no camera.
 - **Check that saved things still fit together, not only that each one can be read.** The saved cube and the saved plan were both fine alone, but the plan was for another cube. The page now compares them before it uses the plan, and also when a slow answer comes back.
+- **Let only the ticking part tick.** The running clock redrew the whole Timer page 60 times a second, and each redraw worked out every average again. With 5,000 solves that took over half a second each time. The clock is now its own small component.
+- **An event's `timeStamp` says when a key was really pressed, even on a slow page.** But it can come from another clock, as it does in jsdom, so check that it makes sense before you use it.

@@ -14,6 +14,18 @@ import {
 import { useCallback, useEffect, useRef, useState } from "react";
 import { beep, wakeAudio } from "./beep";
 
+/** Older than this, a time stamp isn't a slow page: it's from another clock. */
+const OLDEST_EVENT_MS = 5000;
+
+/**
+ * When a key or touch really happened, on the timer's clock (`performance.now()`), so a
+ * slow page adds no time. A stamp from the future or long ago is on another clock, and
+ * then the time is now.
+ */
+export function eventTime(stamp: number, now = performance.now()): number {
+  return stamp <= now && now - stamp < OLDEST_EVENT_MS ? stamp : now;
+}
+
 /** True if a key press there belongs to the thing typed in, not the timer. */
 function typingInto(target: EventTarget | null): boolean {
   if (!(target instanceof HTMLElement)) return false;
@@ -21,7 +33,8 @@ function typingInto(target: EventTarget | null): boolean {
   return target.matches("input, select, textarea, [contenteditable=true]");
 }
 
-function needsClock(state: TimerState): boolean {
+/** True while the time on the clock changes by itself. */
+export function needsClock(state: TimerState): boolean {
   return (
     state.kind === "holding" ||
     state.kind === "inspecting" ||
@@ -32,12 +45,11 @@ function needsClock(state: TimerState): boolean {
 
 export interface TimerControls {
   state: TimerState;
-  /** The time now (for drawing the running clock and inspection). */
-  now: number;
   /** The last callout reached in this inspection (8000 or 12000), or null. */
   callout: number | null;
-  press: () => void;
-  release: () => void;
+  /** `at` is when it really happened (see `eventTime`). */
+  press: (at: number) => void;
+  release: (at: number) => void;
   cancel: () => void;
 }
 
@@ -54,7 +66,6 @@ export function useTimer({
   onDone: (result: TimerResult) => void;
 }): TimerControls {
   const [state, setState] = useState<TimerState>(IDLE);
-  const [now, setNow] = useState(0);
   const [callout, setCallout] = useState<number | null>(null);
   const current = useRef<TimerState>(IDLE);
   const settings = useRef({ options, sounds, enabled, onDone });
@@ -73,17 +84,17 @@ export function useTimer({
       settings.current.onDone(after.result);
   }, []);
 
-  const press = useCallback(() => {
-    wakeAudio();
-    dispatch({ type: "press", at: performance.now() });
-  }, [dispatch]);
-  const release = useCallback(
-    () => dispatch({ type: "release", at: performance.now() }),
+  const press = useCallback(
+    (at: number) => {
+      wakeAudio();
+      dispatch({ type: "press", at });
+    },
     [dispatch],
   );
+  const release = useCallback((at: number) => dispatch({ type: "release", at }), [dispatch]);
   const cancel = useCallback(() => dispatch({ type: "cancel" }), [dispatch]);
 
-  // The clock: ticks the machine (holds, inspection limits) and redraws the time.
+  // The clock: ticks the machine (holds, inspection limits) and gives the callouts.
   useEffect(() => {
     if (!needsClock(state)) return;
     let frame = 0;
@@ -91,7 +102,6 @@ export function useTimer({
     const tick = () => {
       const at = performance.now();
       dispatch({ type: "tick", at });
-      setNow(at);
       const s = current.current;
       const inspectStart =
         s.kind === "inspecting" ||
@@ -126,13 +136,13 @@ export function useTimer({
       if (e.ctrlKey || e.metaKey || e.altKey) return;
       e.preventDefault();
       if (e.repeat) return;
-      press();
+      press(eventTime(e.timeStamp));
     };
     const up = (e: KeyboardEvent) => {
       if (!settings.current.enabled || typingInto(e.target)) return;
       const s = current.current;
       if (e.key === " ") e.preventDefault();
-      if (e.key === " " || (s.kind === "stopped" && !s.released)) release();
+      if (e.key === " " || (s.kind === "stopped" && !s.released)) release(eventTime(e.timeStamp));
     };
     window.addEventListener("keydown", down);
     window.addEventListener("keyup", up);
@@ -142,5 +152,5 @@ export function useTimer({
     };
   }, [press, release, cancel]);
 
-  return { state, now, callout, press, release, cancel };
+  return { state, callout, press, release, cancel };
 }

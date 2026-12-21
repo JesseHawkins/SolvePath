@@ -10,7 +10,7 @@ import { APP_NAME } from "@solvepath/config";
 import { applyMoves, parseAlg, solvedState } from "@solvepath/cube-core";
 import { COURSES } from "@solvepath/learning";
 import { moveCount } from "@solvepath/solvers";
-import { averageOf, effectiveMs, formatTime } from "@solvepath/timer";
+import { averageOf, effectiveMs, formatAverage, formatTime } from "@solvepath/timer";
 import { CubeThumb } from "../components/CubeThumb";
 import { NavIcon } from "../components/Layout";
 import { navIcon, type NavKey } from "../components/nav";
@@ -129,7 +129,7 @@ export function Home() {
           {ao5 !== null || best !== null ? (
             <>
               <p className="font-mono text-5xl font-bold tabular-nums">
-                {formatTime(ao5 ?? best!)}
+                {ao5 !== null ? formatAverage(ao5) : formatTime(best!)}
               </p>
               <p className="text-muted">
                 {ao5 !== null ? t("home.ao5") : t("home.single")}{" "}

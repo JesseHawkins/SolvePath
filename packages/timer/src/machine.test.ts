@@ -151,4 +151,14 @@ describe("timer properties", () => {
       ),
     );
   });
+
+  it("counts a hold by its own times, even with no tick before the release", () => {
+    const options = { holdMs: 300, inspection: false, phases: 1 };
+    const held = step(IDLE, { type: "press", at: 0 }, options);
+    expect(step(held, { type: "release", at: 299 }, options)).toEqual(IDLE);
+    expect(step(held, { type: "release", at: 500 }, options)).toMatchObject({
+      kind: "running",
+      start: 500,
+    });
+  });
 });

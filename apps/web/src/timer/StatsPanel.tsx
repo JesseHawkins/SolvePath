@@ -7,12 +7,14 @@ import {
   STAT_SIZE,
   effectiveMs,
 } from "@solvepath/timer";
+import { memo } from "react";
 import { useTranslation } from "react-i18next";
 import { GuideLink } from "../guide/GuideLink";
 import type { SolveRecord } from "./data";
 import { asTimed } from "./timed";
 
-export function StatsPanel({ solves }: { solves: readonly SolveRecord[] }) {
+/** Kept as it is until the solves change: with thousands of solves, these take a while. */
+export const StatsPanel = memo(function StatsPanel({ solves }: { solves: readonly SolveRecord[] }) {
   const { t } = useTranslation();
   const timed = asTimed(solves);
   const stats = sessionStats(timed);
@@ -99,4 +101,4 @@ export function StatsPanel({ solves }: { solves: readonly SolveRecord[] }) {
       )}
     </div>
   );
-}
+});
