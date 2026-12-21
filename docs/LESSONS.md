@@ -319,3 +319,4 @@ A candid log, updated at the end of every milestone. It's the raw material for t
 
 - **Turning a device on is a question, not a command.** The browser can wait minutes for an answer about the camera or the microphone. By then the person may have left. Number each request, and turn off at once whatever answers an old one. The camera is now tied to the picture that shows it: no picture, no camera.
 - **Check that saved things still fit together, not only that each one can be read.** The saved cube and the saved plan were both fine alone, but the plan was for another cube. The page now compares them before it uses the plan, and also when a slow answer comes back.
+- **A worker that breaks never answers.** The page waited for it forever, with the camera on. Listen for the worker's `error` event, put it away, and start a new one for the next try.
