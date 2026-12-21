@@ -7,6 +7,8 @@ Versions follow the milestones: `0.<milestone>`. The app is not released as 1.0 
 ## Unreleased
 
 - Polish pass for the public repo: new README, architecture and AI workflow docs, security policy, contributing guide, CI additions (CodeQL, secret scan, coverage), Dependabot, issue and PR templates, README screenshots.
+- Hardening: the camera turns off as soon as a scan finishes, fails, or you leave the page. The microphone and shared sound stay off once you stop them.
+- Fix: "Scan again" shows the camera picture again. A camera picked while another one starts is used.
 - Fix: the Learn page now loads on demand, as intended. Five files had pulled it into the main bundle.
 
 ## 0.8.5 (2026-11-21) M8.5: Polish

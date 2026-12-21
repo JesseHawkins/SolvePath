@@ -50,16 +50,41 @@ export const PUMP_FPS = 12;
 /** The short side of the picture the worker gets, in pixels. */
 export const PROCESS_SHORT_SIDE = 270;
 
+function stopTracks(stream: MediaStream | null) {
+  for (const track of stream?.getTracks() ?? []) track.stop();
+}
+
+/** Opens the chosen camera. A picked one that's gone (unplugged, or a new id): the front one. */
+async function openCamera(choice: CameraChoice, stillWanted: () => boolean): Promise<MediaStream> {
+  const open = (c: CameraChoice) =>
+    navigator.mediaDevices.getUserMedia({ audio: false, video: cameraConstraints(c) });
+  try {
+    return await open(choice);
+  } catch (error) {
+    const name = error instanceof DOMException ? error.name : "";
+    if (!choice.startsWith("device:") || name === "NotAllowedError" || !stillWanted()) throw error;
+    return open("front");
+  }
+}
+
+/**
+ * The camera, tied to the <video> element that shows it. It is only on while
+ * that element is on the page: when the element goes away the camera turns
+ * off, and when it comes back (a second scan) the camera turns on again.
+ */
 export function useCamera() {
   // The <video> element: a ref to change it, and state so the page re-renders when it appears.
   const element = useRef<HTMLVideoElement | null>(null);
   const [video, setVideo] = useState<HTMLVideoElement | null>(null);
-  /** Put this on the <video> element as its `ref`. */
-  const attachVideo = useCallback((el: HTMLVideoElement | null) => {
-    element.current = el;
-    setVideo(el);
-  }, []);
   const streamRef = useRef<MediaStream | null>(null);
+  /** True from start() until stop() or a failure, even while the picture is off the page. */
+  const wanted = useRef(false);
+  /**
+   * Goes up with every start and stop. People can leave, stop, or pick another
+   * camera while the browser is still asking, so an answer to an old turn is
+   * turned off at once.
+   */
+  const turn = useRef(0);
   const [status, setStatus] = useState<CameraStatus>("off");
   const [deviceId, setDeviceId] = useState<string | null>(null);
   /** Which way the camera in use faces, if the browser says: "user" (toward you) or "environment". */
@@ -69,39 +94,47 @@ export function useCamera() {
   const [choice, setChoiceState] = useState<CameraChoice>(savedCameraChoice);
   const choiceRef = useRef(choice);
 
-  const stop = useCallback(() => {
-    for (const track of streamRef.current?.getTracks() ?? []) track.stop();
+  const turnOff = useCallback((next: CameraStatus) => {
+    turn.current++;
+    stopTracks(streamRef.current);
     streamRef.current = null;
     if (element.current) element.current.srcObject = null;
-    setStatus("off");
+    setStatus(next);
   }, []);
+
+  const stop = useCallback(() => {
+    wanted.current = false;
+    turnOff("off");
+  }, [turnOff]);
 
   const start = useCallback(async () => {
     if (!navigator.mediaDevices?.getUserMedia) {
       setStatus("missing");
       return;
     }
-    setStatus("starting");
-    for (const track of streamRef.current?.getTracks() ?? []) track.stop();
-    streamRef.current = null;
+    wanted.current = true;
+    turnOff("starting");
+    const mine = turn.current;
+    const current = () => mine === turn.current;
     try {
-      const open = (c: CameraChoice) =>
-        navigator.mediaDevices.getUserMedia({ audio: false, video: cameraConstraints(c) });
-      let stream: MediaStream;
-      try {
-        stream = await open(choiceRef.current);
-      } catch (error) {
-        // A picked camera that's gone (unplugged, or a new id): fall back to the front one.
-        const name = error instanceof DOMException ? error.name : "";
-        if (!choiceRef.current.startsWith("device:") || name === "NotAllowedError") throw error;
-        stream = await open("front");
+      const stream = await openCamera(choiceRef.current, current);
+      if (!current()) {
+        stopTracks(stream);
+        return;
       }
+      // From here on, whoever starts the next turn stops this stream.
       streamRef.current = stream;
-      const settings = stream.getVideoTracks()[0]?.getSettings();
+      const track = stream.getVideoTracks()[0];
+      // The system took the camera away (unplugged, or no longer allowed).
+      track?.addEventListener("ended", () => {
+        if (current()) stop();
+      });
+      const settings = track?.getSettings();
       setDeviceId(settings?.deviceId ?? null);
       setFacing(settings?.facingMode ?? null);
       // Now that the camera is allowed, the browser lists every camera (with names, mostly).
       const devices = await navigator.mediaDevices.enumerateDevices();
+      if (!current()) return;
       setCameras(
         devices
           .filter((d) => d.kind === "videoinput" && d.deviceId)
@@ -112,30 +145,35 @@ export function useCamera() {
         el.srcObject = stream;
         await el.play();
       }
-      setStatus("on");
+      if (current()) setStatus("on");
     } catch (error) {
+      if (!current()) return;
+      wanted.current = false;
       const name = error instanceof DOMException ? error.name : "";
-      setStatus(
+      turnOff(
         name === "NotAllowedError" ? "denied" : name === "NotFoundError" ? "missing" : "error",
       );
     }
-  }, []);
+  }, [stop, turnOff]);
 
-  // Always turn the camera off when leaving the page.
-  useEffect(
-    () => () => {
-      for (const track of streamRef.current?.getTracks() ?? []) track.stop();
+  /** Put this on the <video> element as its `ref`. */
+  const attachVideo = useCallback(
+    (el: HTMLVideoElement | null) => {
+      if (!el) turnOff("off");
+      element.current = el;
+      setVideo(el);
+      if (el && wanted.current) void start();
     },
-    [],
+    [start, turnOff],
   );
 
-  /** Picks a camera (saved on this device). If the camera is on, switches to it now. */
+  /** Picks a camera (saved on this device). If the camera is on or starting, switches to it now. */
   const choose = useCallback(
     (next: CameraChoice) => {
       choiceRef.current = next;
       setChoiceState(next);
       localStorage.setItem(CAMERA_KEY, next);
-      if (streamRef.current) void start();
+      if (wanted.current) void start();
     },
     [start],
   );
