@@ -29,7 +29,7 @@ export function eventTime(stamp: number, now = performance.now()): number {
 /** True if a key press there belongs to the thing typed in, not the timer. */
 function typingInto(target: EventTarget | null): boolean {
   if (!(target instanceof HTMLElement)) return false;
-  if (target.closest("[role=dialog]")) return true;
+  if (target.closest("dialog")) return true;
   return target.matches("input, select, textarea, [contenteditable=true]");
 }
 

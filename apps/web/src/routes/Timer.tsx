@@ -2,6 +2,7 @@
  * The speedcubing timer (spec 5.8, PLAN.md 9): scramble, hold to start, stats, chart,
  * sessions, split times, and saving to a file. Solves are saved on this device.
  */
+import { tellIfFails } from "../components/notice";
 import { applyMoves, facelets, parseAlg, solvedState } from "@solvepath/cube-core";
 import {
   effectiveMs,
@@ -84,9 +85,11 @@ export function Timer() {
   const sessions = useLiveQuery(listSessions, []) ?? NO_SESSIONS;
   // Make sure there's a session to put solves in, also after this one is deleted.
   useEffect(() => {
-    void ensureSession(sessionId).then((id) => {
-      if (id !== sessionId) setSettings({ sessionId: id });
-    });
+    tellIfFails(
+      ensureSession(sessionId).then((id) => {
+        if (id !== sessionId) setSettings({ sessionId: id });
+      }),
+    );
   }, [sessionId, sessions, setSettings]);
 
   const solves = useLiveQuery(
@@ -115,13 +118,15 @@ export function Timer() {
   const onDone = useCallback(
     (result: TimerResult) => {
       if (!sessionId) return;
-      void addSolve({
-        session: sessionId,
-        result,
-        scramble: scrambleNow.current ?? "",
-        scrambleKind: settings.scrambleKind,
-        method: settings.method,
-      }).then((saved) => setLastId(saved.id));
+      tellIfFails(
+        addSolve({
+          session: sessionId,
+          result,
+          scramble: scrambleNow.current ?? "",
+          scrambleKind: settings.scrambleKind,
+          method: settings.method,
+        }).then((saved) => setLastId(saved.id)),
+      );
       nextScramble();
     },
     [sessionId, settings.scrambleKind, settings.method, nextScramble],
@@ -182,7 +187,7 @@ export function Timer() {
   };
 
   const remove = (id: string) => {
-    void deleteSolve(id);
+    tellIfFails(deleteSolve(id));
     setOpenId(null);
     setUndo(id);
   };
@@ -289,7 +294,7 @@ export function Timer() {
                 <span className="font-semibold">{t("timer.last")}</span>
                 <PenaltyButtons
                   penalty={lastSolve.penalty}
-                  onPenalty={(p: Penalty) => void setPenalty(lastSolve.id, p)}
+                  onPenalty={(p: Penalty) => tellIfFails(setPenalty(lastSolve.id, p))}
                 />
                 <button type="button" className={button} onClick={() => remove(lastSolve.id)}>
                   {t("timer.delete")}
@@ -307,7 +312,7 @@ export function Timer() {
                   type="button"
                   className={button}
                   onClick={() => {
-                    void restoreSolve(undo);
+                    tellIfFails(restoreSolve(undo));
                     setUndo(null);
                   }}
                 >
@@ -419,9 +424,9 @@ export function Timer() {
           number={openNumber}
           sessions={sessions}
           sessionLabel={sessionLabel}
-          onPenalty={(p) => void setPenalty(open.id, p)}
+          onPenalty={(p) => tellIfFails(setPenalty(open.id, p))}
           onMove={(session) => {
-            void moveSolve(open.id, session);
+            tellIfFails(moveSolve(open.id, session));
             setOpenId(null);
           }}
           onDelete={() => remove(open.id)}
@@ -492,7 +497,7 @@ function SessionPanel({
               type="button"
               className={button}
               onClick={() => {
-                void addSession(name).then((s) => onPick(s.id));
+                tellIfFails(addSession(name).then((s) => onPick(s.id)));
                 setAdding(false);
               }}
             >
@@ -511,7 +516,7 @@ function SessionPanel({
               type="button"
               className={button}
               onClick={() => {
-                void deleteSession(here.id);
+                tellIfFails(deleteSession(here.id));
                 setConfirming(false);
               }}
             >

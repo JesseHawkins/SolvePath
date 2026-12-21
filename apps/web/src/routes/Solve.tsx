@@ -1,3 +1,4 @@
+import { tellIfFails } from "../components/notice";
 import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import { Link, useLocation, useNavigate, useSearchParams } from "react-router";
@@ -25,7 +26,7 @@ import { DrillTimer } from "../learn/DrillTimer";
 import { useLearnPrefs } from "../learn/prefs";
 import { useCubeSettings } from "../settings/cubeSettings";
 import { CROSS_CHOICES, METHODS, useSolveSettings } from "../settings/solveSettings";
-import { solver } from "../solver/client";
+import { askSolver, solver } from "../solver/client";
 import { arriveFromRescan, type RescanView } from "../solver/arrival";
 import { isRotation, stageAt, stageStarts, stateAfter, stepsOf } from "../solver/follow";
 import { QuickCheck } from "../solver/QuickCheck";
@@ -242,6 +243,8 @@ function SolveForGoal() {
   useEffect(() => {
     if (!following) return;
     const onKey = (e: KeyboardEvent) => {
+      // The cube (marking by keyboard) or a row of choices already used this key.
+      if (e.defaultPrevented) return;
       const target = e.target as HTMLElement | null;
       if (target && ["INPUT", "TEXTAREA", "SELECT"].includes(target.tagName)) return;
       if (checking || e.metaKey || e.ctrlKey || e.altKey) return;
@@ -281,12 +284,14 @@ function SolveForGoal() {
       const startMoves = parseAlg(cube);
       const use = (practice && practiceMethod(practice.id)) ?? method;
       const cfop = use === "cfop" || use === "cfop2";
-      const plan = await solver().solve(start, {
-        method: use,
-        goal,
-        startFace: cfop && cross === "any" ? "any" : whiteFace(),
-        timeMs: 500,
-      });
+      const plan = await askSolver((s) =>
+        s.solve(start, {
+          method: use,
+          goal,
+          startFace: cfop && cross === "any" ? "any" : whiteFace(),
+          timeMs: 500,
+        }),
+      );
       // The cube changed while the solver was thinking: this plan is for the old one.
       if (useSavedCube.getState().moves !== cube) {
         setStatus("idle");
@@ -331,14 +336,14 @@ function SolveForGoal() {
 
   /** A fresh cube for the drill being practiced. */
   const newDrillCube = (id: string) => {
-    void solver()
-      .drill(id)
-      .then((made) => {
+    tellIfFails(
+      askSolver((s) => s.drill(id)).then((made) => {
         if (!made) return;
         stopFollowing();
         useSavedCube.getState().loadPractice(id, made.setup);
         setCube(parseAlg(useSavedCube.getState().moves));
-      });
+      }),
+    );
   };
 
   const patternName = tile

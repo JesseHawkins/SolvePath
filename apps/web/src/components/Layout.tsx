@@ -3,6 +3,7 @@ import { NavLink, Outlet, useLocation } from "react-router";
 import { useTranslation } from "react-i18next";
 import { APP_NAME, SOURCE_URL } from "@solvepath/config";
 import { NAV } from "./nav";
+import { Notice } from "./Notice";
 import { Wallpaper } from "./Wallpaper";
 
 const navLinkClass = ({ isActive }: { isActive: boolean }) =>
@@ -77,6 +78,7 @@ export function Layout() {
   return (
     <div className="min-h-dvh lg:flex">
       <Wallpaper />
+      <Notice />
       <a
         href="#main"
         className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:rounded-lg focus:bg-accent focus:px-4 focus:py-2 focus:text-on-accent"

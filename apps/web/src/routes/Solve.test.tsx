@@ -11,14 +11,15 @@ import { Solve } from "./Solve";
 
 /** The solver answers when the test says so. */
 const waiting = vi.hoisted(() => ({ answer: () => {} }));
-vi.mock("../solver/client", () => ({
-  solver: () => ({
+vi.mock("../solver/client", () => {
+  const api = {
     solve: (...args: Parameters<typeof solve>) =>
       new Promise<SolvePlan>((resolve) => {
         waiting.answer = () => resolve(solve(...args));
       }),
-  }),
-}));
+  };
+  return { solver: () => api, askSolver: <T,>(ask: (s: typeof api) => T) => ask(api) };
+});
 
 const CUBE = "R U F' L2";
 const visit = (path: string) =>

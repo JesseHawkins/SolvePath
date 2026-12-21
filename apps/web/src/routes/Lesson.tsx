@@ -2,6 +2,7 @@
  * One lesson (spec 5.7): the goal in one sentence, a few short steps, an example cube to
  * step through with the app's own moves, the algorithms it uses, and practice.
  */
+import { tellIfFails } from "../components/notice";
 import { BEGINNER, TWO_LOOK } from "@solvepath/algs";
 import type { CubeState, Move } from "@solvepath/cube-core";
 import { COURSES, drillById, LESSONS, lessonById, type Lesson } from "@solvepath/learning";
@@ -18,7 +19,7 @@ import { finishLesson, lessonStatuses, startLesson } from "../learn/data";
 import { StepperControls, useStepper } from "../learn/MoveStepper";
 import { NotationPractice } from "../learn/NotationPractice";
 import { lessonText, lessonTitle } from "../learn/text";
-import { solver } from "../solver/client";
+import { askSolver } from "../solver/client";
 import { markedPieces, type MarkedPiece } from "../solver/stageMarks";
 import { useCubeSettings } from "../settings/cubeSettings";
 import { lessonPath } from "../learn/paths";
@@ -75,7 +76,7 @@ function LessonView({ lesson }: { lesson: Lesson }) {
   const statuses = useLiveQuery(lessonStatuses, []);
   const done = statuses?.[lesson.id] === "done";
   useEffect(() => {
-    void startLesson(lesson.id);
+    tellIfFails(startLesson(lesson.id));
   }, [lesson.id]);
 
   const course = COURSES.find((c) => c.id === lesson.course)!;
@@ -129,7 +130,7 @@ function LessonView({ lesson }: { lesson: Lesson }) {
 
         <div className="xl:col-start-2 xl:row-start-1 xl:self-start">
           {lesson.id === "notation.turns" ? (
-            <NotationPractice onDone={() => void finishLesson(lesson.id)} />
+            <NotationPractice onDone={() => tellIfFails(finishLesson(lesson.id))} />
           ) : (
             lesson.drill && <Example drillId={lesson.drill} />
           )}
@@ -176,7 +177,7 @@ function LessonView({ lesson }: { lesson: Lesson }) {
               <button
                 type="button"
                 className={primary}
-                onClick={() => void finishLesson(lesson.id)}
+                onClick={() => tellIfFails(finishLesson(lesson.id))}
                 data-testid="lesson-finish"
               >
                 {t("learn.lesson.done")}
@@ -216,13 +217,13 @@ function Example({ drillId }: { drillId: string }) {
   const turns = cube ? cube.moves.filter((m) => !"xyz".includes(m.family)).length : 0;
   useEffect(() => {
     let live = true;
-    void solver()
-      .drill(drillId)
-      .then((made) => {
+    tellIfFails(
+      askSolver((s) => s.drill(drillId)).then((made) => {
         if (!live || !made) return;
         store.getState().setState(made.held);
         setCube({ start: made.held, moves: made.stage });
-      });
+      }),
+    );
     return () => {
       live = false;
     };
@@ -299,15 +300,16 @@ function PracticeOnCube({ drillId }: { drillId: string }) {
           disabled={busy}
           onClick={() => {
             setBusy(true);
-            void solver()
-              .drill(drillId)
-              .then((made) => {
-                setBusy(false);
-                if (!made) return;
-                void navigate(
-                  `/solve?practice=${encodeURIComponent(drillId)}&setup=${encodeURIComponent(made.setup)}`,
-                );
-              });
+            tellIfFails(
+              askSolver((s) => s.drill(drillId))
+                .then((made) => {
+                  if (!made) return;
+                  void navigate(
+                    `/solve?practice=${encodeURIComponent(drillId)}&setup=${encodeURIComponent(made.setup)}`,
+                  );
+                })
+                .finally(() => setBusy(false)),
+            );
           }}
         >
           {t("learn.lesson.onCube")}
