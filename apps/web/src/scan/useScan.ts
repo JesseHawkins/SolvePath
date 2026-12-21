@@ -33,8 +33,7 @@ import {
   useProfiles,
   type ProfileName,
 } from "../settings/profiles";
-import type { useCamera } from "../vision/camera";
-import { grabFrame, saveMirror, savedMirror, useFramePump } from "../vision/camera";
+import { grabFrame, saveMirror, savedMirror, useFramePump, type useCamera } from "../vision/camera";
 import { useVisionWorker } from "../vision/useVisionWorker";
 import type { CornerWorkerFrame } from "../vision/worker";
 
