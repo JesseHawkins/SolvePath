@@ -7,6 +7,7 @@ Versions follow the milestones: `0.<milestone>`. The app is not released as 1.0 
 ## Unreleased
 
 - Polish pass for the public repo: new README, architecture and AI workflow docs, security policy, contributing guide, CI additions (CodeQL, secret scan, coverage), Dependabot, issue and PR templates, README screenshots.
+- Hardening: test clips are copied without sound or hidden facts. CI checks the security headers. The static hosting steps name the headers to set.
 - Fix: the Learn page now loads on demand, as intended. Five files had pulled it into the main bundle.
 
 ## 0.8.5 (2026-11-21) M8.5: Polish

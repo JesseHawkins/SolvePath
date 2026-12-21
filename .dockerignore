@@ -3,6 +3,8 @@
 .git
 .certs
 **/.env
+**/.env.*
+**/*.local
 test-results
 playwright-report
 coverage

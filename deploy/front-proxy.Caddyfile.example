@@ -2,9 +2,12 @@
 # It handles HTTPS for the app's hostname and passes everything to the
 # SolvePath stack, which listens on 127.0.0.1:8088 by default (WEB_PORT).
 #
-# If your front Caddy runs in Docker, 127.0.0.1 means "inside that
-# container". Either set WEB_BIND=0.0.0.0 in deploy/.env and use the host's
-# LAN address below, or put both on a shared Docker network and use web:8080.
+# If your front Caddy runs in Docker, 127.0.0.1 means "inside that container".
+# Put both on a shared Docker network and use web:8080 below.
+#
+# Avoid setting WEB_BIND to any address but 127.0.0.1. The stack speaks plain
+# HTTP, so other devices could then reach it without this proxy's HTTPS and limits.
+# If you must, use one private address, and block the port in your firewall.
 
 cube.example.com {
 	encode zstd gzip
