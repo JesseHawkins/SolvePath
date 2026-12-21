@@ -38,7 +38,7 @@ Built in six days by one person directing [Claude Code](https://claude.com/claud
 ## Promises
 
 - **No download.** Phones, tablets and computers.
-- **Camera video is never recorded, saved or uploaded.** Each picture is read once, on your device, then thrown away. A strict Content Security Policy backs this up.
+- **Camera video is never recorded, saved or uploaded.** Each picture is read once, on your device, then thrown away. In the Docker deploy, a strict Content Security Policy backs this up.
 - **No ads, no trackers, no analytics.** Free to use and free to host.
 - **Kids' profiles collect no personal information.**
 
@@ -89,7 +89,7 @@ flowchart LR
 | Accessibility           | axe scans in every theme. WCAG AA contrast is a unit test for every theme                                                   | `e2e/`, `tokens.test.ts`               |
 | Docs do not drift       | A feature without a Guide entry, or a broken Guide link, fails CI                                                           | `npm run check:guide`                  |
 | Licenses                | Only an allow list of open-source licenses. 531 packages checked                                                            | `npm run check:licenses`               |
-| Deploy stack            | The real Docker Compose stack comes up healthy. Routes and security headers are asserted. Browser tests run through Caddy   | `ci.yml`                               |
+| Deploy stack            | The real Docker Compose stack comes up healthy. Routes and security headers are checked. Browser tests run through Caddy    | `ci.yml`                               |
 | Code security           | CodeQL (`security-extended`)                                                                                                | `codeql.yml`                           |
 | Secrets                 | gitleaks over the full git history                                                                                          | `secrets.yml`                          |
 | Supply chain            | Exact versions, lockfile, Actions pinned by SHA, Docker images by digest, weekly Dependabot PRs                             | [`docs/UPGRADES.md`](docs/UPGRADES.md) |

@@ -12,6 +12,7 @@ Versions follow the milestones: `0.<milestone>`. The app is not released as 1.0 
 - Fix: Solve never shows a plan for a different cube. A damaged saved plan no longer stops the page. A page that crashes now says so and offers a way on.
 - Fix: words that aren't moves always get the normal "can't read" message. A list of moves has a length limit.
 - Fix: "Scan again" shows the camera picture again. A camera picked while another one starts is used.
+- Hardening: test clips are copied without sound or hidden facts. CI checks the security headers. The static hosting steps name the headers to set.
 - Fix: the Learn page now loads on demand, as intended. Five files had pulled it into the main bundle.
 
 ## 0.8.5 (2026-11-21) M8.5: Polish

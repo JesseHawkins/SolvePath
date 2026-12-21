@@ -61,7 +61,7 @@ Packages depend downward only. `cube-core` depends on nothing. Nothing in `packa
 | **Heavy work runs in Web Workers (Comlink)**                   | Solver tables and vision never block a swipe. The performance floor is an iPhone 14 Pro.                                                                                             |
 | **Internal packages have no build step**                       | `exports` points at `src/index.ts`. Vite, Vitest and `tsc` all follow it. Nothing to rebuild.                                                                                        |
 | **Colors only from theme tokens**                              | Tailwind's default palette is off. A test checks WCAG AA contrast for every theme, including a generated Custom theme, on 2,000 random colors.                                       |
-| **Camera video is never stored or uploaded**                   | Each frame is read once inside the device. The Caddy `Permissions-Policy` and a strict CSP back this up (`connect-src 'self'`).                                                      |
+| **Camera video is never stored or uploaded**                   | Each frame is read once inside the device. In the Docker deploy, the Caddy `Permissions-Policy` and a strict CSP back this up (`connect-src 'self'`).                                |
 | **Off-the-shelf where a good library exists**                  | cubing.js for scrambles and a reference solver, three.js, Dexie, Comlink, React Router. Custom code only for vision and the teaching solvers.                                        |
 
 ## Where the checks live

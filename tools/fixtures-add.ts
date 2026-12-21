@@ -3,10 +3,13 @@
  *
  *   npm run fixtures:add -- <clip.webm|clip.mp4> <facts.json>
  *
- * Clips should show only hands and the cube (they go in the public repo).
+ * Clips should show only hands and the cube (they go in the public repo). Only the
+ * picture is copied: sound and hidden facts, such as the place, are left out.
+ * Needs ffmpeg.
  */
 import fs from "node:fs";
 import path from "node:path";
+import { copyPictureOnly, leftovers, probeClip } from "./clip-clean.ts";
 import { checkMeta } from "./fixture-meta.ts";
 
 const MAX_BYTES = 20 * 1024 * 1024;
@@ -43,6 +46,15 @@ if (fs.existsSync(path.join(dir, `${base}.json`))) {
   console.error(`A clip named ${base} is already there. Rename the file and try again.`);
   process.exit(1);
 }
-fs.copyFileSync(clip, path.join(dir, `${base}${ext}`));
+const copy = path.join(dir, `${base}${ext}`);
+copyPictureOnly(clip, copy);
+const left = leftovers(probeClip(copy));
+if (left.length > 0) {
+  fs.rmSync(copy);
+  console.error(
+    `The clip still holds more than the picture, so it wasn't added: ${left.join(", ")}`,
+  );
+  process.exit(1);
+}
 fs.writeFileSync(path.join(dir, `${base}.json`), `${JSON.stringify(facts, null, 2)}\n`);
 console.log(`Added ${base}. Now run: npm run vision:report`);
