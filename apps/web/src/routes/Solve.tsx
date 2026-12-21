@@ -30,7 +30,7 @@ import { arriveFromRescan, type RescanView } from "../solver/arrival";
 import { isRotation, stageAt, stageStarts, stateAfter, stepsOf } from "../solver/follow";
 import { QuickCheck } from "../solver/QuickCheck";
 import { useRescanInbox } from "../solver/rescanInbox";
-import { useSavedCube } from "../solver/savedCube";
+import { matchesCube, useSavedCube } from "../solver/savedCube";
 import { stageMarks } from "../solver/stageMarks";
 import { caseName, faceColor, moveText, stageText, whiteFace } from "../solver/labels";
 
@@ -68,11 +68,21 @@ interface Following {
 function restoreFollow(goal: GoalId): Following | null {
   const f = useSavedCube.getState().follow;
   if (!f || f.plan.goal !== goal) return null;
+  // The cube may have changed since, while making a pattern for example.
+  const cube = applyMoves(solvedState(), parseAlg(useSavedCube.getState().moves));
+  if (!matchesCube(f, cube)) return null;
   const startMoves = parseAlg(f.start);
   return { start: applyMoves(solvedState(), startMoves), startMoves, plan: f.plan };
 }
 
+/** The page starts over for each goal, so nothing from one goal's plan reaches another. */
 export function Solve() {
+  const [params] = useSearchParams();
+  const goal = ["pattern", "mosaic", "cube"].map((key) => params.get(key) ?? "").join("/");
+  return <SolveForGoal key={goal} />;
+}
+
+function SolveForGoal() {
   const { t } = useTranslation();
   const [params, setParams] = useSearchParams();
   // The goal: solved, a pattern (?pattern=checkerboard), or one cube of a picture made of
@@ -267,7 +277,8 @@ export function Solve() {
     setStatus("solving");
     try {
       const start = store.getState().state;
-      const startMoves = parseAlg(useSavedCube.getState().moves);
+      const cube = useSavedCube.getState().moves;
+      const startMoves = parseAlg(cube);
       const use = (practice && practiceMethod(practice.id)) ?? method;
       const cfop = use === "cfop" || use === "cfop2";
       const plan = await solver().solve(start, {
@@ -276,6 +287,11 @@ export function Solve() {
         startFace: cfop && cross === "any" ? "any" : whiteFace(),
         timeMs: 500,
       });
+      // The cube changed while the solver was thinking: this plan is for the old one.
+      if (useSavedCube.getState().moves !== cube) {
+        setStatus("idle");
+        return;
+      }
       setFollowing({ start, startMoves, plan });
       setCursorState(0);
       useSavedCube.getState().setFollow({ start: formatAlg(startMoves), plan, cursor: 0 });

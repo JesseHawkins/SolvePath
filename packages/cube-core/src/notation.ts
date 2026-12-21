@@ -24,14 +24,14 @@ export class NotationError extends Error {
 
 const FACE_LETTERS = new Set(["U", "R", "F", "D", "L", "B"]);
 const WIDE_FAMILIES = new Set(["Uw", "Rw", "Fw", "Dw", "Lw", "Bw"]);
-const LOWERCASE_WIDE: Record<string, MoveFamily> = {
-  u: "Uw",
-  r: "Rw",
-  f: "Fw",
-  d: "Dw",
-  l: "Lw",
-  b: "Bw",
-};
+const LOWERCASE_WIDE: ReadonlyMap<string, MoveFamily> = new Map([
+  ["u", "Uw"],
+  ["r", "Rw"],
+  ["f", "Fw"],
+  ["d", "Dw"],
+  ["l", "Lw"],
+  ["b", "Bw"],
+]);
 const SLICES_AND_ROTATIONS = new Set(["M", "E", "S", "x", "y", "z"]);
 
 function toMove(node: CubingMove): Move | null {
@@ -49,8 +49,8 @@ function toMove(node: CubingMove): Move | null {
     ourFamily = family as MoveFamily;
   } else if (WIDE_FAMILIES.has(family) && (innerLayer === null || innerLayer === 2)) {
     ourFamily = family as MoveFamily;
-  } else if (family in LOWERCASE_WIDE && innerLayer === null) {
-    ourFamily = LOWERCASE_WIDE[family]!;
+  } else if (LOWERCASE_WIDE.has(family) && innerLayer === null) {
+    ourFamily = LOWERCASE_WIDE.get(family)!;
   } else if (SLICES_AND_ROTATIONS.has(family) && innerLayer === null) {
     ourFamily = family as MoveFamily;
   } else {
@@ -60,6 +60,14 @@ function toMove(node: CubingMove): Move | null {
   const amount = ((node.amount % 4) + 4) % 4;
   return amount === 0 ? null : { family: ourFamily, amount: amount as Amount };
 }
+
+/**
+ * The most moves we read at once. Repeats multiply, so a short text like "((R U)999)999"
+ * could fill the memory. No real list of turns comes near this.
+ */
+const MAX_MOVES = 100_000;
+/** A group with nothing in it, like "()" or "[,]". Repeating nothing would never end. */
+const EMPTY_GROUP = /[([,:]\s*[)\],:]/;
 
 /** Parses notation like "R U R' U'" or "(R U R' U')2" into moves. */
 export function parseAlg(text: string): Move[] {
@@ -72,8 +80,11 @@ export function parseAlg(text: string): Move[] {
       text,
     );
   }
+  if (EMPTY_GROUP.test(text)) throw new NotationError("A group has nothing in it.", text);
   const moves: Move[] = [];
+  let read = 0;
   for (const leaf of alg.experimentalExpand()) {
+    if (++read > MAX_MOVES) throw new NotationError("That's too many moves.", text);
     if (leaf instanceof CubingMove) {
       const move = toMove(leaf);
       if (move) moves.push(move);

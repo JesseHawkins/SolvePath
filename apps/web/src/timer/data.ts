@@ -213,31 +213,43 @@ function cleanSolve(raw: unknown, sessions: Map<string, string>): SolveRecord | 
   };
 }
 
-/** Adds the solves (numbering them after the ones already here), skipping ids we have. */
+/** What makes two csTimer solves the same one: csTimer files have no ids. */
+const sameSolve = (s: SolveRecord) => [s.created_at, s.time_ms, s.penalty, s.scramble].join("|");
+
+/**
+ * Adds the solves (numbering them after the ones already here), skipping ones we have.
+ * All of them are saved, or none if something goes wrong.
+ */
 async function addImported(
   groups: { name: SessionName; solves: SolveRecord[] }[],
   skippedBefore: number,
+  matchBy: (s: SolveRecord) => string,
 ): Promise<ImportSummary> {
-  let skipped = skippedBefore;
-  let solves = 0;
-  let sessions = 0;
-  for (const group of groups) {
-    const fresh: SolveRecord[] = [];
-    for (const s of group.solves) {
-      if (await db.solves.get(s.id)) skipped++;
-      else fresh.push(s);
+  return db.transaction("rw", db.sessions, db.solves, async () => {
+    let skipped = skippedBefore;
+    let solves = 0;
+    let sessions = 0;
+    const here = new Set((await db.solves.toArray()).map(matchBy));
+    const ids = new Set<string>();
+    for (const group of groups) {
+      const fresh: SolveRecord[] = [];
+      for (const s of group.solves) {
+        if (here.has(matchBy(s)) || ids.has(s.id)) skipped++;
+        else fresh.push(s);
+        ids.add(s.id);
+      }
+      if (fresh.length === 0) continue;
+      const session = await addSession(group.name);
+      sessions++;
+      let number = await nextSolveNumber();
+      fresh.sort(byTime);
+      await db.solves.bulkAdd(
+        fresh.map((s) => ({ ...s, session: session.id, player_solve_number: number++ })),
+      );
+      solves += fresh.length;
     }
-    if (fresh.length === 0) continue;
-    const session = await addSession(group.name);
-    sessions++;
-    let number = await nextSolveNumber();
-    fresh.sort(byTime);
-    await db.solves.bulkAdd(
-      fresh.map((s) => ({ ...s, session: session.id, player_solve_number: number++ })),
-    );
-    solves += fresh.length;
-  }
-  return { sessions, solves, skipped };
+    return { sessions, solves, skipped };
+  });
 }
 
 /** Imports a file: our own export, or csTimer's. Throws if it's neither. */
@@ -272,6 +284,7 @@ export async function importData(data: unknown): Promise<ImportSummary> {
     return addImported(
       [...groups].map(([id, solves]) => ({ name: names.get(id) ?? "imported", solves })),
       skipped,
+      (s) => s.id,
     );
   }
   if (isCsTimerExport(data)) {
@@ -301,6 +314,7 @@ export async function importData(data: unknown): Promise<ImportSummary> {
         })),
       })),
       read.skipped,
+      sameSolve,
     );
   }
   throw new Error("not a timer file");
