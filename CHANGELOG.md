@@ -1,6 +1,6 @@
 # Changelog
 
-Each milestone is one commit on the way in and has its own detailed notes in [`docs/milestones/`](docs/milestones). This page is the short version. Dates are from the git history.
+Each milestone has its own detailed notes in [`docs/milestones/`](docs/milestones). This page is the short version. Dates are from the git history.
 
 Versions follow the milestones: `0.<milestone>`. The app is not released as 1.0 yet.
 

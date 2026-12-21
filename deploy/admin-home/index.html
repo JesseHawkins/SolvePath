@@ -22,10 +22,10 @@
       <section>
         <h2>PocketBase admin</h2>
         <p>
-          The admin UI is never public. From the server's network, open
-          <code>http://&lt;server&gt;:8090/_/</code>, or use an SSH tunnel:
+          The admin UI is never public. Use an SSH tunnel:
           <code>ssh -L 8090:127.0.0.1:8090 &lt;server&gt;</code>, then open
-          <code>http://localhost:8090/_/</code>.
+          <code>http://localhost:8090/_/</code>. If you set <code>PB_ADMIN_BIND</code> to your
+          server's home network address, <code>http://&lt;server&gt;:8090/_/</code> works too.
         </p>
       </section>
 

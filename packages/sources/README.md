@@ -1,6 +1,6 @@
 # @solvepath/sources
 
-Where the app learns about the real cube (spec 5.3, built in M5).
+Where the app learns about the real cube (spec 5.3).
 
 - `StateSource`: the whole cube right now, as moves from a solved cube (Rule 3). The app has three: the camera scan (`/scan`), typing it in (`/scan/type`), and the virtual cube. The camera and typing are pages, so the Solve page asks for a rescan, the user goes there, and the answer comes back (`apps/web/src/solver/rescanInbox.ts`).
 - `MoveSource`: turns as they happen. `MoveFeed` is a plain one anything can push turns into.
