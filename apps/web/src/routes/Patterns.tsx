@@ -1,5 +1,5 @@
 /**
- * Patterns (M8.5): a list on the left and the picked pattern on the right, with one
+ * Patterns: a list on the left and the picked pattern on the right, with one
  * Make it button. "2 to 4 cubes" shows pictures made of several cubes, where you also
  * pick which cube to make. The choice lives in the address (?p=, or ?m= and ?cube=).
  */

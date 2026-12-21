@@ -1,5 +1,5 @@
 /**
- * How to hold the cube for a two-corner scan (the "grip lesson", M4). Shown the
+ * How to hold the cube for a two-corner scan (the "grip lesson"). Shown the
  * first time someone scans, and any time after from "How to hold it".
  *
  * A lesson scene (cube3d/lesson.tsx) shows what the words say: a phone, the cube

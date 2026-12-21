@@ -22,6 +22,7 @@ Versions follow the milestones: `0.<milestone>`. The app is not released as 1.0 
 - Hardening: test clips are copied without sound or hidden facts. CI checks the security headers. The static hosting steps name the headers to set.
 - Fix: the Learn page now loads on demand, as intended. Five files had pulled it into the main bundle.
 - Fix: a cube with two look-alike colors sometimes had a third color mixed into them, even with dots. When a scan is unsure, it now tries other ways to group the colors first. A clear scan works as before.
+- Code layout: the 3D cube, Solve, Timer and Scan pages are split by job. Code and text that nothing used are gone. The app looks and works the same.
 
 ## 0.8.5 (2026-11-21) M8.5: Polish
 

@@ -18,7 +18,7 @@ import {
 } from "./tokens";
 import { DEFAULT_WALLPAPER, isWallpaperId, type WallpaperId } from "./wallpapers";
 
-/** Where M0 to M8 kept the theme (moved into the appearance settings on first load). */
+/** Where the app used to keep the theme (moved into the appearance settings on first load). */
 const OLD_THEME_KEY = "solvepath.theme";
 
 export interface Appearance {

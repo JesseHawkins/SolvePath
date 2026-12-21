@@ -1,5 +1,5 @@
 /**
- * Your cubes (cube profiles, M4), saved on this device only.
+ * Your cubes (cube profiles), saved on this device only.
  *
  * Each saved cube remembers its six colors as the camera saw them, their
  * layout, and words for them. The cube in use colors every 3D cube and the

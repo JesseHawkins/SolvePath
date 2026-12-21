@@ -4,7 +4,7 @@
  */
 import { CMLL, OLL, PLL, TWO_LOOK } from "@solvepath/algs";
 import type { TrainerSetId } from "./courses";
-import { pick, shuffle } from "./random";
+import { shuffle } from "./random";
 
 export const TRAINER_SETS: Record<TrainerSetId, readonly string[]> = {
   ocll: TWO_LOOK.cornerOrientation.map((c) => c.oll),
@@ -32,8 +32,4 @@ export function nameChoices(set: TrainerSetId, answer: string, random: () => num
     random,
   ).slice(0, 3);
   return shuffle([answer, ...others], random);
-}
-
-export function randomCase(set: TrainerSetId, random: () => number): string {
-  return pick(TRAINER_SETS[set], random);
 }

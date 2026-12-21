@@ -12,7 +12,7 @@ export interface FixtureMeta {
   lighting: (typeof LIGHTING)[number];
   /** True if the camera picture is flipped left to right. */
   flipped: boolean;
-  /** True if one color's stickers were marked with dots (marking mode, M4). */
+  /** True if one color's stickers were marked with dots (marking mode). */
   marked: boolean;
   /** Free-form note, like "phone propped on books". Never names or places. */
   note?: string;

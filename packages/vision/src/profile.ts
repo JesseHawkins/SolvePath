@@ -1,5 +1,5 @@
 /**
- * Cube profiles from scans (M4, PLAN.md 5.6 item 7).
+ * Cube profiles from scans (PLAN.md 5.6 item 7).
  *
  * A scan reads six colors and says which face each center is on (as held).
  * A profile remembers those colors for one real cube, so:

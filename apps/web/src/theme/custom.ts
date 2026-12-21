@@ -4,7 +4,7 @@
  * middle (too light for white text, too dark for black), it's darkened or lightened until
  * every pair `tokens.test.ts` checks passes WCAG AA.
  */
-import { contrastRatio, relativeLuminance } from "./contrast";
+import { contrastRatio } from "./contrast";
 import { EFFECTS, THEMES, type ThemeEffects, type ThemeTokens } from "./tokens";
 
 /** The base color used when nothing (or something broken) is saved. */
@@ -122,9 +122,4 @@ export function deriveTheme(color: string): { tokens: ThemeTokens; effects: Them
 export function wasAdjusted(color: string): boolean {
   const start = normalizeHex(color);
   return start !== null && deriveTheme(start).tokens.bg !== start;
-}
-
-/** For the picker's note: is the picked color light or dark? */
-export function isLight(color: string): boolean {
-  return relativeLuminance(normalizeHex(color) ?? DEFAULT_CUSTOM_COLOR) > 0.18;
 }

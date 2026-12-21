@@ -12,7 +12,7 @@
  * order. Many apps show the front camera mirrored like a mirror (a
  * "selfie" preview); a mirrored grid has its columns swapped.
  *
- * This is the one place this rule lives. Vision code (M2) calls it and
+ * This is the one place this rule lives. Vision code calls it and
  * never reasons about left and right by itself.
  */
 

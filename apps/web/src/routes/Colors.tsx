@@ -1,5 +1,5 @@
 /**
- * Colors and wallpaper (M8.5): pick a theme or your own color, and a wallpaper. Every
+ * Colors and wallpaper: pick a theme or your own color, and a wallpaper. Every
  * choice shows a small preview, and is saved on this device.
  */
 import { Radio, RadioGroup } from "../components/RadioGroup";

@@ -1,5 +1,5 @@
 /**
- * The words for fixing a popped cube (M4): which piece to fix and how, by its colors.
+ * The words for fixing a popped cube: which piece to fix and how, by its colors.
  * Any one piece fixed the right way makes the cube solvable (see `Popped` in vision),
  * so these name the one the scan picked. Returns a text key and its values.
  */

@@ -2,7 +2,7 @@
  * Where every sticker sits in 3D, and how to turn a point a quarter turn.
  *
  * Sticker numbering follows the Kociemba facelet layout, so our facelet
- * strings match other cube software (including the two-phase solver in M3):
+ * strings match other cube software (including two-phase solvers):
  *
  *               U0 U1 U2
  *               U3 U4 U5

@@ -3,7 +3,7 @@
  *
  * This is the same information as a sticker state (state.ts), arranged the
  * way solvers think about the cube. Conversion both ways is lossless
- * (tested). Naming and orientation rules follow Kociemba, so M3's two-phase
+ * (tested). Naming and orientation rules follow Kociemba, so a two-phase
  * solver can use these directly:
  *
  *   Corner spots: URF UFL ULB UBR DFR DLF DBL DRB
@@ -153,12 +153,4 @@ export function permutationParity(perm: readonly number[]): 0 | 1 {
     swaps += length - 1;
   }
   return (swaps % 2) as 0 | 1;
-}
-
-/** Corner sticker faces for a spot, e.g. ["U","R","F"]. */
-export function cornerFaces(spot: number): Face[] {
-  return facesOf(CORNER_NAMES[spot]!);
-}
-export function edgeFaces(spot: number): Face[] {
-  return facesOf(EDGE_NAMES[spot]!);
 }
