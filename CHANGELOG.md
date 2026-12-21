@@ -21,6 +21,7 @@ Versions follow the milestones: `0.<milestone>`. The app is not released as 1.0 
 - Fix: "Scan again" shows the camera picture again. A camera picked while another one starts is used.
 - Hardening: test clips are copied without sound or hidden facts. CI checks the security headers. The static hosting steps name the headers to set.
 - Fix: the Learn page now loads on demand, as intended. Five files had pulled it into the main bundle.
+- Code layout: the 3D cube, Solve, Timer and Scan pages are split by job. Code and text that nothing used are gone. The app looks and works the same.
 
 ## 0.8.5 (2026-11-21) M8.5: Polish
 

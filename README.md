@@ -109,7 +109,7 @@ npm run build   # static site in apps/web/dist
 
 - Try it on a phone over your Wi-Fi (the camera needs HTTPS): [`docs/DEVELOPMENT.md`](docs/DEVELOPMENT.md).
 - Host your own copy, static or with the Docker stack: [`deploy/README.md`](deploy/README.md).
-- The retake-the-screenshots script: `node tools/screenshots.ts` (with a preview server running).
+- Take the README screenshots again: `node tools/screenshots.ts` (with a preview server running).
 
 ## Documentation
 
