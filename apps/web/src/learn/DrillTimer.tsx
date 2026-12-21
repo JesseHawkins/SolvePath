@@ -1,4 +1,5 @@
 /** Times a drill on the Solve page and saves each try (spec 5.7: time and success per drill). */
+import { tellIfFails } from "../components/notice";
 import { useLiveQuery } from "dexie-react-hooks";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
@@ -22,7 +23,7 @@ export function DrillTimer({ drillId, onNewCube }: { drillId: string; onNewCube:
   const save = (worked: boolean) => {
     if (stopped === null) return;
     setSaved(worked);
-    void addDrillResult(drillId, stopped, worked);
+    tellIfFails(addDrillResult(drillId, stopped, worked));
   };
   return (
     <div

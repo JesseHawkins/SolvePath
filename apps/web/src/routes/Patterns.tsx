@@ -3,6 +3,7 @@
  * Make it button. "2 to 4 cubes" shows pictures made of several cubes, where you also
  * pick which cube to make. The choice lives in the address (?p=, or ?m= and ?cube=).
  */
+import { Radio, RadioGroup } from "../components/RadioGroup";
 import { useRef } from "react";
 import { useTranslation } from "react-i18next";
 import { Link, useSearchParams } from "react-router";
@@ -41,14 +42,12 @@ function Segmented<T extends string>({
   onChange: (id: T) => void;
 }) {
   return (
-    <div role="radiogroup" aria-label={label} className="flex flex-wrap gap-2">
+    <RadioGroup aria-label={label} className="flex flex-wrap gap-2">
       {options.map((o) => (
-        <button
+        <Radio
           key={o.id}
-          type="button"
-          role="radio"
-          aria-checked={value === o.id}
-          onClick={() => onChange(o.id)}
+          checked={value === o.id}
+          onPick={() => onChange(o.id)}
           className={`min-h-11 rounded-xl border-2 px-4 font-semibold ${
             value === o.id
               ? "border-accent-line bg-accent text-on-accent"
@@ -56,9 +55,9 @@ function Segmented<T extends string>({
           }`}
         >
           {o.text}
-        </button>
+        </Radio>
       ))}
-    </div>
+    </RadioGroup>
   );
 }
 

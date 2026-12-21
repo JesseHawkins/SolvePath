@@ -4,6 +4,7 @@
  * the plan. About two seconds. A match says "Looks right!"; anything else suggests a
  * full rescan.
  */
+import { Dialog } from "../components/Dialog";
 import { colorWord, facelets, type CubeState, type StickerColor } from "@solvepath/cube-core";
 import { checkBackFace, knownColorsOf, type FaceCheck } from "@solvepath/vision";
 import * as Comlink from "comlink";
@@ -120,12 +121,11 @@ export function QuickCheck({
       : t("quickCheck.hold", { color: word(backColor), top: word(topColor) });
 
   return (
-    <div
-      role="dialog"
-      aria-modal="true"
-      aria-labelledby="quick-check-title"
-      className="fixed inset-0 z-50 overflow-auto bg-bg/95 p-4"
-      data-testid="quick-check"
+    <Dialog
+      labelledBy="quick-check-title"
+      className="bg-bg/95"
+      testId="quick-check"
+      onClose={onClose}
     >
       <div className="mx-auto flex max-w-xl flex-col gap-3">
         <h2 id="quick-check-title" className="text-2xl font-bold">
@@ -194,6 +194,6 @@ export function QuickCheck({
           </button>
         </div>
       </div>
-    </div>
+    </Dialog>
   );
 }
