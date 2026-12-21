@@ -1,6 +1,7 @@
-import { lazy, Suspense } from "react";
+import { lazy, Suspense, type ReactElement } from "react";
 import { createBrowserRouter, RouterProvider } from "react-router";
 import { Layout } from "./components/Layout";
+import { PageStart } from "./components/PageStart";
 import { Broken } from "./routes/Broken";
 import { Diagnostics } from "./routes/Diagnostics";
 import { GuideIndex } from "./routes/GuideIndex";
@@ -38,6 +39,14 @@ const Benchmark = lazy(() => import("./routes/Benchmark").then((m) => ({ default
 // BASE_URL is "/" normally, or "/cube/" when hosted inside a folder.
 const basename = import.meta.env.BASE_URL.replace(/\/$/, "") || "/";
 
+/** A page that may still be loading, and what happens when it opens. */
+const page = (content: ReactElement) => (
+  <Suspense fallback={null}>
+    {content}
+    <PageStart />
+  </Suspense>
+);
+
 const router = createBrowserRouter(
   [
     {
@@ -48,147 +57,79 @@ const router = createBrowserRouter(
           // A page that crashes keeps the menu around it.
           errorElement: <Broken />,
           children: [
-            { index: true, element: <Home /> },
-            { path: "guide", element: <GuideIndex /> },
-            { path: "guide/:pageId", element: <GuidePageView /> },
+            { index: true, element: page(<Home />) },
+            { path: "guide", element: page(<GuideIndex />) },
+            { path: "guide/:pageId", element: page(<GuidePageView />) },
             {
               path: "cube",
-              element: (
-                <Suspense fallback={null}>
-                  <VirtualCube />
-                </Suspense>
-              ),
+              element: page(<VirtualCube />),
             },
             {
               path: "scan",
-              element: (
-                <Suspense fallback={null}>
-                  <Scan />
-                </Suspense>
-              ),
+              element: page(<Scan />),
             },
             {
               path: "scan/type",
-              element: (
-                <Suspense fallback={null}>
-                  <NetEditor />
-                </Suspense>
-              ),
+              element: page(<NetEditor />),
             },
             {
               path: "scan-lab",
-              element: (
-                <Suspense fallback={null}>
-                  <ScanLab />
-                </Suspense>
-              ),
+              element: page(<ScanLab />),
             },
             {
               path: "solve",
-              element: (
-                <Suspense fallback={null}>
-                  <Solve />
-                </Suspense>
-              ),
+              element: page(<Solve />),
             },
             {
               path: "patterns",
-              element: (
-                <Suspense fallback={null}>
-                  <Patterns />
-                </Suspense>
-              ),
+              element: page(<Patterns />),
             },
             {
               path: "timer",
-              element: (
-                <Suspense fallback={null}>
-                  <Timer />
-                </Suspense>
-              ),
+              element: page(<Timer />),
             },
             {
               path: "learn",
-              element: (
-                <Suspense fallback={null}>
-                  <Learn />
-                </Suspense>
-              ),
+              element: page(<Learn />),
             },
             {
               path: "learn/drills",
-              element: (
-                <Suspense fallback={null}>
-                  <Drills />
-                </Suspense>
-              ),
+              element: page(<Drills />),
             },
             {
               path: "learn/algs",
-              element: (
-                <Suspense fallback={null}>
-                  <Algorithms />
-                </Suspense>
-              ),
+              element: page(<Algorithms />),
             },
             {
               path: "learn/algs/:caseId",
-              element: (
-                <Suspense fallback={null}>
-                  <AlgCase />
-                </Suspense>
-              ),
+              element: page(<AlgCase />),
             },
             {
               path: "learn/quiz",
-              element: (
-                <Suspense fallback={null}>
-                  <Quiz />
-                </Suspense>
-              ),
+              element: page(<Quiz />),
             },
             {
               path: "learn/trainers",
-              element: (
-                <Suspense fallback={null}>
-                  <Trainers />
-                </Suspense>
-              ),
+              element: page(<Trainers />),
             },
             {
               path: "learn/:course/:lesson",
-              element: (
-                <Suspense fallback={null}>
-                  <LessonPage />
-                </Suspense>
-              ),
+              element: page(<LessonPage />),
             },
             {
               path: "practice",
-              element: (
-                <Suspense fallback={null}>
-                  <Practice />
-                </Suspense>
-              ),
+              element: page(<Practice />),
             },
             {
               path: "colors",
-              element: (
-                <Suspense fallback={null}>
-                  <Colors />
-                </Suspense>
-              ),
+              element: page(<Colors />),
             },
             {
               path: "benchmark",
-              element: (
-                <Suspense fallback={null}>
-                  <Benchmark />
-                </Suspense>
-              ),
+              element: page(<Benchmark />),
             },
-            { path: "diagnostics", element: <Diagnostics /> },
-            { path: "*", element: <NotFound /> },
+            { path: "diagnostics", element: page(<Diagnostics />) },
+            { path: "*", element: page(<NotFound />) },
           ],
         },
       ],

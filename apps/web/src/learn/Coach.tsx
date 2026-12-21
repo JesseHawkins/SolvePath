@@ -2,6 +2,7 @@
  * The Coach card (spec 5.7, PLAN.md 8.4): one to three next steps from plain rules, each
  * with its reason (your numbers) and "Why?" (the rule itself). Nothing leaves the device.
  */
+import { tellIfFails } from "../components/notice";
 import { COACH_RULES, coach, type Suggestion } from "@solvepath/learning";
 import type { TFunction } from "i18next";
 import { useEffect, useState } from "react";
@@ -10,7 +11,7 @@ import { Link, useNavigate } from "react-router";
 import { GuideLink } from "../guide/GuideLink";
 import { guidePathFor } from "../guide/data";
 import { lessonPath } from "./paths";
-import { solver } from "../solver/client";
+import { askSolver } from "../solver/client";
 import { coachInput } from "./data";
 import { caseTitle } from "./names";
 import { useLearnPrefs } from "./prefs";
@@ -53,12 +54,14 @@ export function CoachCard() {
   const [tips, setTips] = useState<Suggestion[] | null>(null);
   useEffect(() => {
     let live = true;
-    void coachInput().then((input) => {
-      if (!live) return;
-      const found = coach(input);
-      setTips(found);
-      useLearnPrefs.getState().showedCoach(found.map((s) => s.rule));
-    });
+    tellIfFails(
+      coachInput().then((input) => {
+        if (!live) return;
+        const found = coach(input);
+        setTips(found);
+        useLearnPrefs.getState().showedCoach(found.map((s) => s.rule));
+      }),
+    );
     return () => {
       live = false;
     };
@@ -88,16 +91,17 @@ function Tip({ tip }: { tip: Suggestion }) {
 
   const startDrill = (id: string) => {
     setBusy(true);
-    void solver()
-      .drill(id)
-      .then((made) => {
-        setBusy(false);
-        if (made) {
-          void navigate(
-            `/solve?practice=${encodeURIComponent(id)}&setup=${encodeURIComponent(made.setup)}`,
-          );
-        }
-      });
+    tellIfFails(
+      askSolver((s) => s.drill(id))
+        .then((made) => {
+          if (made) {
+            void navigate(
+              `/solve?practice=${encodeURIComponent(id)}&setup=${encodeURIComponent(made.setup)}`,
+            );
+          }
+        })
+        .finally(() => setBusy(false)),
+    );
   };
   const to = action.lesson
     ? lessonPath(action.lesson)

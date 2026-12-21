@@ -2,6 +2,7 @@
  * One case's page (spec 5.7): its picture, every checked algorithm with its source, your
  * pick ("My algorithms"), how often you've done it, where else it's used, and practice.
  */
+import { tellIfFails } from "../components/notice";
 import { caseById, defaultAlg, TWO_LOOK, type CaseEntry } from "@solvepath/algs";
 import { parseAlg } from "@solvepath/cube-core";
 import { useState } from "react";
@@ -13,7 +14,7 @@ import { lessonsFor } from "../learn/cases";
 import { caseTitle } from "../learn/names";
 import { useLearnPrefs } from "../learn/prefs";
 import { lessonTitle } from "../learn/text";
-import { solver } from "../solver/client";
+import { askSolver } from "../solver/client";
 import { lessonPath } from "../learn/paths";
 
 const panel = "sp-card p-4";
@@ -73,14 +74,15 @@ function CaseView({ entry }: { entry: CaseEntry }) {
 
   const practice = () => {
     setBusy(true);
-    void solver()
-      .caseCube(entry.id)
-      .then((made) => {
-        setBusy(false);
-        void navigate(
-          `/solve?practice=${encodeURIComponent(entry.id)}&setup=${encodeURIComponent(made.setup)}`,
-        );
-      });
+    tellIfFails(
+      askSolver((s) => s.caseCube(entry.id))
+        .then((made) => {
+          void navigate(
+            `/solve?practice=${encodeURIComponent(entry.id)}&setup=${encodeURIComponent(made.setup)}`,
+          );
+        })
+        .finally(() => setBusy(false)),
+    );
   };
 
   return (

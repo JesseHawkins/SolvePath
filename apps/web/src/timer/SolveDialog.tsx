@@ -1,7 +1,7 @@
 /** One solve, opened from the list: its details, penalty, session, and delete (spec 5.8). */
 import { formatSolve, formatTime, type Penalty } from "@solvepath/timer";
-import { useEffect, useRef } from "react";
 import { useTranslation } from "react-i18next";
+import { Dialog } from "../components/Dialog";
 import { GuideLink } from "../guide/GuideLink";
 import type { SessionRecord, SolveRecord } from "./data";
 import { phaseIds } from "./phases";
@@ -29,27 +29,17 @@ export function SolveDialog({
   onClose: () => void;
 }) {
   const { t, i18n } = useTranslation();
-  const close = useRef<HTMLButtonElement>(null);
-  useEffect(() => {
-    close.current?.focus();
-    const key = (e: KeyboardEvent) => {
-      if (e.key === "Escape") onClose();
-    };
-    window.addEventListener("keydown", key);
-    return () => window.removeEventListener("keydown", key);
-  }, [onClose]);
   const names = phaseIds(solve.phase_splits.length);
   const date = new Date(solve.created_at).toLocaleString(i18n.language, {
     dateStyle: "medium",
     timeStyle: "short",
   });
   return (
-    <div
-      role="dialog"
-      aria-modal="true"
-      aria-labelledby="solve-dialog-title"
-      className="fixed inset-0 z-50 flex items-start justify-center overflow-auto bg-bg/90 p-4"
-      data-testid="solve-dialog"
+    <Dialog
+      labelledBy="solve-dialog-title"
+      className="flex items-start justify-center bg-bg/90"
+      testId="solve-dialog"
+      onClose={onClose}
     >
       <div className="flex w-full max-w-md flex-col gap-3 sp-card p-4">
         <h2 id="solve-dialog-title" className="text-xl font-bold">
@@ -108,11 +98,11 @@ export function SolveDialog({
           <button type="button" className={button} onClick={onDelete}>
             {t("timer.delete")}
           </button>
-          <button ref={close} type="button" className={`${button} ml-auto`} onClick={onClose}>
+          <button data-first-focus type="button" className={`${button} ml-auto`} onClick={onClose}>
             {t("timer.detail.close")}
           </button>
         </div>
       </div>
-    </div>
+    </Dialog>
   );
 }

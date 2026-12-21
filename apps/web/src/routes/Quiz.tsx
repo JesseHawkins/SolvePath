@@ -3,6 +3,7 @@
  * four moves. The cube does the move you pick. Wrong answers link back to the lesson.
  * Results feed the Coach.
  */
+import { tellIfFails } from "../components/notice";
 import { formatAlg, invertMove, type Move } from "@solvepath/cube-core";
 import { LESSONS, isRight, type Lesson, type QuizQuestion } from "@solvepath/learning";
 import { useEffect, useMemo, useState } from "react";
@@ -15,7 +16,7 @@ import { GuideLink } from "../guide/GuideLink";
 import { addQuizResult, lessonStatuses } from "../learn/data";
 import { lessonText, lessonTitle } from "../learn/text";
 import { moveText } from "../solver/labels";
-import { solver } from "../solver/client";
+import { askSolver } from "../solver/client";
 import { useCubeSettings } from "../settings/cubeSettings";
 import { lessonPath } from "../learn/paths";
 
@@ -43,10 +44,12 @@ export function Quiz() {
   const [score, setScore] = useState({ right: 0, tries: 0 });
 
   useEffect(() => {
-    void lessonStatuses().then((statuses) => {
-      const started = ASKABLE.filter((l) => statuses[l.id] !== undefined);
-      setPool(started);
-    });
+    tellIfFails(
+      lessonStatuses().then((statuses) => {
+        const started = ASKABLE.filter((l) => statuses[l.id] !== undefined);
+        setPool(started);
+      }),
+    );
   }, []);
 
   useEffect(() => {
@@ -54,13 +57,13 @@ export function Quiz() {
     const lessons = pool.length > 0 ? pool : BEGINNER;
     const lesson = lessons[Math.floor(Math.random() * lessons.length)]!;
     let live = true;
-    void solver()
-      .question(lesson.method, lesson.stages)
-      .then((question) => {
+    tellIfFails(
+      askSolver((s) => s.question(lesson.method, lesson.stages)).then((question) => {
         if (!live || !question) return;
         store.getState().setState(question.state);
         setAsked({ lesson, question });
-      });
+      }),
+    );
     return () => {
       live = false;
     };
@@ -72,7 +75,7 @@ export function Quiz() {
     store.getState().doMoves([move]);
     setAnswered({ move, right, showing: "picked" });
     setScore((s) => ({ right: s.right + (right ? 1 : 0), tries: s.tries + 1 }));
-    void addQuizResult(asked.lesson.id, right);
+    tellIfFails(addQuizResult(asked.lesson.id, right));
   };
   const showRight = () => {
     if (!asked || !answered) return;

@@ -2,6 +2,7 @@
  * Colors and wallpaper (M8.5): pick a theme or your own color, and a wallpaper. Every
  * choice shows a small preview, and is saved on this device.
  */
+import { Radio, RadioGroup } from "../components/RadioGroup";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { GuideLink } from "../guide/GuideLink";
@@ -57,17 +58,15 @@ function WallpaperTile({
   const { t } = useTranslation();
   const style = useWallpaperStyle(id);
   return (
-    <button
-      type="button"
-      role="radio"
-      aria-checked={chosen}
-      onClick={onPick}
+    <Radio
+      checked={chosen}
+      onPick={onPick}
       data-testid="wallpaper-choice"
       className={`sp-card flex flex-col gap-2 p-2 text-left ${chosen ? "sp-picked" : "hover:border-accent"}`}
     >
       <span aria-hidden="true" className="block h-24 rounded-xl bg-bg" style={style} />
       <span className="px-1 pb-1 font-semibold">{t(`appearance.wallpapers.${id}`)}</span>
-    </button>
+    </Radio>
   );
 }
 
@@ -96,18 +95,15 @@ export function Colors() {
           <h2 id="theme-heading" className="text-2xl font-bold">
             <GuideLink anchor="settings.appearance.theme">{t("theme.label")}</GuideLink>
           </h2>
-          <div
-            role="radiogroup"
+          <RadioGroup
             aria-labelledby="theme-heading"
             className="grid grid-cols-1 gap-3 sm:grid-cols-2"
           >
             {THEME_IDS.map((id) => (
-              <button
+              <Radio
                 key={id}
-                type="button"
-                role="radio"
-                aria-checked={theme === id}
-                onClick={() => setTheme(id)}
+                checked={theme === id}
+                onPick={() => setTheme(id)}
                 data-testid="theme-choice"
                 data-theme-id={id}
                 className={`sp-card flex items-center gap-4 p-3 text-left ${
@@ -119,9 +115,9 @@ export function Colors() {
                   <span className="font-semibold">{t(`theme.${id}`)}</span>
                   <span className="text-sm text-muted">{t(`theme.about.${id}`)}</span>
                 </span>
-              </button>
+              </Radio>
             ))}
-          </div>
+          </RadioGroup>
 
           <div className="sp-card flex flex-col gap-3 p-4">
             <h3 className="text-lg font-semibold">
@@ -183,8 +179,7 @@ export function Colors() {
               {t("appearance.shuffle")}
             </button>
           </div>
-          <div
-            role="radiogroup"
+          <RadioGroup
             aria-labelledby="wallpaper-heading"
             className="grid grid-cols-2 gap-3 sm:grid-cols-3 2xl:grid-cols-4"
           >
@@ -196,7 +191,7 @@ export function Colors() {
                 onPick={() => setWallpaper(id)}
               />
             ))}
-          </div>
+          </RadioGroup>
           <p className="text-sm text-muted">{t("appearance.wallpaperNote")}</p>
         </section>
       </div>

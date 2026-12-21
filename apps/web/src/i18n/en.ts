@@ -9,6 +9,8 @@ export const en = {
   common: {
     skipToContent: "Skip to main content",
     opensGuide: "Opens the Guide",
+    failed: "Something went wrong. Try again.",
+    close: "Close",
   },
   nav: {
     label: "Main",

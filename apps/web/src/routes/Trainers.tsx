@@ -3,6 +3,8 @@
  * "Solve it" (set a case up on your cube, solve it, timed). Leitner boxes bring back the
  * cases you miss or are slow on.
  */
+import { Radio, RadioGroup } from "../components/RadioGroup";
+import { tellIfFails } from "../components/notice";
 import { caseById, defaultAlg } from "@solvepath/algs";
 import type { CubeState } from "@solvepath/cube-core";
 import {
@@ -29,7 +31,7 @@ import { caseTitle } from "../learn/names";
 import { useLearnPrefs } from "../learn/prefs";
 import { seconds, TapClockButton, useTapClock } from "../learn/TapClock";
 import { faceColor } from "../solver/labels";
-import { solver } from "../solver/client";
+import { askSolver } from "../solver/client";
 import { casePath } from "./Algorithms";
 
 const panel = "sp-card p-4";
@@ -78,8 +80,7 @@ export function Trainers() {
         <p className="mt-2 text-muted">{t("learn.trainers.intro")}</p>
       </div>
 
-      <div
-        role="radiogroup"
+      <RadioGroup
         aria-label={t("learn.trainers.heading")}
         className="grid grid-cols-[minmax(0,1fr)] gap-3 sm:grid-cols-2 lg:grid-cols-4"
       >
@@ -88,12 +89,10 @@ export function Trainers() {
           const due = dueCount(ids, cards, now);
           const chosen = s === set;
           return (
-            <button
+            <Radio
               key={s}
-              type="button"
-              role="radio"
-              aria-checked={chosen}
-              onClick={() => pickSet(s)}
+              checked={chosen}
+              onPick={() => pickSet(s)}
               className={`sp-card border-2 p-4 text-left ${
                 chosen ? "border-accent" : "border-border hover:border-accent"
               }`}
@@ -120,10 +119,10 @@ export function Trainers() {
                   {t("learn.trainers.due", { count: due })}
                 </span>
               )}
-            </button>
+            </Radio>
           );
         })}
-      </div>
+      </RadioGroup>
 
       {mode === null ? (
         <div className="grid grid-cols-[minmax(0,1fr)] gap-3 md:grid-cols-2">
@@ -205,7 +204,9 @@ function Recognize({
     const correct = id === question.caseId;
     setAnswer(id);
     setScore((s) => ({ right: s.right + (correct ? 1 : 0), tries: s.tries + 1 }));
-    void addTrainerResult(question.caseId, "recognize", ms, correct, correct && ms < RECOGNIZE_MS);
+    tellIfFails(
+      addTrainerResult(question.caseId, "recognize", ms, correct, correct && ms < RECOGNIZE_MS),
+    );
   };
 
   return (
@@ -309,11 +310,11 @@ function Execute({
   useEffect(() => {
     let live = true;
     const caseId = nextCase(TRAINER_SETS[set], cardsRef.current, Date.now(), last);
-    void solver()
-      .caseCube(caseId)
-      .then((cube) => {
+    tellIfFails(
+      askSolver((s) => s.caseCube(caseId)).then((cube) => {
         if (live) setMade({ caseId, setup: cube.setup });
-      });
+      }),
+    );
     return () => {
       live = false;
     };
@@ -322,12 +323,14 @@ function Execute({
   const finish = (worked: boolean) => {
     if (!made || clock.kind !== "stopped") return;
     setResult(worked);
-    void addTrainerResult(
-      made.caseId,
-      "execute",
-      clock.ms,
-      worked,
-      worked && clock.ms < TARGET_MS[set],
+    tellIfFails(
+      addTrainerResult(
+        made.caseId,
+        "execute",
+        clock.ms,
+        worked,
+        worked && clock.ms < TARGET_MS[set],
+      ),
     );
   };
   const next = () => {
