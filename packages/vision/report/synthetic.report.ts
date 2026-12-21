@@ -14,7 +14,8 @@ const GROUPS = {
 test("synthetic scans", { timeout: 600_000 }, () => {
   const part = process.env.VISION_PART!;
   const [group, quarter] = part.split("-") as [keyof typeof GROUPS, string];
-  const rows = syntheticRows(...GROUPS[group], Number(quarter));
+  const [options, scene] = GROUPS[group];
+  const rows = syntheticRows(options, scene, Number(quarter));
   saveRows(part, rows);
   expect(rows).toHaveLength(4);
 });

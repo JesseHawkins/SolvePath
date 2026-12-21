@@ -24,14 +24,14 @@ import {
 import { TARGET_SHARE } from "../guide";
 import { toLab } from "../image";
 import { TOP_NEIGHBOR } from "../twocorner";
-import { mul, rotation, type M3, type V3 } from "./math3";
+import { mul, rotation, type M3 } from "./math3";
 import { DEFAULT_SCENE, renderScene, type SceneSpec } from "./render";
 
 const FPS = 15;
 /** Out of view between pictures, while the cube is turned. */
 const AWAY_FRAMES = 8;
-/** Gives up when the app hasn't taken a picture after this long (6 seconds). */
-const PATIENCE_FRAMES = 90;
+/** Gives up when the app hasn't taken a picture after this long. */
+const PATIENCE_SECONDS = 6;
 
 /** Points the corner between the top, the back, and the right (the user's) at the camera. */
 const CORNER_ON: M3 = mul(
@@ -61,6 +61,25 @@ const TURN_OVER = (() => {
   ).map((o) => o.rotation);
 })();
 
+/** One still picture: a corner held in the hexagon guide. */
+export const cornerScene = (state: CubeState): SceneSpec => ({
+  ...DEFAULT_SCENE,
+  state,
+  pose: CORNER_ON,
+  distance: CORNER_DISTANCE,
+  // A corner sits a little above the middle of the guide.
+  offset: [0, 0.15, 0],
+  // Fingers hold a corner from behind, so none are in the picture.
+  fingers: false,
+});
+
+/** One still picture: the cube's back side held in the square guide. */
+export const sideScene = (state: CubeState): SceneSpec => ({
+  ...DEFAULT_SCENE,
+  state,
+  distance: SIDE_DISTANCE,
+});
+
 export interface PersonOptions {
   /** Which of the 3 ways the second corner is held. */
   turn?: number;
@@ -68,6 +87,8 @@ export interface PersonOptions {
   seed?: number;
   /** How much the hand wobbles, in degrees. */
   wobble?: number;
+  /** How long it holds the cube still before giving up. */
+  patience?: number;
 }
 
 export function scanLikeAPerson(
@@ -83,22 +104,15 @@ export function scanLikeAPerson(
   let ms = 0;
   let t = 0;
 
-  const look = (shown: CubeState, pose: M3, scene: Partial<SceneSpec>) => {
+  /** Shows the app one frame: the scene, with a hand's wobble and the camera's noise. */
+  const look = (scene: SceneSpec) => {
     const time = t / FPS;
     const hand = mul(
       rotation([0, 1, 0], wobble * Math.sin(time * 1.7)),
       rotation([1, 0, 0], wobble * Math.sin(time * 1.3)),
     );
-    const image = renderScene({
-      ...DEFAULT_SCENE,
-      ...scene,
-      ...person.scene,
-      ...(scene.offset ? { offset: scene.offset } : {}),
-      state: shown,
-      pose: mul(hand, pose),
-      seed: seed * 1000 + t,
-      backgroundSeed: seed,
-    });
+    const pose = mul(hand, scene.pose);
+    const image = renderScene({ ...scene, pose, seed: seed * 1000 + t, backgroundSeed: seed });
     const start = Date.now();
     const report = scan.frame(toLab(image), (t * 1000) / FPS);
     ms += Date.now() - start;
@@ -107,34 +121,29 @@ export function scanLikeAPerson(
     return report;
   };
 
-  while (scan.step !== "done") {
-    const step = scan.step;
-    let shown = state;
-    let pose: M3 = CORNER_ON;
-    // Fingers hold a corner from behind, so none are in the picture.
-    let scene: Partial<SceneSpec> = { distance: CORNER_DISTANCE, fingers: false };
-    let offset: V3 = person.scene?.offset ?? [0, 0.15, 0];
-    let what: string = step;
-    if (step === "second") {
-      shown = applyMoves(state, TURN_OVER[(person.turn ?? 0) % TURN_OVER.length]!);
-    } else if (step === "faces" || step === "extra") {
-      const color = scan.askColor!;
-      const top = scan.askTopColor ?? DEFAULT_PROFILE.scheme[TOP_NEIGHBOR[faceOf(color)]];
-      const turn = ORIENTATIONS.find((o) => {
-        const held = applyMoves(state, o.rotation);
-        return colorAtSpot(held, "B") === color && colorAtSpot(held, "U") === top;
-      });
-      if (!turn) throw new Error(`No side is ${color} with ${top} on top. This is a bug.`);
-      shown = applyMoves(state, turn.rotation);
-      pose = DEFAULT_SCENE.pose;
-      scene = { distance: SIDE_DISTANCE };
-      offset = person.scene?.offset ?? [0, 0, 0];
-      what = `${step}:${color}`;
+  /** What the app asks to see now. */
+  const asked = (): SceneSpec => {
+    if (scan.step === "first") return cornerScene(state);
+    if (scan.step === "second") {
+      return cornerScene(applyMoves(state, TURN_OVER[(person.turn ?? 0) % TURN_OVER.length]!));
     }
-    for (let i = 0; i < AWAY_FRAMES; i++) look(shown, pose, { ...scene, offset: [0, 0, -1000] });
+    const color = scan.askColor!;
+    const top = scan.askTopColor ?? DEFAULT_PROFILE.scheme[TOP_NEIGHBOR[faceOf(color)]];
+    const turn = ORIENTATIONS.find((o) => {
+      const held = applyMoves(state, o.rotation);
+      return colorAtSpot(held, "B") === color && colorAtSpot(held, "U") === top;
+    });
+    if (!turn) throw new Error(`No side is ${color} with ${top} on top. This is a bug.`);
+    return sideScene(applyMoves(state, turn.rotation));
+  };
+
+  while (scan.step !== "done") {
+    const what = scan.askColor ? `${scan.step}:${scan.askColor}` : scan.step;
+    const scene: SceneSpec = { ...asked(), ...person.scene };
+    for (let i = 0; i < AWAY_FRAMES; i++) look({ ...scene, offset: [0, 0, -1000] });
     let taken = false;
-    for (let i = 0; i < PATIENCE_FRAMES && !taken; i++) {
-      const report = look(shown, pose, { ...scene, offset });
+    for (let i = 0; i < (person.patience ?? PATIENCE_SECONDS) * FPS && !taken; i++) {
+      const report = look(scene);
       taken = report.captured;
       // Manual mode: press Space as soon as it says it's ready.
       if (report.state === "ready") scan.requestCapture();
