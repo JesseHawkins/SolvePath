@@ -18,6 +18,8 @@ Upload `apps/web/dist` to any static host. The app uses normal web addresses (li
 
 Use HTTPS everywhere: browsers only allow the camera on secure pages.
 
+**Set the security headers too.** The Docker stack sends them, but a static host doesn't unless you set it up. Copy the values in the `header` block of [`Caddyfile`](Caddyfile), such as `Content-Security-Policy`, into your host's settings (on Cloudflare Pages, a `_headers` file). GitHub Pages can't set headers.
+
 ## 2. Full mode (accounts, sync, leaderboards)
 
 Docker Compose runs two containers:
@@ -37,7 +39,11 @@ make -C .. up            # or: docker compose up -d --build
 Then create the first PocketBase admin account:
 
 ```sh
-docker compose exec pocketbase pocketbase superuser upsert you@example.com 'a-long-password' --dir /pb_data
+# Type the password when asked, so it doesn't stay in your shell history.
+read -rsp "Password: " PB_PASSWORD && export PB_PASSWORD
+docker compose exec -e PB_PASSWORD pocketbase \
+  sh -c 'pocketbase superuser upsert you@example.com "$PB_PASSWORD" --dir /pb_data'
+unset PB_PASSWORD
 ```
 
 ### Behind an existing Caddy (default)

@@ -1,6 +1,9 @@
 import "fake-indexeddb/auto";
 import { act, cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
+<<<<<<< HEAD
 import type * as TimerPackage from "@solvepath/timer";
+=======
+>>>>>>> origin/main
 import { MemoryRouter } from "react-router";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import "../i18n";
@@ -11,6 +14,7 @@ import { Timer } from "./Timer";
 vi.mock("cubing/scramble", () => ({
   randomScrambleForEvent: () => Promise.resolve({ toString: () => "R U" }),
 }));
+<<<<<<< HEAD
 const statsMade = vi.hoisted(() => vi.fn());
 vi.mock("@solvepath/timer", async (original) => {
   const real = await original<typeof TimerPackage>();
@@ -22,6 +26,8 @@ vi.mock("@solvepath/timer", async (original) => {
     },
   };
 });
+=======
+>>>>>>> origin/main
 vi.mock("../timer/TimeChart", () => ({ TimeChart: () => null }));
 
 beforeEach(async () => {
@@ -54,6 +60,7 @@ it("puts new solves in a session that's still there after one is deleted", async
   }
   await waitFor(async () => expect(await sessionSolves(kept)).toHaveLength(1));
 });
+<<<<<<< HEAD
 
 it("doesn't work the stats out again while the clock runs", async () => {
   const session = await ensureSession(null);
@@ -73,3 +80,5 @@ it("doesn't work the stats out again while the clock runs", async () => {
   await act(() => new Promise<void>((resolve) => setTimeout(resolve, 200)));
   expect(statsMade.mock.calls.length).toBe(made);
 });
+=======
+>>>>>>> origin/main
