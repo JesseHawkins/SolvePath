@@ -423,7 +423,7 @@ function solve(
   const doubtful = doubtfulStickers(best.all, faceColors, best.state);
   const close = runnerUp - best.cost < SURE_MARGIN;
   // One doubtful square alone doesn't call for another picture (it's outlined on the
-  // review, one tap to fix): it was often right already (PLAN.md 12.3, M4).
+  // review, one tap to fix): it was often right already.
   const unsure = close || doubtful.length >= EXTRA_DOUBTS;
 
   // Which face to show again: where the two best answers disagree most, or else

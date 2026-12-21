@@ -39,15 +39,6 @@ export function isFace(value: unknown): value is Face {
   return typeof value === "string" && (FACES as readonly string[]).includes(value);
 }
 
-/** The face whose outward direction is `normal` (which must be a unit axis vector). */
-export function faceForNormal(normal: Vec3): Face {
-  for (const face of FACES) {
-    const n = FACE_NORMAL[face];
-    if (n[0] === normal[0] && n[1] === normal[1] && n[2] === normal[2]) return face;
-  }
-  throw new Error(`Not a face direction: ${normal.join(",")}`);
-}
-
 /** The unit vector along axis 0 (x), 1 (y), or 2 (z), pointing the + or - way. */
 export function unitVector(axis: 0 | 1 | 2, sign: 1 | -1 = 1): Vec3 {
   return [axis === 0 ? sign : 0, axis === 1 ? sign : 0, axis === 2 ? sign : 0];

@@ -15,10 +15,6 @@ function lessonEntry(id: string): LessonText | null {
   return group?.[name] ?? null;
 }
 
-export function hasLessonText(id: string): boolean {
-  return lessonEntry(id) !== null;
-}
-
 export function lessonText(t: TFunction, id: string) {
   if (!lessonEntry(id)) return null;
   const key = (field: keyof LessonText) => `learn.lessons.${id}.${field}` as const;

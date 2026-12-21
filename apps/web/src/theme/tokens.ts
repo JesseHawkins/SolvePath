@@ -270,13 +270,3 @@ export const CUBE_DRAWING = {
   /** Stickers a case picture leaves out (the sides in an OLL picture). */
   ignored: "#4a4f5c",
 } as const;
-
-/** The usual sticker colors, for drawings of a plain cube (wallpapers, mosaics). */
-export const PLAIN_STICKERS = {
-  W: "#f4f4f2",
-  Y: "#ffd400",
-  G: "#00a35a",
-  B: "#1f5fe0",
-  R: "#d8262a",
-  O: "#ff7d14",
-} as const;

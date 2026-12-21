@@ -113,7 +113,7 @@ export interface CornerSessionOptions {
   /** For testing: always ask for one extra face picture, even when sure. */
   alwaysAskExtra?: boolean;
   /**
-   * The cube being scanned (M4): its color layout names the colors we ask for. Pass its
+   * The cube being scanned: its color layout names the colors we ask for. Pass its
    * colors as `knownColors` too. The standard cube if not given.
    */
   profile?: CubeProfile;

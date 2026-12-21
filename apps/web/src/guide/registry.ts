@@ -101,6 +101,3 @@ export const SETTINGS_KEYS = [
   "settings.timer.scramble",
   "settings.timer.focus",
 ] as const;
-
-export type FeatureId = (typeof FEATURE_IDS)[number];
-export type SettingsKey = (typeof SETTINGS_KEYS)[number];

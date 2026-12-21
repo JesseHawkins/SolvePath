@@ -1,5 +1,5 @@
 /**
- * The Scan page (M4): show your cube to the camera in two corner pictures, check
+ * The Scan page: show your cube to the camera in two corner pictures, check
  * what we read (tap any square to fix it), and go solve it.
  *
  * First time: a short lesson on holding the cube. Then the camera, a coaching line

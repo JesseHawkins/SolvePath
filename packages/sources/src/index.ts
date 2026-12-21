@@ -1,5 +1,5 @@
 /**
- * @solvepath/sources (spec 5.3, PLAN.md 12 M5)
+ * @solvepath/sources (spec 5.3)
  *
  * Where the app learns about the real cube:
  * - a `StateSource` says what the whole cube looks like right now (a camera scan,

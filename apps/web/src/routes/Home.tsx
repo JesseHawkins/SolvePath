@@ -1,5 +1,5 @@
 /**
- * Home (M8.5): about you. Carry on where you left off, your cube, your times, a Coach tip,
+ * Home: about you. Carry on where you left off, your cube, your times, a Coach tip,
  * a pattern to try, and quick links. It only reads what's already saved on this device.
  */
 import { useLiveQuery } from "dexie-react-hooks";

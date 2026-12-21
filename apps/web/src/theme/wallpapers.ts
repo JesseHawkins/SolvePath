@@ -1,6 +1,6 @@
 /**
  * Wallpapers: quiet geometric patterns behind the page, drawn in code so they work with any
- * theme (owner's picks, M8.5 rounds 1 and 2). Each one is an SVG made here: most are a small
+ * theme. Each one is an SVG made here: most are a small
  * tile that repeats, so lines stay sharp at any screen size. Random draws one big picture
  * from a seed (Shuffle picks a new seed). Your cube tiles little copies of the Solve cube.
  *

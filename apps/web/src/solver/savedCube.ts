@@ -18,7 +18,7 @@ import {
   type CubeState,
   type Move,
 } from "@solvepath/cube-core";
-import { mergeTurns, type GoalId, type SolvePlan } from "@solvepath/solvers";
+import { mergeTurns, type SolvePlan } from "@solvepath/solvers";
 import { stateAfter, stepsOf } from "./follow";
 
 export interface SavedFollow {
@@ -48,9 +48,6 @@ interface SavedCube {
   setFollow: (follow: SavedFollow | null) => void;
   setCursor: (cursor: number) => void;
 }
-
-/** The goal a saved plan was made for (a different goal starts over). */
-export const followGoal = (f: SavedFollow | null): GoalId | null => f?.plan.goal ?? null;
 
 const isObject = (v: unknown): v is Record<string, unknown> => typeof v === "object" && v !== null;
 const isMove = (v: unknown) => isObject(v) && ALL_MOVES.some((m) => movesEqual(m, v as never));

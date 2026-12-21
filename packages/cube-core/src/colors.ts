@@ -78,16 +78,16 @@ export interface CubeProfile {
   readonly scheme: ColorScheme;
   /** How each color looks on the virtual cube. */
   readonly displayColors: Readonly<Record<StickerColor, string>>;
-  /** Stickerless cubes have colored plastic instead of stickers (helps the camera, M2+). */
+  /** Stickerless cubes have colored plastic instead of stickers (helps the camera). */
   readonly stickerless: boolean;
   /**
-   * Each color as the camera saw it on this cube (M4), so later scans start from it.
+   * Each color as the camera saw it on this cube, so later scans start from it.
    * Missing for the built-in standard profile.
    */
   readonly measured?: Readonly<Record<StickerColor, MeasuredColor>>;
   /** The word for each color, when they aren't the usual ones (a pink cube says "pink"). */
   readonly words?: Readonly<Record<StickerColor, ColorWord>>;
-  /** Marking mode (M4): the color whose stickers carry a dot, so two alike colors can be told apart. */
+  /** Marking mode: the color whose stickers carry a dot, so two alike colors can be told apart. */
   readonly marked?: StickerColor | null;
 }
 

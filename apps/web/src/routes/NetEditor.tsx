@@ -1,5 +1,5 @@
 /**
- * Type in your cube (the manual net editor, M4): for when the camera can't read it.
+ * Type in your cube (the manual net editor): for when the camera can't read it.
  * Pick a color, tap squares to match your cube. The middle squares never move, so
  * they're set already. The result is checked like a scan (diagnoseFacelets), then
  * goes to Solve the same way a scan does: as moves that make it from a solved cube.

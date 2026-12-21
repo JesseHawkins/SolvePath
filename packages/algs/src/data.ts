@@ -81,13 +81,6 @@ export function caseById(id: string): CaseEntry | undefined {
   return BY_ID.get(id);
 }
 
-/** A beginner algorithm by id (throws if there's no such id: a bug). */
-export function beginnerAlg(id: string): string {
-  const alg = BEGINNER.find((a) => a.id === id);
-  if (!alg) throw new Error(`No beginner algorithm "${id}"`);
-  return alg.moves;
-}
-
 export interface PatternEntry {
   /** Like "pattern.superflip". The name shown to people is in the app's text file. */
   id: string;
