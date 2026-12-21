@@ -68,7 +68,39 @@ function seeds(input: ClusterInput): Lab[] {
   return centers as Lab[];
 }
 
+/**
+ * Other places the last free group could start: inside each group found so far. When two of
+ * the cube's colors look the same, the last start is picked by noise alone. In the wrong
+ * place, one color is shared out over two groups and the grouping stays stuck like that.
+ */
+function otherSeeds(input: ClusterInput, first: readonly Lab[]): Lab[][] {
+  const last = first.length - 1;
+  if (input.fixed.some(([, group]) => group === last)) return [];
+  const found = first.slice(0, last);
+  return found.map((_, g) => {
+    // The sticker of this group that's farthest from its start.
+    let far = found[g]!;
+    for (const s of input.samples) {
+      if (!s) continue;
+      const own = colorDistance(s, found[g]!);
+      if (found.some((c) => colorDistance(s, c) < own)) continue;
+      if (own > colorDistance(far, found[g]!)) far = s;
+    }
+    return [...found, far];
+  });
+}
+
+/** The groups from the usual start. */
 export function balancedClusters(input: ClusterInput, rounds = 6): Clusters {
+  return groupFrom(input, seeds(input), rounds);
+}
+
+/** The groups from the other starts, for when the usual ones don't make a clear cube. */
+export function otherClusters(input: ClusterInput, rounds = 6): Clusters[] {
+  return otherSeeds(input, seeds(input)).map((start) => groupFrom(input, start, rounds));
+}
+
+function groupFrom(input: ClusterInput, start: readonly Lab[], rounds: number): Clusters {
   const seen = input.samples.flatMap((s, i) => (s ? [i] : []));
   const total = input.sizes.reduce((a, b) => a + b, 0);
   if (total !== seen.length)
@@ -77,7 +109,7 @@ export function balancedClusters(input: ClusterInput, rounds = 6): Clusters {
   const slotGroup = input.sizes.flatMap((size, g) => new Array<number>(size).fill(g));
   const fixedGroup = new Map(input.fixed);
 
-  let centers = seeds(input);
+  let centers = [...start];
   let groupOf = new Array<number>(input.samples.length).fill(-1);
   for (let round = 0; round < rounds; round++) {
     const cost = seen.map((i) => {

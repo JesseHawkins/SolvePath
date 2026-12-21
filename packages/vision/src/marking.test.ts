@@ -56,6 +56,26 @@ describe("marking mode", () => {
     );
   });
 
+  // Found by the random test above, and by 48,000 random cubes. With only five clearly
+  // different colors, noise picked where the sixth group started, and white or yellow got
+  // mixed into both look-alike groups.
+  it.each([
+    ["R' B F R2 B2 B2 R", 107],
+    ["D'", 840],
+    ["F2", 456],
+    ["R2 D2 L", 208],
+    ["U' U2", 894],
+  ])("a third color never gets mixed into the look-alike pair (%s, noise %i)", (moves, seed) => {
+    const state = applyMoves(solvedState(), parseAlg(moves));
+    const result = assembleTwoCorners({
+      corners: readings(state, seed, true),
+      mirrored: false,
+      knownColors: WARM,
+      markedColor: WARM[DOTTED],
+    });
+    expect(result.ok && statesEqual(result.state, state)).toBe(true);
+  });
+
   it("without the dots, the same cubes often come out wrong (so the dots are what helps)", () => {
     let wrong = 0;
     for (let seed = 1; seed <= 20; seed++) {
