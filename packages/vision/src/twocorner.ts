@@ -28,7 +28,7 @@ import {
   type CubieState,
   type Face,
 } from "@solvepath/cube-core";
-import { balancedClusters } from "./cluster";
+import { balancedClusters, otherClusters, type ClusterInput } from "./cluster";
 import { colorDistance, type Lab } from "./color";
 import { assign } from "./hungarian";
 import { MARK_MAX_SHARE, MARK_MIN_SHARE } from "./mark";
@@ -360,71 +360,95 @@ function solve(
   markedColor: Lab | null = null,
 ): TwoCornerResult {
   const answers: Answer[] = [];
-  for (const { all, mirrored, marks } of placements) {
+  const addAnswers = ({ all, mirrored, marks }: Placement, group: (i: ClusterInput) => Lab[][]) => {
     // Sort the non-center stickers into 6 groups of 8 (fewer if some couldn't be read).
     const samples = all.map((c, i) => (IS_CENTER.has(i) ? null : c));
     const seen = samples.filter((c) => c !== null).length;
     const sizes = [8, 8, 8, 8, 8, 8];
     for (let g = 0, extra = 48 - seen; extra > 0; g = (g + 1) % 6, extra--) sizes[g]!--;
-    const groups = balancedClusters({ samples, fixed: [], sizes }).centers;
-    // Match the six centers to the six groups, all at once.
-    const table = CENTERS.map((pos) =>
-      groups.map((g) => {
-        const c = all[pos];
-        return c ? colorDistance(c, g) : 0;
-      }),
-    );
-    const groupOfFace = assign(table);
-    const centerCost = CENTERS.reduce(
-      (sum, pos, f) => sum + fitCost(all[pos] ?? null, groups[groupOfFace[f]!]!),
-      0,
-    );
-    let costs = all.map((c, pos) =>
-      IS_CENTER.has(pos)
-        ? FACES.map(() => 0)
-        : FACES.map((_, f) => fitCost(c, groups[groupOfFace[f]!]!)),
-    );
-    let fit: PieceFit;
-    if (markedColor && marks) {
-      ({ costs, fit } = withMarks(costs, marks, groups, groupOfFace, markedColor));
-    } else fit = bestValidCube(costs);
-    let possible = true;
-    if (knownColors && mirrorUnknown) {
-      // Name the groups with the usual colors (best match overall), then check the centers
-      // sit the way a real cube's do. A flipped picture gives a mirror-image arrangement.
-      const naming = assign(groups.map((g) => FACES.map((f) => colorDistance(g, knownColors[f]))));
-      const centerColor = {} as Record<Face, Face>;
-      FACES.forEach((f, i) => (centerColor[f] = FACES[naming[groupOfFace[i]!]!]!));
-      possible = centersPossible(centerColor);
+    for (const groups of group({ samples, fixed: [], sizes })) {
+      // Match the six centers to the six groups, all at once.
+      const table = CENTERS.map((pos) =>
+        groups.map((g) => {
+          const c = all[pos];
+          return c ? colorDistance(c, g) : 0;
+        }),
+      );
+      const groupOfFace = assign(table);
+      const centerCost = CENTERS.reduce(
+        (sum, pos, f) => sum + fitCost(all[pos] ?? null, groups[groupOfFace[f]!]!),
+        0,
+      );
+      let costs = all.map((c, pos) =>
+        IS_CENTER.has(pos)
+          ? FACES.map(() => 0)
+          : FACES.map((_, f) => fitCost(c, groups[groupOfFace[f]!]!)),
+      );
+      let fit: PieceFit;
+      if (markedColor && marks) {
+        ({ costs, fit } = withMarks(costs, marks, groups, groupOfFace, markedColor));
+      } else fit = bestValidCube(costs);
+      let possible = true;
+      if (knownColors && mirrorUnknown) {
+        // Name the groups with the usual colors (best match overall), then check the centers
+        // sit the way a real cube's do. A flipped picture gives a mirror-image arrangement.
+        const naming = assign(
+          groups.map((g) => FACES.map((f) => colorDistance(g, knownColors[f]))),
+        );
+        const centerColor = {} as Record<Face, Face>;
+        FACES.forEach((f, i) => (centerColor[f] = FACES[naming[groupOfFace[i]!]!]!));
+        possible = centersPossible(centerColor);
+      }
+      answers.push({
+        cost: fit.cost + centerCost,
+        state: stickersFromCubie(fit.cubie),
+        cubie: fit.cubie,
+        groupOfFace,
+        centers: groups,
+        all,
+        costs,
+        mirrored,
+        possible,
+      });
     }
-    answers.push({
-      cost: fit.cost + centerCost,
-      state: stickersFromCubie(fit.cubie),
-      cubie: fit.cubie,
-      groupOfFace,
-      centers: groups,
-      all,
-      costs,
-      mirrored,
-      possible,
-    });
-  }
+  };
 
-  // With known colors, a mirror-image arrangement is ruled out (unless nothing else is left).
-  const allowed = answers.some((a) => a.possible) ? answers.filter((a) => a.possible) : answers;
-  allowed.sort((a, b) => a.cost - b.cost);
-  const best = allowed[0];
-  if (!best) return { ok: false, reason: "impossible-colors" };
-  const other = allowed.find((a) => a.state.some((v, i) => v !== best.state[i]));
+  // The best answer so far, and the best one with a different cube.
+  const ranked = () => {
+    // With known colors, a mirror-image arrangement is ruled out (unless nothing else is left).
+    const allowed = answers.some((a) => a.possible) ? answers.filter((a) => a.possible) : answers;
+    allowed.sort((a, b) => a.cost - b.cost);
+    const best = allowed[0];
+    if (!best) return null;
+    const other = allowed.find((a) => a.state.some((v, i) => v !== best.state[i]));
+    const close = (other?.cost ?? Infinity) - best.cost < SURE_MARGIN;
+    const doubtful = doubtfulStickers(best.all, colorsOf(best), best.state);
+    // One doubtful square alone doesn't call for another picture (it's outlined on the
+    // review, one tap to fix): it was often right already.
+    return {
+      allowed,
+      best,
+      other,
+      close,
+      doubtful,
+      unsure: close || doubtful.length >= EXTRA_DOUBTS,
+    };
+  };
+  for (const p of placements) addAnswers(p, (input) => [balancedClusters(input).centers]);
+  let rank = ranked();
+  if (rank?.unsure) {
+    // Maybe the colors were grouped wrong (two look-alike colors do that): try other ways to
+    // group them. The cube that fits best overall wins.
+    for (const p of placements)
+      addAnswers(p, (input) => otherClusters(input).map((c) => c.centers));
+    rank = ranked();
+  }
+  if (!rank) return { ok: false, reason: "impossible-colors" };
+  const { allowed, best, other, close, doubtful, unsure } = rank;
   const runnerUp = other?.cost ?? Infinity;
 
   const faceColors = colorsOf(best);
   const labels = facelets(best.state);
-  const doubtful = doubtfulStickers(best.all, faceColors, best.state);
-  const close = runnerUp - best.cost < SURE_MARGIN;
-  // One doubtful square alone doesn't call for another picture (it's outlined on the
-  // review, one tap to fix): it was often right already.
-  const unsure = close || doubtful.length >= EXTRA_DOUBTS;
 
   // Which face to show again: where the two best answers disagree most, or else
   // the one with the most doubtful stickers. Never one we already asked for.
