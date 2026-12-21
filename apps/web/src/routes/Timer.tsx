@@ -4,59 +4,28 @@
  */
 import { tellIfFails } from "../components/notice";
 import { applyMoves, facelets, parseAlg, solvedState } from "@solvepath/cube-core";
-import {
-  effectiveMs,
-  formatSolve,
-  formatTime,
-  isBusy,
-  type Penalty,
-  type TimerResult,
-} from "@solvepath/timer";
-import { useLiveQuery } from "dexie-react-hooks";
-import { useCallback, useEffect, useMemo, useRef, useState, type PointerEvent } from "react";
+import { effectiveMs, formatSolve, formatTime, type Penalty } from "@solvepath/timer";
+import { useCallback, useMemo, useState, type PointerEvent } from "react";
 import { useTranslation } from "react-i18next";
 import { CubeThumb } from "../components/CubeThumb";
 import { GuideLink } from "../guide/GuideLink";
 import { StickerNet } from "../scan/StickerNet";
 import { useActiveProfile } from "../settings/profiles";
-import {
-  addSession,
-  addSolve,
-  deleteSession,
-  deleteSolve,
-  ensureSession,
-  exportAll,
-  importData,
-  listSessions,
-  moveSolve,
-  restoreSolve,
-  SESSION_NAMES,
-  sessionSolves,
-  setPenalty,
-  type SessionName,
-  type SessionRecord,
-  type SolveRecord,
-} from "../timer/data";
+import { moveSolve, setPenalty, type SessionRecord } from "../timer/data";
 import { PenaltyButtons } from "../timer/PenaltyButtons";
 import { phaseIds } from "../timer/phases";
-import { useScramble } from "../timer/scramble";
-import {
-  HOLD_CHOICES,
-  PHASE_CHOICES,
-  SCRAMBLE_KINDS,
-  TIMER_METHODS,
-  useTimerSettings,
-} from "../timer/settings";
 import { SolveDialog } from "../timer/SolveDialog";
 import { ClockFace } from "../timer/ClockFace";
 import { StatsPanel } from "../timer/StatsPanel";
-import { asTimed } from "../timer/timed";
 import { TimeChart } from "../timer/TimeChart";
-import { eventTime, useTimer } from "../timer/useTimer";
+import { eventTime } from "../timer/useTimer";
+import { DataPanel } from "../timer/DataPanel";
+import { SessionPanel } from "../timer/SessionPanel";
+import { TimerSettingsPanel } from "../timer/TimerSettingsPanel";
+import { useTimerSession } from "../timer/useTimerSession";
 
 const button = "sp-btn";
 const panel = "sp-card p-4";
-const select = "sp-field";
 const LIST_PAGE = 50;
 
 /** The colors of a cube as #rrggbb, for the flat picture. */
@@ -74,76 +43,21 @@ function useNetColors(scramble: string | null): string[] | null {
   }, [scramble, profile]);
 }
 
-const NO_SESSIONS: SessionRecord[] = [];
-
 export function Timer() {
   const { t } = useTranslation();
-  const settings = useTimerSettings();
-  const sessionId = settings.sessionId;
-  const setSettings = settings.set;
-
-  const sessions = useLiveQuery(listSessions, []) ?? NO_SESSIONS;
-  // Make sure there's a session to put solves in, also after this one is deleted.
-  useEffect(() => {
-    tellIfFails(
-      ensureSession(sessionId).then((id) => {
-        if (id !== sessionId) setSettings({ sessionId: id });
-      }),
-    );
-  }, [sessionId, sessions, setSettings]);
-
-  const solves = useLiveQuery(
-    () => (sessionId ? sessionSolves(sessionId) : Promise.resolve([] as SolveRecord[])),
-    [sessionId],
-  );
-  const list = useMemo(() => solves ?? [], [solves]);
-  const timed = useMemo(() => asTimed(list), [list]);
+  const session = useTimerSession();
+  const { settings, sessions, list, timed, scramble, nextScramble, busy, last, lastSolve } =
+    session;
+  const { openId, setOpenId, undo, remove, restore } = session;
+  const { state, callout, press, release } = session.timer;
+  const [shown, setShown] = useState(LIST_PAGE);
+  const phases = phaseIds(settings.phases);
+  const focusing = settings.focus && busy;
   const sessionLabel = useCallback(
     (s: SessionRecord) =>
       t("timer.sessionName", { name: t(`timer.sessionNames.${s.name}`), number: s.number }),
     [t],
   );
-
-  const { scramble, next: nextScramble } = useScramble(settings.scrambleKind);
-  const [lastId, setLastId] = useState<string | null>(null);
-  const [openId, setOpenId] = useState<string | null>(null);
-  const [undo, setUndo] = useState<string | null>(null);
-  const [shown, setShown] = useState(LIST_PAGE);
-
-  const scrambleNow = useRef(scramble);
-  useEffect(() => {
-    scrambleNow.current = scramble;
-  }, [scramble]);
-
-  const onDone = useCallback(
-    (result: TimerResult) => {
-      if (!sessionId) return;
-      tellIfFails(
-        addSolve({
-          session: sessionId,
-          result,
-          scramble: scrambleNow.current ?? "",
-          scrambleKind: settings.scrambleKind,
-          method: settings.method,
-        }).then((saved) => setLastId(saved.id)),
-      );
-      nextScramble();
-    },
-    [sessionId, settings.scrambleKind, settings.method, nextScramble],
-  );
-
-  const timer = useTimer({
-    options: { holdMs: settings.holdMs, inspection: settings.inspection, phases: settings.phases },
-    sounds: settings.sounds,
-    enabled: openId === null,
-    onDone,
-  });
-  const { state, callout, press, release } = timer;
-  const last = list.at(-1) ?? null;
-  const lastSolve = lastId !== null && last?.id === lastId ? last : null;
-  const phases = phaseIds(settings.phases);
-  const busy = isBusy(state);
-  const focusing = settings.focus && busy;
 
   const hint = (() => {
     switch (state.kind) {
@@ -185,17 +99,6 @@ export function Timer() {
     if (e.target instanceof HTMLElement && e.target.closest("button, a, select, input")) return;
     release(eventTime(e.timeStamp));
   };
-
-  const remove = (id: string) => {
-    tellIfFails(deleteSolve(id));
-    setOpenId(null);
-    setUndo(id);
-  };
-  useEffect(() => {
-    if (!undo) return;
-    const timeout = setTimeout(() => setUndo(null), 8000);
-    return () => clearTimeout(timeout);
-  }, [undo]);
 
   const clock = (
     <>
@@ -308,14 +211,7 @@ export function Timer() {
                 data-testid="timer-undo"
               >
                 <span>{t("timer.deleted")}</span>
-                <button
-                  type="button"
-                  className={button}
-                  onClick={() => {
-                    tellIfFails(restoreSolve(undo));
-                    setUndo(null);
-                  }}
-                >
+                <button type="button" className={button} onClick={restore}>
                   {t("timer.undo")}
                 </button>
               </div>
@@ -326,10 +222,10 @@ export function Timer() {
         <aside className="flex flex-col gap-4 xl:col-start-3 xl:row-start-1">
           <SessionPanel
             sessions={sessions}
-            current={sessionId}
+            current={session.sessionId}
             count={list.length}
             label={sessionLabel}
-            onPick={(id) => setSettings({ sessionId: id })}
+            onPick={(id) => settings.set({ sessionId: id })}
           />
           <div className={panel}>
             <StatsPanel solves={list} />
@@ -434,291 +330,5 @@ export function Timer() {
         />
       )}
     </section>
-  );
-}
-
-function SessionPanel({
-  sessions,
-  current,
-  count,
-  label,
-  onPick,
-}: {
-  sessions: readonly SessionRecord[];
-  current: string | null;
-  count: number;
-  label: (s: SessionRecord) => string;
-  onPick: (id: string) => void;
-}) {
-  const { t } = useTranslation();
-  const [adding, setAdding] = useState(false);
-  const [name, setName] = useState<SessionName>("practice");
-  const [confirming, setConfirming] = useState(false);
-  const here = sessions.find((s) => s.id === current);
-  return (
-    <div className={`${panel} flex flex-col gap-3`} data-testid="timer-sessions">
-      <label className="flex flex-col gap-1">
-        <span className="font-semibold">
-          <GuideLink anchor="timer.sessions">{t("timer.sessions.label")}</GuideLink>
-        </span>
-        <select
-          className={select}
-          value={current ?? ""}
-          onChange={(e) => {
-            setConfirming(false);
-            onPick(e.target.value);
-          }}
-        >
-          {sessions.map((s) => (
-            <option key={s.id} value={s.id}>
-              {label(s)}
-            </option>
-          ))}
-        </select>
-      </label>
-      {adding ? (
-        <div className="flex flex-col gap-2">
-          <label className="flex flex-col gap-1 text-sm">
-            {t("timer.sessions.name")}
-            <select
-              className={select}
-              value={name}
-              onChange={(e) => setName(e.target.value as SessionName)}
-            >
-              {SESSION_NAMES.map((n) => (
-                <option key={n} value={n}>
-                  {t(`timer.sessionNames.${n}`)}
-                </option>
-              ))}
-            </select>
-          </label>
-          <div className="flex gap-2">
-            <button
-              type="button"
-              className={button}
-              onClick={() => {
-                tellIfFails(addSession(name).then((s) => onPick(s.id)));
-                setAdding(false);
-              }}
-            >
-              {t("timer.sessions.add")}
-            </button>
-            <button type="button" className={button} onClick={() => setAdding(false)}>
-              {t("timer.sessions.cancel")}
-            </button>
-          </div>
-        </div>
-      ) : confirming && here ? (
-        <div className="flex flex-col gap-2" role="alert">
-          <p>{t("timer.sessions.confirm", { name: label(here), count })}</p>
-          <div className="flex gap-2">
-            <button
-              type="button"
-              className={button}
-              onClick={() => {
-                tellIfFails(deleteSession(here.id));
-                setConfirming(false);
-              }}
-            >
-              {t("timer.sessions.yes")}
-            </button>
-            <button type="button" className={button} onClick={() => setConfirming(false)}>
-              {t("timer.sessions.keep")}
-            </button>
-          </div>
-        </div>
-      ) : (
-        <div className="flex flex-wrap gap-2">
-          <button type="button" className={button} onClick={() => setAdding(true)}>
-            {t("timer.sessions.new")}
-          </button>
-          {sessions.length > 1 && (
-            <button type="button" className={button} onClick={() => setConfirming(true)}>
-              {t("timer.sessions.delete")}
-            </button>
-          )}
-        </div>
-      )}
-    </div>
-  );
-}
-
-function TimerSettingsPanel() {
-  const { t } = useTranslation();
-  const s = useTimerSettings();
-  const check = "size-5 accent-accent";
-  return (
-    <details className={panel} data-testid="timer-settings">
-      <summary className="min-h-11 cursor-pointer content-center text-lg font-semibold">
-        {t("timer.settings.title")}
-      </summary>
-      <div className="mt-3 grid gap-4 sm:grid-cols-2">
-        <label className="flex flex-col gap-1">
-          <GuideLink anchor="settings.timer.hold">{t("timer.settings.hold")}</GuideLink>
-          <select
-            className={select}
-            value={s.holdMs}
-            onChange={(e) =>
-              s.set({ holdMs: Number(e.target.value) as (typeof HOLD_CHOICES)[number] })
-            }
-          >
-            {HOLD_CHOICES.map((ms) => (
-              <option key={ms} value={ms}>
-                {ms === 0
-                  ? t("timer.settings.holdNone")
-                  : t("timer.settings.holdSeconds", { seconds: ms / 1000 })}
-              </option>
-            ))}
-          </select>
-        </label>
-        <label className="flex flex-col gap-1">
-          <GuideLink anchor="settings.timer.phases">{t("timer.settings.phases")}</GuideLink>
-          <select
-            className={select}
-            value={s.phases}
-            onChange={(e) =>
-              s.set({ phases: Number(e.target.value) as (typeof PHASE_CHOICES)[number] })
-            }
-          >
-            {PHASE_CHOICES.map((n) => (
-              <option key={n} value={n}>
-                {t(`timer.settings.phases${n}`)}
-              </option>
-            ))}
-          </select>
-        </label>
-        <label className="flex flex-col gap-1">
-          <GuideLink anchor="settings.timer.method">{t("timer.settings.method")}</GuideLink>
-          <select
-            className={select}
-            value={s.method}
-            onChange={(e) => s.set({ method: e.target.value as (typeof TIMER_METHODS)[number] })}
-          >
-            {TIMER_METHODS.map((m) => (
-              <option key={m} value={m}>
-                {t(`timer.methods.${m}`)}
-              </option>
-            ))}
-          </select>
-        </label>
-        <label className="flex flex-col gap-1">
-          <GuideLink anchor="settings.timer.scramble">{t("timer.settings.scramble")}</GuideLink>
-          <select
-            className={select}
-            value={s.scrambleKind}
-            onChange={(e) =>
-              s.set({ scrambleKind: e.target.value as (typeof SCRAMBLE_KINDS)[number] })
-            }
-          >
-            {SCRAMBLE_KINDS.map((k) => (
-              <option key={k} value={k}>
-                {t(`timer.settings.${k}`)}
-              </option>
-            ))}
-          </select>
-        </label>
-        <div className="flex flex-col gap-2 sm:col-span-2">
-          <label className="flex min-h-11 items-center gap-3">
-            <input
-              type="checkbox"
-              className={check}
-              checked={s.inspection}
-              onChange={(e) => s.set({ inspection: e.target.checked })}
-            />
-            <GuideLink anchor="settings.timer.inspection">
-              {t("timer.settings.inspection")}
-            </GuideLink>
-          </label>
-          <label className="flex min-h-11 items-center gap-3">
-            <input
-              type="checkbox"
-              className={check}
-              checked={s.sounds}
-              disabled={!s.inspection}
-              onChange={(e) => s.set({ sounds: e.target.checked })}
-            />
-            <GuideLink anchor="settings.timer.sounds">{t("timer.settings.sounds")}</GuideLink>
-          </label>
-          <label className="flex min-h-11 items-center gap-3">
-            <input
-              type="checkbox"
-              className={check}
-              checked={s.focus}
-              onChange={(e) => s.set({ focus: e.target.checked })}
-            />
-            <GuideLink anchor="settings.timer.focus">{t("timer.settings.focus")}</GuideLink>
-          </label>
-        </div>
-      </div>
-    </details>
-  );
-}
-
-function DataPanel() {
-  const { t } = useTranslation();
-  const [message, setMessage] = useState<string | null>(null);
-  const file = useRef<HTMLInputElement>(null);
-
-  const save = async () => {
-    const data = await exportAll();
-    const blob = new Blob([JSON.stringify(data, null, 1)], { type: "application/json" });
-    const url = URL.createObjectURL(blob);
-    const link = document.createElement("a");
-    link.href = url;
-    link.download = `solvepath-times-${new Date().toISOString().slice(0, 10)}.json`;
-    link.click();
-    setTimeout(() => URL.revokeObjectURL(url), 1000);
-  };
-
-  const load = async (picked: File) => {
-    try {
-      const summary = await importData(JSON.parse(await picked.text()) as unknown);
-      setMessage(
-        [
-          t("timer.data.imported", { count: summary.solves }),
-          summary.skipped > 0 ? t("timer.data.skipped", { count: summary.skipped }) : "",
-        ]
-          .join(" ")
-          .trim(),
-      );
-    } catch {
-      setMessage(t("timer.data.bad"));
-    }
-  };
-
-  return (
-    <div className={`${panel} flex flex-col gap-3`} data-testid="timer-data">
-      <h2 className="text-lg font-semibold">
-        <GuideLink anchor="timer.import-export">{t("timer.data.title")}</GuideLink>
-      </h2>
-      <p className="text-sm text-muted">{t("timer.data.help")}</p>
-      <div className="flex flex-wrap gap-2">
-        <button type="button" className={button} onClick={() => void save()}>
-          {t("timer.data.export")}
-        </button>
-        <button type="button" className={button} onClick={() => file.current?.click()}>
-          {t("timer.data.import")}
-        </button>
-        <input
-          ref={file}
-          type="file"
-          accept="application/json,.json,.txt"
-          className="sr-only"
-          tabIndex={-1}
-          aria-label={t("timer.data.import")}
-          data-testid="timer-import"
-          onChange={(e) => {
-            const picked = e.target.files?.[0];
-            if (picked) void load(picked);
-            e.target.value = "";
-          }}
-        />
-      </div>
-      {message && (
-        <p role="status" data-testid="timer-data-message">
-          {message}
-        </p>
-      )}
-    </div>
   );
 }
