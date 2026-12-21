@@ -142,15 +142,15 @@ export function step(state: TimerState, event: TimerEvent, options: TimerOptions
         ? { kind: "armed", inspectStart: state.inspectStart }
         : { kind: "holding", since: at, inspectStart: state.inspectStart };
     case "holding":
-      if (event.type === "release") {
-        return state.inspectStart === null
-          ? IDLE
-          : { kind: "inspecting", inspectStart: state.inspectStart };
-      }
       if (at - state.since >= options.holdMs) {
-        return { kind: "armed", inspectStart: state.inspectStart };
+        // Long enough. On a slow device the release can come before any tick has said so.
+        const armed: TimerState = { kind: "armed", inspectStart: state.inspectStart };
+        return event.type === "release" ? step(armed, event, options) : armed;
       }
-      return state;
+      if (event.type !== "release") return state;
+      return state.inspectStart === null
+        ? IDLE
+        : { kind: "inspecting", inspectStart: state.inspectStart };
     case "armed": {
       if (event.type !== "release") return state;
       const inspectionMs = state.inspectStart === null ? null : Math.round(at - state.inspectStart);

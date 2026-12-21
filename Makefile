@@ -38,7 +38,12 @@ ci: ## Everything CI runs, except the browser tests
 	npm run ci
 
 up: ## Start the full-mode stack (needs deploy/.env)
-	GIT_COMMIT=$$(git rev-parse --short HEAD) $(COMPOSE) up -d --build
+	@commit=$$(git rev-parse --short HEAD); \
+	if [ -n "$$(git status --porcelain)" ]; then \
+	  commit="$$commit-dirty"; \
+	  echo "Warning: some files here are not committed. This build is labelled $$commit."; \
+	fi; \
+	GIT_COMMIT="$$commit" $(COMPOSE) up -d --build
 
 down: ## Stop the full-mode stack (keeps data)
 	$(COMPOSE) down

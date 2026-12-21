@@ -14,10 +14,13 @@ export interface TimedSolve {
 /** A DNF, as a number: slower than anything. */
 export const DNF = Number.POSITIVE_INFINITY;
 
-/** The time that counts: with +2 added, or DNF. */
+/**
+ * The time that counts: cut to hundredths of a second (WCA 9f1), with +2 added, or DNF.
+ * Averages, bests, and the clock then all agree on what a time was.
+ */
 export function effectiveMs(solve: TimedSolve): number {
   if (solve.penalty === "dnf") return DNF;
-  return solve.timeMs + (solve.penalty === "plus2" ? 2000 : 0);
+  return Math.floor(solve.timeMs / 10) * 10 + (solve.penalty === "plus2" ? 2000 : 0);
 }
 
 /** How many to drop from each end of an average of `n` (csTimer's "5%", rounded up). */

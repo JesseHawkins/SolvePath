@@ -106,4 +106,21 @@ describe("average properties", () => {
       }),
     );
   });
+
+  it("cuts each time to hundredths before averaging (WCA 9f1)", () => {
+    const solves = Array.from({ length: 3 }, () => ({ timeMs: 12_349, penalty: "ok" as const }));
+    expect(meanOf(solves)).toBe(12_340);
+    expect(averageOf([...solves, ...solves.slice(1)])).toBe(12_340);
+    expect(effectiveMs({ timeMs: 12_349, penalty: "plus2" })).toBe(14_340);
+  });
+
+  it("doesn't count a tie as a new best", () => {
+    expect(
+      personalBests([
+        { timeMs: 12_349, penalty: "ok" },
+        { timeMs: 12_341, penalty: "ok" },
+        { timeMs: 12_339, penalty: "ok" },
+      ]),
+    ).toEqual([0, 2]);
+  });
 });
